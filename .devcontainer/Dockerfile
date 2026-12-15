@@ -8,21 +8,23 @@ ENV LANG=ja_JP.UTF-8 \
   TZ=Asia/Tokyo
 
 RUN <<-EOF
-apt update
-apt install -y --no-install-recommends \
+set -e
+apt-get update
+apt-get install -y --no-install-recommends \
   bash \
   bash-completion \
   ca-certificates \
   tzdata \
   git \
   git-lfs \
+  jq \
   vim \
   curl \
   locales \
   libatomic1
 rm -rf /var/lib/apt/lists/*
-locale-gen ja_JP.UTF-8
-update-locale LANG=ja_JP.UTF-8 LC_ALL=ja_JP.UTF-8
+sed -i 's/^# *ja_JP.UTF-8 UTF-8/ja_JP.UTF-8 UTF-8/' /etc/locale.gen
+locale-gen
 EOF
 
 RUN git lfs install
