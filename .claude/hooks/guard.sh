@@ -3,6 +3,12 @@
 # Exit 2 = block the tool call; stderr is shown to Claude as the reason.
 set -u
 
+# Fail closed: without jq the tool input cannot be inspected.
+if ! command -v jq >/dev/null 2>&1; then
+  echo "Blocked by .claude/hooks/guard.sh: jq not found (cannot inspect tool input)" >&2
+  exit 2
+fi
+
 input="$(cat)"
 tool="$(jq -r '.tool_name // ""' <<<"$input")"
 
@@ -40,6 +46,10 @@ case "$tool" in
     grep -qE "${S}(pip|pip3|pipx|uv[[:space:]]+pip)[[:space:]]+install" <<<"$cmd" && block "pip install"
     grep -qE "${S}(sudo[[:space:]]+)?(apt|apt-get|yum|dnf|apk)[[:space:]]+(install|add)" <<<"$cmd" && block "system package install"
     grep -qE "${S}brew[[:space:]]+install" <<<"$cmd" && block "brew install"
+    # vp (Vite+): bare `vp install` is allowed; with package names it adds them
+    grep -qE "${S}vp[[:space:]]+(add|dlx|remove|rm|un|uninstall|update|up|upgrade|implode|pm)([[:space:]]|$)" <<<"$cmd" && block "vp add/dlx/remove/update/upgrade/implode/pm"
+    grep -qE "${S}vp[[:space:]]+(install|i)([[:space:]]+-[^[:space:]]*)*[[:space:]]+[^-[:space:];&|]" <<<"$cmd" && block "vp install <package>"
+    grep -qE "${S}vpx([[:space:]]|$)" <<<"$cmd" && block "vpx"
 
     # --- .env read ---
     stripped="${cmd//.env.example/}"
