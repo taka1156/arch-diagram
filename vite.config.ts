@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite-plus';
+import { iconAssets } from './apps/web/build/icon-assets';
 
 export default defineConfig({
+  // テストがエディターの部品を読み込むとき virtual:icon-assets を解決する
+  plugins: [iconAssets()],
   fmt: {
     singleQuote: true,
     semi: true,
