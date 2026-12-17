@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+<!-- 外部への通信をブラウザに禁止させる -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Cloudflare・GitHub・フレームワークのアイコンをドラッグ・フリックで並べ、線で繋いで構成図を作成。SVG / PNG / draw.io / Mermaid で書き出し">
+    <title>構成図エディター</title>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="vendor/driver.js/1.3.5/driver.css">
+    <script>
+        // 初回描画前にテーマを適用（ちらつき防止）
+        try {
+            var t = localStorage.getItem('webtools:theme');
+            if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) { }
+    </script>
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: light;
+            --bg: #f5f6f8;
+            --panel: #ffffff;
+            --subtle: #f6f8fa;
+            --hover: #eef0f3;
+            --border: #dfe3e8;
+            --text: #1f2328;
+            --muted: #656d76;
+            --accent: #2563eb;
+            --accent-weak: #e8f0fe;
+            --code-bg: #f3f4f6;
+            --danger: #d1242f;
+            --grid: #d6dbe1;
+            --edge: #57606a;
+            --logo: #000000;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                color-scheme: dark;
+                --bg: #0d1117;
+                --panel: #161b22;
+                --subtle: #1c2330;
+                --hover: #222b38;
+                --border: #30363d;
+                --text: #e6edf3;
+                --muted: #8b949e;
+                --accent: #6ea8fe;
+                --accent-weak: #1b2a45;
+                --code-bg: #212a36;
+                --danger: #ff7b72;
+                --grid: #2a3340;
+                --edge: #9aa4af;
+                --logo: #ffffff;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #0d1117;
+            --panel: #161b22;
+            --subtle: #1c2330;
+            --hover: #222b38;
+            --border: #30363d;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --accent: #6ea8fe;
+            --accent-weak: #1b2a45;
+            --code-bg: #212a36;
+            --danger: #ff7b72;
+            --grid: #2a3340;
+            --edge: #9aa4af;
+            --logo: #ffffff;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            flex: none;
+        }
+
+        .app-header h1 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        button,
+        .btn {
+            font: inherit;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            line-height: 1.3;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button:hover,
+        .btn:hover {
+            background: var(--hover);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        button.primary:hover {
+            background: #1d4ed8;
+        }
+
+        button.on {
+            background: var(--accent-weak);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        input[type="text"],
+        input[type="search"],
+        select,
+        textarea {
+            font: inherit;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--subtle);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 8px;
+            width: 100%;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* ---------- tabs / about ---------- */
+        .tabs {
+            flex: none;
+            display: flex;
+            gap: 2px;
+            padding: 0 12px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tabs [role="tab"] {
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: none;
+            padding: 8px 12px 6px;
+            color: var(--muted);
+        }
+
+        .tabs [role="tab"][aria-selected="true"] {
+            color: var(--text);
+            border-bottom-color: var(--accent);
+            font-weight: 700;
+        }
+
+        .about {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px 16px 8px;
+        }
+
+        .about article {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px 22px;
+        }
+
+        .about h2 {
+            font-size: 18px;
+            margin: 0 0 8px;
+        }
+
+        .about h3 {
+            font-size: 15px;
+            margin: 22px 0 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .about a {
+            color: var(--accent);
+        }
+
+        .about code {
+            font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            background: var(--code-bg);
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+
+        .about .muted {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .about ul {
+            padding-left: 20px;
+        }
+
+        .tbl {
+            overflow-x: auto;
+        }
+
+        .about table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 600px;
+            font-size: 13px;
+        }
+
+        .about th,
+        .about td {
+            border: 1px solid var(--border);
+            padding: 6px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .about th {
+            background: var(--subtle);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* ---------- layout ---------- */
+        .cfd-main {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 228px minmax(0, 1fr) 264px;
+            grid-template-rows: auto minmax(0, 1fr);
+            grid-template-areas:
+                "palette tools inspector"
+                "palette canvas inspector";
+        }
+
+        #palette {
+            grid-area: palette;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+        }
+
+        .pal-head {
+            padding: 10px 10px 6px;
+            flex: none;
+        }
+
+        .pal-head h2,
+        #inspector h2 {
+            font-size: 13px;
+            margin: 0 0 6px;
+        }
+
+        .pal-list {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 0 10px 10px;
+        }
+
+        .pal-cat {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin: 10px 0 4px;
+            letter-spacing: .04em;
+        }
+
+        .pal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        .pal-more-toggle {
+            display: block;
+            width: 100%;
+            margin-top: 14px;
+            padding: 6px 8px;
+            text-align: left;
+            border-style: dashed;
+            font-size: 11px;
+        }
+
+        .pal-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 2px 4px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            font-size: 10px;
+            line-height: 1.2;
+            text-align: center;
+            color: var(--text);
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+            min-width: 0;
+        }
+
+        .pal-item:hover {
+            background: var(--hover);
+            border-color: var(--border);
+        }
+
+        .pal-item span:last-child {
+            display: block;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pi {
+            width: 28px;
+            height: 28px;
+            display: block;
+            background-color: var(--cf-color, #F38020);
+            -webkit-mask: var(--src) center / contain no-repeat;
+            mask: var(--src) center / contain no-repeat;
+            pointer-events: none;
+        }
+
+        .pi.gen {
+            background-color: var(--gen-color, #57606a);
+        }
+
+        .pi.gh {
+            background-color: var(--gh-color, var(--text));
+        }
+
+        /* GitHub のロゴは色を変えない（黒。ダークでは白） */
+        .pi.logo {
+            background-color: var(--logo);
+        }
+
+        .credit {
+            flex: none;
+            margin: 0;
+            padding: 8px 10px;
+            border-top: 1px solid var(--border);
+            font-size: 10.5px;
+            line-height: 1.5;
+            color: var(--muted);
+        }
+
+        .credit a {
+            color: inherit;
+        }
+
+        #tools {
+            grid-area: tools;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        #tools .sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+        }
+
+        #tools button {
+            padding: 5px 9px;
+        }
+
+        details.menu {
+            position: relative;
+        }
+
+        details.menu>summary {
+            list-style: none;
+        }
+
+        details.menu>summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.menu .menu-body {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 4px);
+            z-index: 30;
+            min-width: 240px;
+            display: grid;
+            gap: 2px;
+            padding: 6px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+        }
+
+        details.menu .menu-body button {
+            justify-content: flex-start;
+            border-color: transparent;
+            width: 100%;
+        }
+
+        details.menu .menu-body hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 4px 0;
+        }
+
+        #canvasWrap {
+            grid-area: canvas;
+            position: relative;
+            min-height: 0;
+            overflow: hidden;
+            background-color: var(--subtle);
+        }
+
+        #canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: default;
+            display: block;
+        }
+
+        #canvas.panning {
+            cursor: grabbing;
+        }
+
+        .zoomBox {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            display: flex;
+            gap: 4px;
+            z-index: 2;
+        }
+
+        .zoomBox button {
+            padding: 4px 9px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+        }
+
+        #modeBanner {
+            position: absolute;
+            left: 50%;
+            top: 10px;
+            transform: translateX(-50%);
+            z-index: 2;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        #issueBox {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            top: 44px;
+            z-index: 3;
+            max-width: 560px;
+            max-height: 45%;
+            overflow: auto;
+            margin: 0 auto;
+            padding: 8px 12px;
+            border: 1px solid var(--danger);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--text);
+            font-size: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+        }
+
+        #issueBox .ib-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--danger);
+        }
+
+        #issueBox .ib-head button {
+            padding: 0 6px;
+        }
+
+        #issueBox ul {
+            margin: 6px 0 0;
+            padding-left: 18px;
+        }
+
+        #issueBox code {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        #inspector {
+            grid-area: inspector;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 12px;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+        }
+
+        .insp-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .insp-head h2 {
+            margin: 0 !important;
+            flex: 1;
+        }
+
+        #btnInspClose {
+            display: none;
+            padding: 2px 8px;
+        }
+
+        .field {
+            display: grid;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .field>label,
+        .field>.lbl {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .seg {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .seg button {
+            border: none;
+            border-radius: 0;
+            padding: 5px 10px;
+        }
+
+        .seg button+button {
+            border-left: 1px solid var(--border);
+        }
+
+        .swatches {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: 50%;
+            border: 2px solid var(--panel);
+            box-shadow: 0 0 0 1px var(--border);
+        }
+
+        .swatch.on {
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        input[type="color"] {
+            width: 30px;
+            height: 26px;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        ul.ops {
+            margin: 4px 0 0;
+            padding-left: 18px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* ---------- canvas items ---------- */
+        .n-card {
+            fill: var(--panel);
+            stroke: var(--border);
+            stroke-width: 1;
+        }
+
+        .node {
+            cursor: move;
+        }
+
+        .node.sel .n-card,
+        .node.sel .t-box {
+            stroke: var(--accent);
+            stroke-width: 2;
+        }
+
+        .node.pending .n-card {
+            stroke: var(--accent);
+            stroke-width: 2.5;
+            stroke-dasharray: 5 3;
+        }
+
+        .node.hover .n-card {
+            stroke: var(--accent);
+            stroke-width: 2.5;
+        }
+
+        .n-label,
+        .t-text {
+            fill: var(--text);
+            font-size: 12px;
+        }
+
+        .t-box {
+            fill: transparent;
+            stroke: transparent;
+        }
+
+        .node.text:hover .t-box {
+            stroke: var(--border);
+            stroke-dasharray: 3 3;
+        }
+
+        .f-hit {
+            fill: none;
+            stroke: transparent;
+            stroke-width: 14;
+            pointer-events: stroke;
+            cursor: move;
+        }
+
+        .f-rect {
+            pointer-events: none;
+        }
+
+        .f-label {
+            font-size: 13px;
+            font-weight: 700;
+            cursor: move;
+        }
+
+        .frame.sel .f-rect {
+            stroke-width: 2.5;
+        }
+
+        .f-resize {
+            fill: var(--panel);
+            stroke: var(--accent);
+            stroke-width: 1.5;
+            cursor: nwse-resize;
+        }
+
+        .e-hit {
+            fill: none;
+            stroke: transparent;
+            stroke-width: 16;
+            cursor: pointer;
+        }
+
+        .e-line {
+            fill: none;
+            stroke: var(--edge);
+            stroke-width: 1.6;
+            pointer-events: none;
+        }
+
+        .edge.sel .e-line {
+            stroke: var(--accent);
+            stroke-width: 2.2;
+        }
+
+        .e-label {
+            fill: var(--text);
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        .e-plate {
+            fill: var(--subtle);
+            pointer-events: none;
+        }
+
+        .m-fill {
+            fill: var(--edge);
+        }
+
+        .m-fill-sel {
+            fill: var(--accent);
+        }
+
+        .h-conn {
+            fill: var(--accent);
+            stroke: var(--panel);
+            stroke-width: 2;
+            cursor: crosshair;
+        }
+
+        .h-conn-plus {
+            stroke: #fff;
+            stroke-width: 2;
+            pointer-events: none;
+        }
+
+        .tmp-line {
+            stroke: var(--accent);
+            stroke-width: 2;
+            stroke-dasharray: 6 4;
+            fill: none;
+            pointer-events: none;
+        }
+
+        .grid-dot {
+            fill: var(--grid);
+        }
+
+        #ghost {
+            position: fixed;
+            z-index: 200;
+            pointer-events: none;
+            width: 56px;
+            height: 56px;
+            margin: -28px 0 0 -28px;
+            border-radius: 12px;
+            background: var(--panel);
+            border: 2px solid var(--accent);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+            display: grid;
+            place-items: center;
+        }
+
+        #ghost .pi {
+            width: 34px;
+            height: 34px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translate(-50%, 20px);
+            background: var(--text);
+            color: var(--bg);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+            z-index: 300;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* driver.js をテーマに合わせる */
+        .driver-popover {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .driver-popover-title {
+            font-size: 15px;
+        }
+
+        .driver-popover-description {
+            color: var(--muted);
+        }
+
+        /* ---------- narrow screens ---------- */
+        .only-narrow {
+            display: none !important;
+        }
+
+        @media (max-width: 860px) {
+            .only-narrow {
+                display: inline-flex !important;
+            }
+
+            .only-wide {
+                display: none !important;
+            }
+
+            .app-header {
+                padding: 8px 10px;
+            }
+
+            .cfd-main {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: auto minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "tools"
+                    "canvas"
+                    "palette";
+            }
+
+            #palette {
+                border-right: none;
+                border-top: 1px solid var(--border);
+            }
+
+            .pal-head {
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                padding: 6px 8px 0;
+            }
+
+            .pal-head h2 {
+                display: none;
+            }
+
+            .pal-list {
+                display: flex;
+                align-items: flex-start;
+                flex: none;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 4px 8px 6px;
+                gap: 2px;
+                scrollbar-width: thin;
+            }
+
+            .pal-cat {
+                display: none;
+            }
+
+            .pal-grid {
+                display: flex;
+                gap: 2px;
+                flex: none;
+            }
+
+            .pal-grid+.pal-cat+.pal-grid {
+                border-left: 1px solid var(--border);
+                padding-left: 4px;
+                margin-left: 2px;
+            }
+
+            .pal-item {
+                width: 62px;
+                flex: none;
+                touch-action: pan-x;
+            }
+
+            .credit {
+                display: none;
+            }
+
+            #inspector {
+                grid-area: canvas;
+                align-self: end;
+                z-index: 5;
+                max-height: 52%;
+                margin: 0 8px 8px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                box-shadow: 0 6px 24px rgba(0, 0, 0, .22);
+            }
+
+            #inspector.closed {
+                display: none;
+            }
+
+            #btnInspClose {
+                display: inline-flex;
+            }
+
+            #tools {
+                gap: 4px;
+                padding: 6px 8px;
+            }
+
+            #tools .sep,
+            #tools .tl {
+                display: none;
+            }
+
+            #tools {
+                flex-wrap: nowrap;
+            }
+
+            .zoomBox {
+                bottom: auto;
+                top: 8px;
+                right: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <h1>🧩 Arch Diagram</h1>
+        <div class="spacer"></div>
+        <button id="btnTheme" type="button" title="テーマ切替（自動 / ライト / ダーク）">🌓 自動</button>
+        <button id="btnHelp" type="button" title="使い方ツアー">？</button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="表示の切り替え">
+        <button type="button" role="tab" id="tabEditor" aria-controls="editorPanel" aria-selected="true">🧩 エディター</button>
+        <button type="button" role="tab" id="tabAbout" aria-controls="about" aria-selected="false">ℹ️ アイコンのライセンス</button>
+    </nav>
+
+    <section id="about" class="about" role="tabpanel" aria-labelledby="tabAbout" hidden>
+        <article>
+            <h2>アイコンのライセンス</h2>
+            <p>このエディターのアイコンの多くは、他の企業・プロジェクトが公開している素材です。それぞれのライセンスに従って、配布元のファイルを<strong>無加工のまま</strong>このサイトに置き、同じサイトから読み込んでいます（外部のサーバーには通信しません）。</p>
+
+            <h3>使っている素材</h3>
+            <div class="tbl">
+                <table>
+                    <thead><tr><th>素材</th><th>配布元</th><th>ライセンス</th><th>このツールでの扱い</th></tr></thead>
+                    <tbody>
+                        <tr><td>Cloudflare の製品アイコン（60 個）</td><td><a href="https://github.com/cloudflare/cloudflare-docs/tree/63684d34f7e1c5d0b464535441cbd6bc2d7d11a2/src/icons" target="_blank" rel="noopener">cloudflare/cloudflare-docs</a> の <code>src/icons</code>（コミット 63684d3、2026-12-03 取得）</td><td><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>著作者: Cloudflare, Inc. and contributors</td><td>表示するときに色を付けています（ファイルは書き換えていません）。書き出した図のアイコンは、色を変えた改変物です。</td></tr>
+                        <tr><td>GitHub のアイコン（Octicons 408 個）</td><td><a href="https://github.com/primer/octicons" target="_blank" rel="noopener">primer/octicons</a>（@primer/octicons 19.43.0）</td><td>MIT<br>Copyright (c) GitHub Inc.</td><td>GitHub のロゴ（mark-github / logo-github / logo-gist）は色を変えずに表示します（黒。ダーク表示では白）。それ以外は色を指定できます。</td></tr>
+                        <tr><td>フレームワーク・言語・AI・ツールのロゴ（31 個）<br><span class="muted">Next.js / Nuxt / React / Svelte / Solid / Lit / Web Components（webcomponents.org）/ Vite / Vitest / Storybook / Hono / Claude / Claude Code / Anthropic / Model Context Protocol / Gemini / TypeScript / JavaScript / Node.js / Deno / Bun / npm / pnpm / Renovate / Markdown / Mermaid / draw.io（diagrams.net）/ HTML5 / CSS / PWA / WebAssembly</span></td><td><a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a>（simple-icons 16.39.0）</td><td>CC0 1.0<br>（Storybook・JavaScript・Deno のアイコンは MIT）</td><td>各ブランドの色のまま表示し、色は変えません（黒のロゴだけダーク表示で白）。</td></tr>
+                        <tr><td>Yarn のロゴ</td><td><a href="https://github.com/yarnpkg/assets/tree/76d30ca2aebed5b73ea8131d972218fb860bd32d" target="_blank" rel="noopener">yarnpkg/assets</a> のロゴを <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> が単色にしたもの（simple-icons 16.39.0）</td><td><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><strong>CC BY 4.0</strong></a><br>（表示）</td><td>ブランドの色のまま表示し、色は変えません。Yarn のロゴを含む図には出典の表示が必要です。</td></tr>
+                        <tr><td>Vue.js のロゴ</td><td><a href="https://github.com/vuejs/art" target="_blank" rel="noopener">vuejs/art</a> のロゴを <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> が単色にしたもの（simple-icons 16.39.0）</td><td><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener"><strong>CC BY-NC-SA 4.0</strong></a><br>（表示・非営利・継承）</td><td>ブランドの色のまま表示し、色は変えません。<strong>Vue.js のロゴを含む図は、営利目的では使えず、配布するときは同じ CC BY-NC-SA 4.0 になります。</strong></td></tr>
+                        <tr><td>汎用アイコン（8 個）<br><span class="muted">ユーザー・ブラウザ・サーバーなど</span></td><td>このツールで作成</td><td>—</td><td>色を指定できます。</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>商標について</h3>
+            <p>Cloudflare、GitHub、Next.js、Nuxt、React、Vue.js、Svelte、Solid、Lit、webcomponents.org、Vite、Vitest、Storybook、Hono、Claude、Claude Code、Anthropic、Model Context Protocol、Gemini、TypeScript、JavaScript、Node.js、Deno、Bun、npm、pnpm、Yarn、Renovate、Markdown、Mermaid、draw.io、HTML5、CSS、PWA、WebAssembly の名称とロゴは、それぞれの所有者の商標または登録商標です。上のライセンスは、名称・ロゴ・商標を使う権利までは与えません。</p>
+            <p>このツールでは、構成図の中でその製品・サービスを<strong>指し示すためだけに</strong>アイコンを使っています。このツールは、これらの企業・プロジェクトとは関係がなく、承認・後援を受けたものではありません。</p>
+            <ul>
+                <li><a href="https://www.cloudflare.com/trademark/" target="_blank" rel="noopener">Cloudflare の商標ガイドライン</a></li>
+                <li><a href="https://github.com/logos" target="_blank" rel="noopener">GitHub Logos and Usage</a>（ロゴは色の変更を含めて改変しない）</li>
+                <li><a href="https://vercel.com/design/brands#next-js" target="_blank" rel="noopener">Next.js（Vercel）のブランドガイドライン</a> / <a href="https://nuxt.com/design-kit" target="_blank" rel="noopener">Nuxt の Design Kit</a> / <a href="https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/README.md" target="_blank" rel="noopener">Vue.js のロゴ（vuejs/art）</a></li>
+                <li><a href="https://www.typescriptlang.org/branding" target="_blank" rel="noopener">TypeScript</a> / <a href="https://nodejs.org/en/about/branding" target="_blank" rel="noopener">Node.js</a> / <a href="https://deno.com/brand" target="_blank" rel="noopener">Deno</a> / <a href="https://docs.npmjs.com/policies/logos-and-usage" target="_blank" rel="noopener">npm</a> / <a href="https://docs.renovatebot.com/logo-brand-guidelines" target="_blank" rel="noopener">Renovate</a> / <a href="https://github.com/yarnpkg/assets/tree/76d30ca2aebed5b73ea8131d972218fb860bd32d" target="_blank" rel="noopener">Yarn</a> / <a href="https://github.com/webmaxru/progressive-web-apps-logo#readme" target="_blank" rel="noopener">PWA</a> のブランドガイドライン</li>
+                <li><a href="icons/simple-icons/16.39.0/DISCLAIMER.md">Simple Icons の注意書き（DISCLAIMER）</a>（ロゴを使うときは各ブランドのガイドラインを確認する）</li>
+            </ul>
+
+            <h3>書き出した図を使うとき</h3>
+            <ul>
+                <li>設定の「書き出す図にアイコンの出典を入れる」がオン（既定）なら、使ったアイコンの出典が図の右下に入ります（SVG は説明文 <code>&lt;desc&gt;</code> にも、draw.io はテキストとして入ります）。Cloudflare のアイコン（CC BY 4.0）、Yarn のロゴ（CC BY 4.0）、Vue.js のロゴ（CC BY-NC-SA 4.0）は出典の表示が必要なので、図を公開するときはオンのままにしてください。</li>
+                <li>Vue.js のロゴを使った図は、CC BY-NC-SA 4.0 の条件（営利目的で使わない・配布するときは同じライセンスにする）に従ってください。業務の資料などで使うときは、Vue.js のロゴを外すか汎用アイコンに置き換えてください。</li>
+                <li>ロゴの色や形を変えたり、自分のサービスのロゴのように使ったりしないでください。</li>
+                <li>Mermaid の書き出しにはアイコンは入りません（名前と線だけ）。</li>
+            </ul>
+
+            <h3>ライセンス文</h3>
+            <ul>
+                <li><a href="icons/cloudflare-icons/2026-12-03-63684d3/LICENSE">Cloudflare アイコン: CC BY 4.0 の全文</a> / <a href="icons/cloudflare-icons/2026-12-03-63684d3/NOTICE.md">出典と注意書き（NOTICE.md）</a></li>
+                <li><a href="icons/octicons/19.43.0/LICENSE">Octicons: MIT License</a></li>
+                <li><a href="icons/simple-icons/16.39.0/LICENSE.md">Simple Icons: CC0 1.0</a> / <a href="icons/simple-icons/16.39.0/NOTICE.md">アイコンごとのライセンス（Vue.js: CC BY-NC-SA 4.0、Yarn: CC BY 4.0、Storybook・JavaScript・Deno: MIT）</a></li>
+                <li><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">Vue.js のロゴ: CC BY-NC-SA 4.0</a></li>
+            </ul>
+            <p><button type="button" id="btnBackEditor">← エディターに戻る</button></p>
+        </article>
+    </section>
+
+    <main class="cfd-main" id="editorPanel" role="tabpanel" aria-labelledby="tabEditor">
+        <aside id="palette" aria-label="アイコン">
+            <div class="pal-head">
+                <h2>① アイコン</h2>
+                <input type="search" id="palSearch" placeholder="サービス名・アイコン名で絞り込み" aria-label="サービス名・アイコン名で絞り込み">
+            </div>
+            <div class="pal-list" id="palList"></div>
+            <p class="credit">アイコンには他社の素材（Cloudflare・GitHub・Simple Icons）を使っています。出典・ライセンス・商標は <a href="#about" data-open-about="1">ℹ️ アイコンのライセンス</a> へ。</p>
+        </aside>
+
+        <div id="tools" role="toolbar" aria-label="操作">
+            <button id="btnConnect" type="button" title="ノードを順にタップして線で繋ぐ（C）">🔗<span class="tl"> 接続</span></button>
+            <button id="btnFrame" type="button" title="グループの枠を追加">▭<span class="tl"> 枠</span></button>
+            <button id="btnText" type="button" title="テキストを追加">T<span class="tl"> テキスト</span></button>
+            <span class="sep"></span>
+            <button id="btnUndo" type="button" title="元に戻す（Ctrl+Z）">↶</button>
+            <button id="btnRedo" type="button" title="やり直す（Ctrl+Shift+Z）">↷</button>
+            <button id="btnDelete" type="button" title="選択中のものを削除（Delete）">🗑</button>
+            <button id="btnSettings" class="only-narrow" type="button" title="プロパティ・設定（選んでいなければ全体設定）">⚙</button>
+            <div class="spacer"></div>
+            <details class="menu" id="exportMenu">
+                <summary class="btn" role="button">⬇<span class="tl"> 書き出し</span></summary>
+                <div class="menu-body">
+                    <button type="button" data-act="svg">SVG で保存</button>
+                    <button type="button" data-act="png">PNG で保存（2 倍）</button>
+                    <button type="button" data-act="drawio">draw.io ファイル（.drawio）で保存</button>
+                    <button type="button" data-act="mermaid">Mermaid をコピー</button>
+                    <hr>
+                    <button type="button" data-act="json">JSON で保存（あとで編集用）</button>
+                    <button type="button" data-act="open">JSON を開く…</button>
+                    <hr>
+                    <button type="button" data-act="library">draw.io 用アイコンライブラリ（.xml）</button>
+                    <button type="button" data-act="iconlist">アイコンの URL 一覧をコピー（Markdown）</button>
+                    <hr>
+                    <button type="button" data-act="clear">すべて消す</button>
+                </div>
+            </details>
+            <input type="file" id="fileOpen" accept=".json,application/json" hidden>
+        </div>
+
+        <div id="canvasWrap">
+            <svg id="canvas" xmlns="http://www.w3.org/2000/svg" aria-label="構成図のキャンバス">
+                <defs id="defs"></defs>
+                <rect id="gridRect" x="0" y="0" width="100%" height="100%" fill="url(#gridPat)"></rect>
+                <g id="viewport">
+                    <g id="layerFrames"></g>
+                    <g id="layerEdges"></g>
+                    <g id="layerNodes"></g>
+                    <g id="layerOverlay"></g>
+                </g>
+            </svg>
+            <div id="modeBanner" hidden>接続モード：繋ぎたい 2 つをタップ</div>
+            <div id="issueBox" role="alert" hidden>
+                <div class="ib-head"><strong id="issueTitle"></strong><button type="button" id="btnIssueClose" title="閉じる">✕</button></div>
+                <ul id="issueList"></ul>
+            </div>
+            <div class="zoomBox" id="zoomBox">
+                <button id="btnZoomOut" type="button" title="縮小">−</button>
+                <button id="btnFit" type="button" title="全体を表示">全体</button>
+                <button id="btnZoomIn" type="button" title="拡大">＋</button>
+            </div>
+        </div>
+
+        <aside id="inspector" aria-label="プロパティ" class="closed">
+            <div class="insp-head">
+                <h2 id="inspTitle">② 設定</h2>
+                <button id="btnInspClose" type="button" title="閉じる">✕</button>
+            </div>
+            <div id="inspBody"></div>
+        </aside>
+    </main>
+
+    <script src="js/diagram-core.js"></script>
+    <script>
+        /* ===================== common utilities ===================== */
+        const $ = (s, r = document) => r.querySelector(s);
+        const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+        const lsGet = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+        const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+        const debounce = (fn, ms = 150) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+        /* ---------- theme (auto / light / dark) ---------- */
+        const THEME_KEY = 'webtools:theme';
+        const THEMES = ['auto', 'light', 'dark'];
+        const THEME_LABEL = { auto: '🌓 自動', light: '☀️ ライト', dark: '🌙 ダーク' };
+        let theme = lsGet(THEME_KEY, 'auto');
+        if (!THEMES.includes(theme)) theme = 'auto';
+        function applyTheme(t) {
+            theme = t;
+            if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', t);
+            const b = $('#btnTheme');
+            if (b) b.textContent = THEME_LABEL[t];
+            lsSet(THEME_KEY, t);
+            document.dispatchEvent(new Event('themechange'));
+        }
+
+        /* ---------- toast / clipboard ---------- */
+        let toastTimer;
+        function toast(msg) {
+            let el = $('#toast');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status');
+                document.body.appendChild(el);
+            }
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+        async function copyText(text, msg = 'コピーしました') {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (e2) { }
+                ta.remove();
+            }
+            toast(msg);
+        }
+
+        /* ---------- lazy script loader ---------- */
+        const _scripts = {};
+        function loadScript(src) {
+            if (!_scripts[src]) {
+                _scripts[src] = new Promise((res, rej) => {
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.onload = res;
+                    s.onerror = () => { delete _scripts[src]; rej(new Error('読み込みに失敗しました: ' + src)); };
+                    document.head.appendChild(s);
+                });
+            }
+            return _scripts[src];
+        }
+
+        /* ---------- init: theme button + driver.js onboarding ---------- */
+        const DRIVER_JS = 'vendor/driver.js/1.3.5/driver.js.iife.js';
+        function initCommon({ steps } = {}) {
+            applyTheme(theme);
+            const bt = $('#btnTheme');
+            if (bt) bt.addEventListener('click', () => applyTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]));
+
+            const runTour = async () => {
+                try { await loadScript(DRIVER_JS); } catch (e) { toast('ツアーの読み込みに失敗しました'); return; }
+                const { driver } = window.driver.js;
+                driver({
+                    showProgress: true, allowClose: true,
+                    nextBtnText: '次へ', prevBtnText: '戻る', doneBtnText: '完了',
+                    progressText: '{{current}} / {{total}}',
+                    steps: steps ? steps() : []
+                }).drive();
+            };
+            const bh = $('#btnHelp');
+            if (bh) bh.addEventListener('click', runTour);
+
+            const params = new URLSearchParams(location.search);
+            if (params.get('onBoarding') === '1') {
+                params.delete('onBoarding');
+                const qs = params.toString();
+                try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) { }
+                if (document.readyState === 'complete') runTour();
+                else window.addEventListener('load', runTour);
+            }
+        }
+
+        /* ===================== このツール固有の処理 ===================== */
+        // 図の形・検証・描画・書き出しは diagram-core（js/diagram-core.js）に寄せてある。ここは DOM と操作だけ
+        const C = window.DiagramCore;
+        const KEY = 'webtools:cf_diagram';
+        const SVGNS = C.SVGNS;
+        const ICON_ROOT = 'icons/';
+        const ICON_PROBE = ICON_ROOT + C.getIcon('workers').file; // 読み込み確認にも使う
+        const ICON_DIR = ICON_PROBE.replace(/workers\.svg$/, '');
+        const ICON_SOURCE = C.CF_ICON_SOURCE;
+        const OCTI_PROBE = ICON_ROOT + C.getIcon('gh-github').file;
+        const OCTI_DIR = OCTI_PROBE.replace(/mark-github-24\.svg$/, '');
+        const SI_PROBE = ICON_ROOT + C.getIcon('si-react').file;
+        const SI_DIR = SI_PROBE.replace(/react\.svg$/, '');
+        const GRID = C.GRID;
+
+        // アイコン（メタデータは core のカタログ。画像は icons/ の下に無加工で置いてある）
+        const OCT_CAT = C.OCTICONS_ALL_CATEGORY;
+        const GROUP_OF = { cloudflare: 'cf', octicons: 'gh', 'simple-icons': 'brand', generic: 'gen' };
+        const ICONS = {};
+        const PAL_GROUPS = []; // [カテゴリ, [[id, label], ...]]（カタログの並び順のまま）
+        const OCT_IDS = [];
+        for (const ic of C.ICONS) {
+            const generic = ic.family === 'generic';
+            ICONS[ic.id] = {
+                id: ic.id, label: ic.label, cat: ic.category, group: GROUP_OF[ic.family], logo: !!ic.logo, hex: ic.hex, kw: ic.keywords,
+                generic, svg: generic ? C.genericSvg(ic.svg) : undefined, url: generic ? undefined : ICON_ROOT + ic.file,
+            };
+            if (ic.category === OCT_CAT) { OCT_IDS.push(ic.id); continue; }
+            let g = PAL_GROUPS[PAL_GROUPS.length - 1];
+            if (!g || g[0] !== ic.category) PAL_GROUPS.push(g = [ic.category, []]);
+            g[1].push([ic.id, ic.label]);
+        }
+
+        const esc = C.esc;
+        const iconUrl = id => ICONS[id].generic ? C.svgDataUri(ICONS[id].svg) : ICONS[id].url;
+
+        // 書き出し用：アイコンを data: URI にする（同じサイトから fetch。ファイルを直接開いた場合は失敗する）
+        const dataCache = {};
+        async function iconData(id) {
+            if (dataCache[id]) return dataCache[id];
+            const ic = ICONS[id];
+            if (!ic) throw new Error('不明なアイコン: ' + id);
+            if (ic.generic) return (dataCache[id] = iconUrl(id));
+            const r = await fetch(ic.url);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return (dataCache[id] = C.svgDataUri(await r.text()));
+        }
+        async function loadAllIcons(ids) {
+            try { await Promise.all([...new Set(ids)].map(iconData)); }
+            catch (e) {
+                throw new Error(location.protocol === 'file:'
+                    ? 'アイコンを読み込めません。ファイルを直接開いている場合は、Web サーバー経由（公開ページなど）で開いてください'
+                    : 'アイコンの読み込みに失敗しました（' + e.message + '）');
+            }
+        }
+
+        const GH_AUTO_EXPORT = C.GH_AUTO_EXPORT;
+        const ghColorScreen = () => settings.ghColor === 'auto' ? 'var(--text)' : settings.ghColor;
+        // ブランドのロゴ：ほぼ黒のロゴはダーク表示で白にする。それ以外はブランドの色
+        const brandScreen = ic => C.isDarkHex(ic.hex) ? 'var(--logo)' : ic.hex;
+
+        /* ---------- state ---------- */
+        const DEFAULT_SETTINGS = { ...C.DEFAULT_SETTINGS };
+        const FRAME_COLORS = C.FRAME_COLORS;
+        let doc = { nodes: [], edges: [] };
+        let settings = { ...DEFAULT_SETTINGS };
+        let view = { x: 0, y: 0, k: 1 };
+        let sel = null;            // { kind: 'node' | 'edge', id }
+        let connectMode = false;
+        let pending = null;        // 接続モードで最初にタップしたノード
+        let hoverId = null;
+        const undoStack = [], redoStack = [];
+
+        const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+        const nodeById = id => doc.nodes.find(n => n.id === id);
+        const edgeById = id => doc.edges.find(e => e.id === id);
+        const snapV = v => settings.snap ? Math.round(v / GRID) * GRID : Math.round(v);
+
+        function snapshot() {
+            const s = JSON.stringify(doc);
+            if (undoStack[undoStack.length - 1] !== s) undoStack.push(s);
+            if (undoStack.length > 120) undoStack.shift();
+            redoStack.length = 0;
+            updateUndoButtons();
+        }
+        function restore(from, to) {
+            if (!from.length) return;
+            to.push(JSON.stringify(doc));
+            doc = JSON.parse(from.pop());
+            if (sel && !(sel.kind === 'node' ? nodeById(sel.id) : edgeById(sel.id))) sel = null;
+            pending = null;
+            renderAll(); save(); updateUndoButtons();
+        }
+        const undo = () => restore(undoStack, redoStack);
+        const redo = () => restore(redoStack, undoStack);
+        function updateUndoButtons() {
+            $('#btnUndo').disabled = !undoStack.length;
+            $('#btnRedo').disabled = !redoStack.length;
+        }
+
+        const save = debounce(() => lsSet(KEY, JSON.stringify({ v: 1, doc, settings, view })), 300);
+
+        /* ---------- geometry（core） ---------- */
+        // アイコンの大きさ（倍率）。n.size が無いものは「中」
+        const ICON_SIZE_OPTS = [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']];
+        const nodeBox = C.nodeBox;
+        const bounds = () => C.bounds(doc);
+
+        /* ---------- drawing（core。画面と書き出しで共通） ---------- */
+        const drawCtx = () => ({ export: false, hrefOf: iconUrl, selectedId: sel ? sel.id : null, pendingId: pending, hoverId });
+
+        /* ---------- screen rendering ---------- */
+        const svg = $('#canvas');
+        function renderDefs() {
+            const gs = GRID * view.k;
+            const ox = ((view.x % gs) + gs) % gs, oy = ((view.y % gs) + gs) % gs;
+            $('#defs').innerHTML =
+                `<pattern id="gridPat" width="${gs}" height="${gs}" patternUnits="userSpaceOnUse" x="${ox}" y="${oy}"><circle class="grid-dot" cx="1" cy="1" r="${view.k > .6 ? 1 : .7}"/></pattern>` +
+                C.tintDefs(settings, 'screen') + C.markerDefs(false);
+            $('#gridRect').style.display = view.k < .35 ? 'none' : '';
+        }
+        function applyView() {
+            $('#viewport').setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
+            renderDefs();
+            save();
+        }
+        function renderScene() {
+            const L = C.drawLayers(doc, drawCtx());
+            $('#layerFrames').innerHTML = L.frames;
+            $('#layerEdges').innerHTML = L.edges;
+            $('#layerNodes').innerHTML = L.nodes;
+            renderOverlay();
+        }
+        let tmpLine = null;
+        function renderOverlay() {
+            let s = '';
+            const n = sel && sel.kind === 'node' ? nodeById(sel.id) : null;
+            if (n && n.type !== 'frame' && !connectMode) {
+                const b = nodeBox(n), hx = n.x + b.r + 4, hy = n.y;
+                s += `<g data-handle="1"><circle class="h-conn" cx="${hx}" cy="${hy}" r="${11 / Math.min(view.k, 1.4)}"/><path class="h-conn-plus" d="M${hx - 5} ${hy}H${hx + 5}M${hx} ${hy - 5}V${hy + 5}"/></g>`;
+            }
+            if (tmpLine) s += `<path class="tmp-line" d="M${tmpLine.x1} ${tmpLine.y1}L${tmpLine.x2} ${tmpLine.y2}"/>`;
+            $('#layerOverlay').innerHTML = s;
+        }
+        function renderAll() {
+            renderDefs();
+            renderScene();
+            renderInspector();
+            updateUndoButtons();
+        }
+
+        /* ---------- palette ---------- */
+        function buildPalette() {
+            const list = $('#palList');
+            const groups = PAL_GROUPS;
+            const item = (id, label, cat) => {
+                const ic = ICONS[id], cls = ic.group === 'cf' ? '' : ic.group === 'brand' ? ' brand' : ic.logo ? ' logo' : ' ' + ic.group;
+                const bg = ic.group === 'brand' ? `;background-color:${brandScreen(ic)}` : '';
+                return `<button type="button" class="pal-item" data-icon="${id}" data-q="${esc((label + ' ' + id + ' ' + cat + ' ' + (ic.kw || '')).toLowerCase())}" title="${esc(label)}"><span class="pi${cls}" style="--src:url('${esc(iconUrl(id))}')${bg}"></span><span>${esc(label)}</span></button>`;
+            };
+            list.innerHTML = groups.map(([cat, items]) =>
+                `<div class="pal-cat">${esc(cat)}</div><div class="pal-grid">` + items.map(([id, label]) => item(id, label, cat)).join('') + '</div>').join('') +
+                // Octicons のすべて：数が多いので、開いたときか検索したときだけ出す（画像も表示されるまで読み込まない）
+                `<button type="button" class="pal-cat pal-more-toggle" id="palMore" aria-expanded="false">${esc(OCT_CAT)} ${OCT_IDS.length} ▸</button>` +
+                `<div class="pal-grid pal-more" hidden>` + OCT_IDS.map(id => item(id, ICONS[id].label, 'octicons')).join('') + '</div>';
+            $('#palMore').addEventListener('click', () => { palMoreOpen = !palMoreOpen; filterPalette(); });
+        }
+        let palMoreOpen = false;
+        function filterPalette() {
+            const q = $('#palSearch').value.trim().toLowerCase();
+            $$('.pal-grid').forEach(grid => {
+                const more = grid.classList.contains('pal-more');
+                let any = false;
+                $$('.pal-item', grid).forEach(it => { const ok = !q || it.dataset.q.includes(q); it.hidden = !ok; any = any || ok; });
+                const label = grid.previousElementSibling;
+                if (more) {
+                    const open = q ? any : palMoreOpen;
+                    grid.hidden = !open;
+                    label.hidden = !!q && !any;
+                    label.setAttribute('aria-expanded', String(open));
+                    label.textContent = `${OCT_CAT} ${OCT_IDS.length} ${open ? '▾' : '▸'}`;
+                } else {
+                    grid.hidden = !any;
+                    label.hidden = !any;
+                }
+            });
+        }
+        function applyPaletteColors() {
+            document.documentElement.style.setProperty('--cf-color', settings.iconColor);
+            document.documentElement.style.setProperty('--gen-color', settings.genericColor);
+            document.documentElement.style.setProperty('--gh-color', ghColorScreen());
+        }
+
+        // パレットからのドラッグ・フリック・タップ
+        let palDrag = null;
+        const ghost = () => $('#ghost');
+        function overCanvas(x, y) {
+            const el = document.elementFromPoint(x, y);
+            return !!(el && el.closest('#canvasWrap') && !el.closest('.zoomBox') && !el.closest('#inspector'));
+        }
+        $('#palList').addEventListener('pointerdown', ev => {
+            const it = ev.target.closest('.pal-item');
+            if (!it || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+            palDrag = { id: it.dataset.icon, el: it, pid: ev.pointerId, x0: ev.clientX, y0: ev.clientY, moved: false, trail: [{ x: ev.clientX, y: ev.clientY, t: performance.now() }] };
+        });
+        window.addEventListener('pointermove', ev => {
+            if (!palDrag || ev.pointerId !== palDrag.pid) return;
+            const d = Math.hypot(ev.clientX - palDrag.x0, ev.clientY - palDrag.y0);
+            palDrag.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now() });
+            if (palDrag.trail.length > 8) palDrag.trail.shift();
+            if (!palDrag.moved && d > 8) {
+                palDrag.moved = true;
+                try { palDrag.el.setPointerCapture(ev.pointerId); } catch (e) { }
+                const g = document.createElement('div');
+                g.id = 'ghost';
+                g.innerHTML = palDrag.el.querySelector('.pi').outerHTML;
+                document.body.appendChild(g);
+            }
+            if (palDrag.moved) {
+                const g = ghost();
+                if (g) { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; }
+            }
+        });
+        function endPalDrag(ev, cancelled) {
+            if (!palDrag || ev.pointerId !== palDrag.pid) return;
+            const p = palDrag;
+            palDrag = null;
+            const g = ghost();
+            if (g) g.remove();
+            if (cancelled) return; // 横スクロールなどでブラウザに取られた
+            if (!p.moved) { addIconNode(p.id); return; }   // タップ → 中央に追加
+            if (overCanvas(ev.clientX, ev.clientY)) { addIconNode(p.id, toWorld(ev.clientX, ev.clientY)); return; }
+            // フリック：素早く払ったら中央に追加
+            const a = p.trail[0], b = p.trail[p.trail.length - 1];
+            const v = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, b.t - a.t);
+            if (v > 0.5) addIconNode(p.id);
+        }
+        window.addEventListener('pointerup', ev => endPalDrag(ev, false));
+        window.addEventListener('pointercancel', ev => endPalDrag(ev, true));
+        $('#palList').addEventListener('click', ev => { if (ev.detail === 0) { const it = ev.target.closest('.pal-item'); if (it) addIconNode(it.dataset.icon); } }); // キーボード操作
+        $('#palList').addEventListener('contextmenu', ev => { if (ev.target.closest('.pal-item')) ev.preventDefault(); });
+
+        /* ---------- add / edit ---------- */
+        function toWorld(cx, cy) {
+            const r = svg.getBoundingClientRect();
+            return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k };
+        }
+        function centerWorld() {
+            const r = svg.getBoundingClientRect();
+            return toWorld(r.left + r.width / 2, r.top + r.height / 2);
+        }
+        // 中央付近から、空いている場所を格子状に探す（横 6 個 → 次の行）
+        function freeSpot(p) {
+            const busy = (x, y) => doc.nodes.some(n => n.type !== 'frame' && Math.abs(n.x - x) < 88 && Math.abs(n.y - y) < 88);
+            const sx = GRID * 6, sy = GRID * 7;
+            for (let i = 0; i < 600; i++) {
+                const x = p.x + (i % 6) * sx, y = p.y + Math.floor(i / 6) * sy;
+                if (!busy(x, y)) return { x: snapV(x), y: snapV(y) };
+            }
+            return { x: snapV(p.x), y: snapV(p.y) };
+        }
+        function select(s) {
+            sel = s;
+            if (!s && isNarrow()) $('#inspector').classList.add('closed');
+            renderScene(); renderInspector();
+        }
+        const openInspector = () => $('#inspector').classList.remove('closed');
+        function addIconNode(icon, at) {
+            snapshot();
+            const p = at ? { x: snapV(at.x), y: snapV(at.y) } : freeSpot(centerWorld());
+            const n = { id: uid(), type: 'icon', icon, label: ICONS[icon].label, x: p.x, y: p.y };
+            if (settings.iconSize && settings.iconSize !== 'm') n.size = settings.iconSize;
+            doc.nodes.push(n);
+            select({ kind: 'node', id: n.id });
+            save();
+            if (!at) toast(ICONS[icon].label + ' を追加しました');
+        }
+        function addText() {
+            snapshot();
+            const p = freeSpot(centerWorld());
+            const n = { id: uid(), type: 'text', label: 'テキスト', size: 'm', x: p.x, y: p.y };
+            doc.nodes.push(n);
+            select({ kind: 'node', id: n.id });
+            save();
+            focusLabel();
+        }
+        function addFrame() {
+            snapshot();
+            const c = centerWorld();
+            const n = { id: uid(), type: 'frame', label: 'グループ', color: FRAME_COLORS[1], fill: true, x: snapV(c.x - 176), y: snapV(c.y - 120), w: 352, h: 240 };
+            doc.nodes.push(n);
+            select({ kind: 'node', id: n.id });
+            save();
+        }
+        function addEdge(from, to) {
+            if (from === to) return;
+            if (doc.edges.some(e => (e.from === from && e.to === to))) { toast('すでに繋がっています'); return; }
+            snapshot();
+            const e = { id: uid(), from, to, label: '', style: 'solid', arrow: 'end', route: 'straight' };
+            doc.edges.push(e);
+            select({ kind: 'edge', id: e.id });
+            save();
+        }
+        function deleteSelection() {
+            if (!sel) return;
+            snapshot();
+            if (sel.kind === 'node') {
+                doc.nodes = doc.nodes.filter(n => n.id !== sel.id);
+                doc.edges = doc.edges.filter(e => e.from !== sel.id && e.to !== sel.id);
+            } else doc.edges = doc.edges.filter(e => e.id !== sel.id);
+            if (pending === sel.id) pending = null;
+            sel = null;
+            renderAll(); save();
+        }
+        function duplicateSelection() {
+            const n = sel && sel.kind === 'node' ? nodeById(sel.id) : null;
+            if (!n) return;
+            snapshot();
+            const c = { ...JSON.parse(JSON.stringify(n)), id: uid(), x: n.x + GRID * 2, y: n.y + GRID * 2 };
+            doc.nodes.push(c);
+            select({ kind: 'node', id: c.id });
+            save();
+        }
+        function setConnectMode(on) {
+            connectMode = on;
+            pending = null;
+            $('#btnConnect').classList.toggle('on', on);
+            $('#modeBanner').hidden = !on;
+            renderScene();
+        }
+
+        /* ---------- canvas pointer handling ---------- */
+        const pointers = new Map();
+        let act = null;
+        const nodesInFrame = f => C.nodesInFrame(doc, f);
+        function nodeIdAt(cx, cy) {
+            const el = document.elementFromPoint(cx, cy);
+            const g = el && el.closest('#layerNodes .node');
+            return g ? g.dataset.id : null;
+        }
+        svg.addEventListener('pointerdown', ev => {
+            if (ev.pointerType === 'mouse' && ev.button !== 0 && ev.button !== 1) return;
+            $('#exportMenu').open = false;
+            try { svg.setPointerCapture(ev.pointerId); } catch (e) { }
+            pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+            if (pointers.size === 2) {
+                if (act && act.type === 'move' && act.moved) save();
+                const [p1, p2] = [...pointers.values()];
+                const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                act = { type: 'pinch', d0: Math.hypot(p1.x - p2.x, p1.y - p2.y), k0: view.k, w: toWorld(mid.x, mid.y) };
+                tmpLine = null; renderOverlay();
+                return;
+            }
+            if (pointers.size > 2) return;
+            const t = ev.target, w = toWorld(ev.clientX, ev.clientY);
+            if (ev.button === 1) { act = { type: 'pan', sx: ev.clientX, sy: ev.clientY, ox: view.x, oy: view.y, moved: true }; return; }
+            if (t.closest('[data-handle]') && sel) {
+                const n = nodeById(sel.id);
+                act = { type: 'connect', from: n.id };
+                tmpLine = { x1: n.x, y1: n.y, x2: w.x, y2: w.y };
+                renderOverlay();
+                return;
+            }
+            const rz = t.closest('[data-resize]');
+            if (rz) {
+                const n = nodeById(rz.closest('.frame').dataset.id);
+                act = { type: 'resize', id: n.id, start: w, ow: n.w, oh: n.h, moved: false };
+                return;
+            }
+            const ng = t.closest('.node, .frame');
+            if (ng) {
+                const n = nodeById(ng.dataset.id);
+                const tapConnect = connectMode && n.type !== 'frame';
+                const wasSel = !!(sel && sel.id === n.id);
+                if (!tapConnect && !wasSel) select({ kind: 'node', id: n.id });
+                const group = n.type === 'frame' ? [n, ...nodesInFrame(n)] : [n];
+                act = { type: 'move', id: n.id, start: w, orig: group.map(m => ({ m, x: m.x, y: m.y })), moved: false, tapConnect, wasSel };
+                return;
+            }
+            const eg = t.closest('.edge');
+            if (eg) {
+                const wasSel = !!(sel && sel.id === eg.dataset.id);
+                select({ kind: 'edge', id: eg.dataset.id });
+                act = { type: 'tap', wasSel };
+                return;
+            }
+            act = { type: 'pan', sx: ev.clientX, sy: ev.clientY, ox: view.x, oy: view.y, moved: false };
+        });
+        svg.addEventListener('pointermove', ev => {
+            if (!pointers.has(ev.pointerId)) return;
+            pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+            if (!act) return;
+            if (act.type === 'pinch' && pointers.size >= 2) {
+                const [p1, p2] = [...pointers.values()];
+                const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+                const r = svg.getBoundingClientRect();
+                view.k = clampK(act.k0 * d / Math.max(1, act.d0));
+                view.x = mid.x - r.left - act.w.x * view.k;
+                view.y = mid.y - r.top - act.w.y * view.k;
+                applyView();
+                return;
+            }
+            const w = toWorld(ev.clientX, ev.clientY);
+            if (act.type === 'pan') {
+                const dx = ev.clientX - act.sx, dy = ev.clientY - act.sy;
+                if (!act.moved && Math.hypot(dx, dy) < 4) return;
+                act.moved = true;
+                svg.classList.add('panning');
+                view.x = act.ox + dx; view.y = act.oy + dy;
+                applyView();
+            } else if (act.type === 'move') {
+                const dx = w.x - act.start.x, dy = w.y - act.start.y;
+                if (!act.moved && Math.hypot(dx, dy) * view.k < 5) return;
+                if (!act.moved) { act.moved = true; snapshot(); }
+                const lead = act.orig[0];
+                const sx = snapV(lead.x + dx) - lead.x, sy = snapV(lead.y + dy) - lead.y;
+                for (const o of act.orig) { o.m.x = o.x + sx; o.m.y = o.y + sy; }
+                renderScene();
+            } else if (act.type === 'resize') {
+                const n = nodeById(act.id);
+                if (!act.moved) { act.moved = true; snapshot(); }
+                n.w = Math.max(96, snapV(act.ow + w.x - act.start.x));
+                n.h = Math.max(64, snapV(act.oh + w.y - act.start.y));
+                renderScene();
+            } else if (act.type === 'connect') {
+                const n = nodeById(act.from);
+                tmpLine = { x1: n.x, y1: n.y, x2: w.x, y2: w.y };
+                const h = nodeIdAt(ev.clientX, ev.clientY);
+                const nh = h && h !== act.from ? h : null;
+                if (nh !== hoverId) { hoverId = nh; renderScene(); } else renderOverlay();
+            }
+        });
+        function endCanvasPointer(ev) {
+            if (!pointers.has(ev.pointerId)) return;
+            pointers.delete(ev.pointerId);
+            svg.classList.remove('panning');
+            if (!act) return;
+            if (act.type === 'pinch') { if (pointers.size < 2) act = null; return; }
+            const a = act;
+            act = null;
+            if (a.type === 'move') {
+                if (a.moved) { save(); renderInspector(); return; }
+                if (!a.tapConnect && a.wasSel) openInspector(); // 選択中をもう一度タップ → プロパティ
+                if (a.tapConnect) {
+                    if (!pending) { pending = a.id; renderScene(); toast('繋ぎ先をタップ'); }
+                    else if (pending !== a.id) { const f = pending; pending = null; addEdge(f, a.id); }
+                    else { pending = null; renderScene(); }
+                }
+            } else if (a.type === 'tap') {
+                if (a.wasSel) openInspector();
+            } else if (a.type === 'resize') {
+                if (a.moved) save();
+            } else if (a.type === 'pan') {
+                if (!a.moved) { pending = null; select(null); }
+            } else if (a.type === 'connect') {
+                tmpLine = null; hoverId = null;
+                const to = nodeIdAt(ev.clientX, ev.clientY);
+                if (to && to !== a.from) addEdge(a.from, to); else renderScene();
+            }
+        }
+        svg.addEventListener('pointerup', endCanvasPointer);
+        svg.addEventListener('pointercancel', endCanvasPointer);
+        svg.addEventListener('dblclick', ev => {
+            const g = ev.target.closest('.node, .frame, .edge');
+            if (!g) return;
+            select({ kind: g.classList.contains('edge') ? 'edge' : 'node', id: g.dataset.id });
+            focusLabel();
+        });
+
+        const clampK = k => Math.min(3, Math.max(0.2, k));
+        function zoomAt(factor, cx, cy) {
+            const r = svg.getBoundingClientRect();
+            if (cx === undefined) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+            const w = toWorld(cx, cy);
+            view.k = clampK(view.k * factor);
+            view.x = cx - r.left - w.x * view.k;
+            view.y = cy - r.top - w.y * view.k;
+            applyView();
+        }
+        svg.addEventListener('wheel', ev => {
+            ev.preventDefault();
+            if (ev.ctrlKey || ev.metaKey) zoomAt(Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0025)), ev.clientX, ev.clientY);
+            else { const m = ev.deltaMode ? 16 : 1; view.x -= ev.deltaX * m; view.y -= ev.deltaY * m; applyView(); }
+        }, { passive: false });
+        function fitView() {
+            const b = bounds(), r = svg.getBoundingClientRect();
+            if (!b || !r.width) { view = { x: r.width / 2, y: r.height / 2, k: 1 }; applyView(); return; }
+            const pad = 48;
+            view.k = clampK(Math.min(1.4, (r.width - pad * 2) / Math.max(b.w, 1), (r.height - pad * 2) / Math.max(b.h, 1)));
+            view.x = r.width / 2 - (b.x + b.w / 2) * view.k;
+            view.y = r.height / 2 - (b.y + b.h / 2) * view.k;
+            applyView();
+        }
+
+        /* ---------- keyboard ---------- */
+        document.addEventListener('keydown', ev => {
+            const typing = ev.target.closest('input, textarea, select, [contenteditable]');
+            if (ev.key === 'Escape') {
+                if (typing) { ev.target.blur(); return; }
+                if (connectMode) setConnectMode(false); else select(null);
+                return;
+            }
+            if (typing) return;
+            const mod = ev.ctrlKey || ev.metaKey;
+            if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
+            if (mod && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
+            if (mod && ev.key.toLowerCase() === 'd') { ev.preventDefault(); duplicateSelection(); return; }
+            if (ev.key === 'Delete' || ev.key === 'Backspace') { if (sel) { ev.preventDefault(); deleteSelection(); } return; }
+            if (!mod && ev.key.toLowerCase() === 'c') { setConnectMode(!connectMode); return; }
+            const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+            if (arrows[ev.key] && sel && sel.kind === 'node') {
+                ev.preventDefault();
+                const n = nodeById(sel.id), st = ev.shiftKey ? GRID * 4 : GRID;
+                snapshot();
+                const group = n.type === 'frame' ? [n, ...nodesInFrame(n)] : [n];
+                for (const m of group) { m.x += arrows[ev.key][0] * st; m.y += arrows[ev.key][1] * st; }
+                renderScene(); save();
+            }
+        });
+
+        /* ---------- inspector ---------- */
+        const isNarrow = () => matchMedia('(max-width: 860px)').matches;
+        function focusLabel() {
+            openInspector();
+            setTimeout(() => { const el = $('#fLabel'); if (el) { el.focus(); el.select(); } }, 30);
+        }
+        function seg(name, cur, opts) {
+            return `<div class="seg" data-seg="${name}">` + opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('') + '</div>';
+        }
+        function renderInspector() {
+            const body = $('#inspBody'), title = $('#inspTitle');
+            const n = sel && sel.kind === 'node' ? nodeById(sel.id) : null;
+            const e = sel && sel.kind === 'edge' ? edgeById(sel.id) : null;
+            if (n && n.type === 'frame') {
+                title.textContent = '② 枠';
+                body.innerHTML =
+                    `<div class="field"><label for="fLabel">見出し</label><input type="text" id="fLabel" value="${esc(n.label || '')}"></div>` +
+                    `<div class="field"><span class="lbl">色</span><div class="swatches">` + FRAME_COLORS.map(c => `<button type="button" class="swatch${n.color === c ? ' on' : ''}" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('') + `</div></div>` +
+                    `<label class="check"><input type="checkbox" id="fFill"${n.fill ? ' checked' : ''}> 薄く塗る</label>` +
+                    `<p class="hint">枠を動かすと、中にあるアイコンも一緒に動きます。右下の角をドラッグで大きさを変えられます。</p>` +
+                    `<div class="row"><button type="button" id="bDel">削除</button></div>`;
+            } else if (n) {
+                const isText = n.type === 'text';
+                title.textContent = isText ? '② テキスト' : '② ' + (ICONS[n.icon] ? ICONS[n.icon].label : 'アイコン');
+                body.innerHTML =
+                    `<div class="field"><label for="fLabel">${isText ? 'テキスト' : 'ラベル'}（改行できます）</label><textarea id="fLabel" rows="2">${esc(n.label || '')}</textarea></div>` +
+                    (isText ? `<div class="field"><span class="lbl">文字の大きさ</span>${seg('size', n.size || 'm', [['s', '小'], ['m', '中'], ['l', '大']])}</div>`
+                        : `<div class="field"><span class="lbl">アイコンの大きさ</span>${seg('size', n.size || 'm', ICON_SIZE_OPTS)}</div>`) +
+                    `<div class="row"><button type="button" id="bConnFrom">🔗 ここから繋ぐ</button><button type="button" id="bDup">複製</button><button type="button" id="bDel">削除</button></div>` +
+                    `<p class="hint">右側の ＋ をドラッグして別のアイコンに重ねても繋げられます。</p>`;
+            } else if (e) {
+                const a = nodeById(e.from), b = nodeById(e.to);
+                const nm = x => x ? (x.label || (ICONS[x.icon] || {}).label || '?').split('\n')[0] : '?';
+                title.textContent = '② 線';
+                body.innerHTML =
+                    `<p class="hint" style="margin:0 0 8px">${esc(nm(a))} → ${esc(nm(b))}</p>` +
+                    `<div class="field"><label for="fLabel">ラベル</label><input type="text" id="fLabel" value="${esc(e.label || '')}" placeholder="例: HTTPS / Binding"></div>` +
+                    `<div class="field"><span class="lbl">線</span>${seg('style', e.style, [['solid', '実線'], ['dashed', '破線']])}</div>` +
+                    `<div class="field"><span class="lbl">矢印</span>${seg('arrow', e.arrow, [['end', '→'], ['both', '↔'], ['none', 'なし']])}</div>` +
+                    `<div class="field"><span class="lbl">経路</span>${seg('route', e.route || 'straight', [['straight', '直線'], ['elbow', 'カギ線']])}</div>` +
+                    `<div class="row"><button type="button" id="bFlip">向きを反転</button><button type="button" id="bDel">削除</button></div>`;
+            } else {
+                title.textContent = '② 設定';
+                body.innerHTML =
+                    `<div class="field"><span class="lbl">Cloudflare アイコンの色</span><div class="swatches">` +
+                    ['#F38020', '#1f2328', '#2563eb', '#8c959f'].map(c => `<button type="button" class="swatch${settings.iconColor.toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-icolor="${c}" style="background:${c}" title="${c}"></button>`).join('') +
+                    `<input type="color" id="fIconColor" value="${esc(settings.iconColor)}" title="ほかの色"></div></div>` +
+                    `<div class="field"><span class="lbl">汎用アイコンの色</span><div class="swatches">` +
+                    ['#57606a', '#1f2328', '#2563eb', '#F38020'].map(c => `<button type="button" class="swatch${settings.genericColor.toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-gcolor="${c}" style="background:${c}" title="${c}"></button>`).join('') +
+                    `<input type="color" id="fGenColor" value="${esc(settings.genericColor)}" title="ほかの色"></div></div>` +
+                    `<div class="field"><span class="lbl">GitHub アイコン（Actions / Pages）の色</span><div class="swatches">` +
+                    `<button type="button" class="swatch${settings.ghColor === 'auto' ? ' on' : ''}" data-ghcolor="auto" style="background:linear-gradient(135deg,#1f2328 50%,#e6edf3 50%)" title="自動（文字色）"></button>` +
+                    ['#57606a', '#2563eb', '#8250df'].map(c => `<button type="button" class="swatch${settings.ghColor.toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-ghcolor="${c}" style="background:${c}" title="${c}"></button>`).join('') +
+                    `<input type="color" id="fGhColor" value="${esc(settings.ghColor === 'auto' ? GH_AUTO_EXPORT : settings.ghColor)}" title="ほかの色"></div>` +
+                    `<span class="hint">GitHub のロゴとフレームワーク・言語・AI などのロゴは色を変えません（黒のロゴはダーク表示では白）。</span></div>` +
+                    `<div class="field"><span class="lbl">新しく置くアイコンの大きさ</span><div class="row">${seg('gsize', settings.iconSize || 'm', ICON_SIZE_OPTS)}<button type="button" id="bSizeAll" title="今あるアイコンをすべてこの大きさにする">すべてに適用</button></div></div>` +
+                    `<label class="check"><input type="checkbox" id="fSnap"${settings.snap ? ' checked' : ''}> グリッドに吸着</label>` +
+                    `<label class="check"><input type="checkbox" id="fCredit"${settings.credit ? ' checked' : ''}> 書き出す図にアイコンの出典を入れる</label>` +
+                    `<div class="field" style="margin-top:12px"><span class="lbl">操作</span><ul class="ops">` +
+                    `<li>アイコンは左（スマホは下）からドラッグで置く。タップや上へのフリックで中央に追加</li>` +
+                    `<li>選んだアイコンの ＋ をドラッグして別のアイコンに重ねると線で繋がる。「🔗 接続」なら 2 つを順にタップ</li>` +
+                    `<li>何もないところをドラッグで移動、2 本指・Ctrl+ホイールで拡大縮小</li>` +
+                    `<li>選んだものをもう一度タップ（PC はダブルクリック）で名前などを編集。Delete で削除、Ctrl+Z で元に戻す、Ctrl+D で複製、矢印キーで少しずつ移動</li>` +
+                    `</ul></div>`;
+            }
+        }
+        $('#inspBody').addEventListener('focusin', ev => { if (ev.target.matches('input[type=text], textarea')) snapshot(); });
+        $('#inspBody').addEventListener('input', ev => {
+            const t = ev.target;
+            const n = sel && sel.kind === 'node' ? nodeById(sel.id) : null;
+            const e = sel && sel.kind === 'edge' ? edgeById(sel.id) : null;
+            if (t.id === 'fLabel') { (n || e).label = t.value; renderScene(); save(); }
+            else if (t.id === 'fIconColor') { settings.iconColor = t.value; applySettings(); }
+            else if (t.id === 'fGenColor') { settings.genericColor = t.value; applySettings(); }
+            else if (t.id === 'fGhColor') { settings.ghColor = t.value; applySettings(); }
+        });
+        $('#inspBody').addEventListener('change', ev => {
+            const t = ev.target;
+            const n = sel && sel.kind === 'node' ? nodeById(sel.id) : null;
+            if (t.id === 'fFill' && n) { snapshot(); n.fill = t.checked; renderScene(); save(); }
+            else if (t.id === 'fSnap') { settings.snap = t.checked; save(); }
+            else if (t.id === 'fCredit') { settings.credit = t.checked; save(); }
+            else if (t.id === 'fIconColor' || t.id === 'fGenColor' || t.id === 'fGhColor') renderInspector();
+        });
+        $('#inspBody').addEventListener('click', ev => {
+            const b = ev.target.closest('button');
+            if (!b) return;
+            const n = sel && sel.kind === 'node' ? nodeById(sel.id) : null;
+            const e = sel && sel.kind === 'edge' ? edgeById(sel.id) : null;
+            const segEl = b.closest('[data-seg]');
+            if (segEl) {
+                snapshot();
+                const k = segEl.dataset.seg, v = b.dataset.v;
+                if (k === 'gsize') { settings.iconSize = v; save(); renderInspector(); return; }
+                if (k === 'size' && n) n.size = v; else if (e) e[k] = v;
+                renderScene(); renderInspector(); save();
+                return;
+            }
+            if (b.dataset.color && n) { snapshot(); n.color = b.dataset.color; renderScene(); renderInspector(); save(); return; }
+            if (b.dataset.icolor) { settings.iconColor = b.dataset.icolor; applySettings(); renderInspector(); return; }
+            if (b.dataset.gcolor) { settings.genericColor = b.dataset.gcolor; applySettings(); renderInspector(); return; }
+            if (b.dataset.ghcolor) { settings.ghColor = b.dataset.ghcolor; applySettings(); renderInspector(); return; }
+            if (b.id === 'bSizeAll') {
+                const icons = doc.nodes.filter(m => m.type === 'icon');
+                if (!icons.length) { toast('アイコンがありません'); return; }
+                snapshot();
+                const v = settings.iconSize || 'm';
+                for (const m of icons) { if (v === 'm') delete m.size; else m.size = v; }
+                renderScene(); save(); toast('すべてのアイコンを「' + ICON_SIZE_OPTS.find(o => o[0] === v)[1] + '」にしました');
+                return;
+            }
+            if (b.id === 'bDel') deleteSelection();
+            else if (b.id === 'bDup') duplicateSelection();
+            else if (b.id === 'bFlip' && e) { snapshot(); [e.from, e.to] = [e.to, e.from]; renderScene(); renderInspector(); save(); }
+            else if (b.id === 'bConnFrom' && n) { setConnectMode(true); pending = n.id; renderScene(); toast('繋ぎ先をタップ'); }
+        });
+        function applySettings() {
+            applyPaletteColors();
+            renderDefs();
+            save();
+        }
+
+        /* ---------- export（組み立ては core、ファイル保存・PNG 化はここ） ---------- */
+        function download(blob, name) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        const stamp = () => { const d = new Date(), z = v => String(v).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+        const iconIds = () => C.usedIconIds(doc);
+        const dataOf = id => dataCache[id];
+        async function buildSVG() {
+            if (!doc.nodes.length) throw new Error('図が空です');
+            await loadAllIcons(iconIds());
+            return C.buildExportSvg(doc, { settings, dataOf });
+        }
+        async function exportSVG() {
+            const { svg: s } = await buildSVG();
+            download(new Blob([s], { type: 'image/svg+xml' }), `cf-diagram-${stamp()}.svg`);
+            toast('SVG を保存しました');
+        }
+        async function exportPNG() {
+            const { svg: s, w, h } = await buildSVG();
+            const url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
+            try {
+                const img = new Image();
+                img.src = url;
+                await img.decode();
+                const c = document.createElement('canvas'), k = 2;
+                c.width = w * k; c.height = h * k;
+                const ctx = c.getContext('2d');
+                const draw = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height); };
+                draw();
+                await new Promise(r => setTimeout(r, 120)); // Safari：中の画像の読み込み待ち
+                draw();
+                const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+                if (!blob) throw new Error('PNG を作れませんでした');
+                download(blob, `cf-diagram-${stamp()}.png`);
+                toast('PNG を保存しました');
+            } finally { URL.revokeObjectURL(url); }
+        }
+        async function exportDrawio() {
+            if (!doc.nodes.length) throw new Error('図が空です');
+            await loadAllIcons(iconIds());
+            const xml = C.buildDrawio(doc, { settings, dataOf });
+            download(new Blob([xml], { type: 'application/xml' }), `cf-diagram-${stamp()}.drawio`);
+            toast('draw.io ファイルを保存しました');
+        }
+        async function exportLibrary() {
+            await loadAllIcons(Object.keys(ICONS));
+            const xml = C.buildDrawioLibrary({ settings, dataOf });
+            download(new Blob([xml], { type: 'application/xml' }), 'cloudflare-icons.drawio-library.xml');
+            toast('ライブラリを保存しました（draw.io の「ファイル → ライブラリを開く」で読み込み）');
+        }
+        const toMermaid = () => C.toMermaid(doc);
+        function iconListMarkdown() {
+            const rows = Object.values(ICONS).filter(ic => !ic.generic && ic.cat !== OCT_CAT).map(ic => `| ${ic.label} | ${ic.cat} | ${new URL(ic.url, location.href).href} |`);
+            return `<!-- Cloudflare icons: Cloudflare Developer Documentation (CC BY 4.0) ${ICON_SOURCE} / GitHub icons: Octicons (MIT) https://github.com/primer/octicons / Framework logos: Simple Icons (CC0) https://simpleicons.org（Vue.js のロゴは CC BY-NC-SA 4.0 https://github.com/vuejs/art）。ロゴ（GitHub・フレームワーク）は色を変えずに使う -->\n` +
+                '| サービス | 分類 | URL（黒一色の SVG。draw.io では `shape=image;image=URL` で使える） |\n| --- | --- | --- |\n' + rows.join('\n') + '\n' +
+                `\nほかの Octicons（${OCT_IDS.length} 個）は ${new URL(OCTI_DIR, location.href).href}<名前>-24.svg（24px 版がないものは -16.svg）。名前の一覧: https://primer.style/octicons/\n`;
+        }
+        function exportJSON() {
+            const data = { app: C.APP_ID, v: C.SCHEMA_VERSION, doc, settings: { iconColor: settings.iconColor, genericColor: settings.genericColor } };
+            download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `cf-diagram-${stamp()}.json`);
+            toast('JSON を保存しました');
+        }
+
+        /* ---------- 読み込み（検証は core。読み込めない要素は黙って捨てずに表示する） ---------- */
+        function showIssues(title, issues) {
+            const box = $('#issueBox');
+            if (!issues.length) { box.hidden = true; return; }
+            $('#issueTitle').textContent = title;
+            const max = 30;
+            $('#issueList').innerHTML = issues.slice(0, max).map(i => `<li>${esc(i.message)} <code>${esc(i.code)}</code></li>`).join('') +
+                (issues.length > max ? `<li>ほか ${issues.length - max} 件</li>` : '');
+            box.hidden = false;
+        }
+        $('#btnIssueClose').addEventListener('click', () => { $('#issueBox').hidden = true; });
+        /**
+         * 読み込んだ JSON を検査して、エディターで使える図にする。
+         * 構造の問題がある要素は除いて読み込み、その内容を issues として返す（レイアウトの注意はここでは出さない）。
+         * 図として読めないときは { doc: null, error }。
+         */
+        function checkInput(data) {
+            const r = C.validate(C.migrate(data), { layout: false });
+            if (!r.usable) return { doc: null, error: r.issues.map(i => i.message).join(' '), issues: r.issues };
+            return { doc: C.normalizeDoc(r.usable.doc, { snap: false }), settings: r.usable.settings, issues: r.issues };
+        }
+        const dropNote = issues => `読み込めなかった要素があります（${issues.length} 件。その要素を除いて読み込みました）`;
+        async function openJSON(file) {
+            try {
+                let data;
+                try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('JSON として読めません'); }
+                const r = checkInput(data);
+                if (!r.doc) throw new Error(r.error);
+                snapshot();
+                doc = r.doc; sel = null; pending = null;
+                if (r.settings) Object.assign(settings, { iconColor: r.settings.iconColor || settings.iconColor, genericColor: r.settings.genericColor || settings.genericColor });
+                applyPaletteColors(); renderAll(); fitView(); save();
+                showIssues(dropNote(r.issues), r.issues);
+                toast('読み込みました');
+            } catch (e) { toast('読み込めませんでした：' + e.message); }
+        }
+
+        /* ---------- 編集URL（#d=...）から開く ---------- */
+        const clearEditHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } };
+        /**
+         * URL のハッシュに図があれば開く。いまの図（このブラウザに保存されている図）が空でなく、
+         * URL の図と違うときは、上書きしてよいか確認する（OK で URL の図、キャンセルでいまの図のまま）。
+         * どちらでも、読み込んだあとハッシュは消す（再読み込みで再び確認しないように）。
+         * @returns URL の図を開いたら true
+         */
+        function openFromHash({ ask }) {
+            const payload = C.editPayloadFromHash(location.hash);
+            if (payload === null) return false;
+            clearEditHash();
+            let r;
+            try { r = checkInput(C.decodeDiagram(payload)); }
+            catch (e) { toast('編集URLの図を開けませんでした：' + e.message); return false; }
+            if (!r.doc) { toast('編集URLの図を開けませんでした：' + r.error); showIssues('編集URLの図を開けませんでした', r.issues); return false; }
+            const same = JSON.stringify(C.normalizeDoc(doc, { snap: false })) === JSON.stringify(r.doc);
+            if (ask && doc.nodes.length && !same &&
+                !confirm('編集URLの図を開きます。いまの図はこの図で置き換えられます（「元に戻す」で戻せます）。\n\nOK：URL の図を開く\nキャンセル：いまの図のまま')) {
+                toast('いまの図のままにしました');
+                return false;
+            }
+            if (!same) snapshot();
+            doc = r.doc; sel = null; pending = null;
+            applyPaletteColors(); renderAll(); requestAnimationFrame(fitView); save();
+            showIssues(dropNote(r.issues), r.issues);
+            toast('編集URLの図を開きました');
+            return true;
+        }
+
+        $('#exportMenu').addEventListener('click', async ev => {
+            const b = ev.target.closest('button[data-act]');
+            if (!b) return;
+            $('#exportMenu').open = false;
+            try {
+                switch (b.dataset.act) {
+                    case 'svg': await exportSVG(); break;
+                    case 'png': await exportPNG(); break;
+                    case 'drawio': await exportDrawio(); break;
+                    case 'mermaid': if (!doc.nodes.length) throw new Error('図が空です'); await copyText(toMermaid(), 'Mermaid をコピーしました（アイコンは含まれません）'); break;
+                    case 'json': exportJSON(); break;
+                    case 'open': $('#fileOpen').click(); break;
+                    case 'library': await exportLibrary(); break;
+                    case 'iconlist': await copyText(iconListMarkdown(), 'アイコンの URL 一覧をコピーしました'); break;
+                    case 'clear':
+                        if (!doc.nodes.length) break;
+                        if (!confirm('図をすべて消しますか？（元に戻すで復元できます）')) break;
+                        snapshot(); doc = { nodes: [], edges: [] }; sel = null; pending = null; renderAll(); save();
+                        break;
+                }
+            } catch (e) { toast(e.message); }
+        });
+        document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#exportMenu')) $('#exportMenu').open = false; });
+        $('#fileOpen').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) openJSON(f); ev.target.value = ''; });
+        $('#canvasWrap').addEventListener('dragover', ev => { if ([...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); });
+        $('#canvasWrap').addEventListener('drop', ev => {
+            const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+            if (!f) return;
+            ev.preventDefault();
+            if (/\.json$/i.test(f.name) || f.type === 'application/json') openJSON(f); else toast('JSON ファイルを落としてください');
+        });
+
+        /* ---------- toolbar ---------- */
+        $('#btnConnect').addEventListener('click', () => setConnectMode(!connectMode));
+        $('#btnFrame').addEventListener('click', addFrame);
+        $('#btnText').addEventListener('click', addText);
+        $('#btnUndo').addEventListener('click', undo);
+        $('#btnRedo').addEventListener('click', redo);
+        $('#btnDelete').addEventListener('click', () => sel ? deleteSelection() : toast('消したいものを選んでください'));
+        $('#btnZoomIn').addEventListener('click', () => zoomAt(1.25));
+        $('#btnZoomOut').addEventListener('click', () => zoomAt(0.8));
+        $('#btnFit').addEventListener('click', fitView);
+        $('#btnSettings').addEventListener('click', () => $('#inspector').classList.toggle('closed'));
+        $('#btnInspClose').addEventListener('click', () => $('#inspector').classList.add('closed'));
+        $('#palSearch').addEventListener('input', filterPalette);
+        window.addEventListener('resize', debounce(() => renderDefs(), 100));
+
+        /* ---------- tabs ---------- */
+        function showTab(name) {
+            const about = name === 'about';
+            $('#about').hidden = !about;
+            $('#editorPanel').hidden = about;
+            $('#tabAbout').setAttribute('aria-selected', String(about));
+            $('#tabEditor').setAttribute('aria-selected', String(!about));
+            try { history.replaceState(null, '', location.pathname + location.search + (about ? '#about' : '')); } catch (e) { }
+            if (!about) requestAnimationFrame(renderDefs);
+        }
+        $('#tabEditor').addEventListener('click', () => showTab('editor'));
+        $('#tabAbout').addEventListener('click', () => showTab('about'));
+        $('#btnBackEditor').addEventListener('click', () => showTab('editor'));
+        window.addEventListener('hashchange', () => {
+            // 開いているページに編集URLを貼ったとき
+            if (C.editPayloadFromHash(location.hash) !== null) { openFromHash({ ask: true }); showTab('editor'); return; }
+            showTab(location.hash === '#about' ? 'about' : 'editor');
+        });
+        document.addEventListener('click', ev => { const a = ev.target.closest('[data-open-about]'); if (a) { ev.preventDefault(); showTab('about'); } });
+        $('.tabs').addEventListener('keydown', ev => {
+            if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+            const next = $('#tabEditor').getAttribute('aria-selected') === 'true' ? 'about' : 'editor';
+            showTab(next); (next === 'about' ? $('#tabAbout') : $('#tabEditor')).focus();
+        });
+
+        /* ---------- start ---------- */
+        // 初期図は core の作例の1件目（既存エディターの初期図と同じ）
+        const sampleDoc = () => C.normalizeDoc(C.getExample('cloudflare-basic').diagram.doc, { snap: false });
+        (function start() {
+            buildPalette();
+            let saved = null;
+            try { saved = JSON.parse(lsGet(KEY, 'null')); } catch (e) { }
+            const r = saved ? checkInput(saved) : null;
+            doc = r && r.doc ? r.doc : sampleDoc();
+            if (saved && saved.settings) settings = { ...DEFAULT_SETTINGS, ...saved.settings };
+            applyPaletteColors();
+            renderAll();
+            if (r && r.issues.length) showIssues(r.doc ? dropNote(r.issues) : '保存されていた図を読み込めませんでした（初期図を表示しています）', r.issues);
+            // 編集URL（#d=...）で開いたとき。保存されている図が無ければ確認しない
+            const fromUrl = openFromHash({ ask: !!(r && r.doc) });
+            if (!fromUrl && saved && saved.view && isFinite(saved.view.k)) { view = { x: +saved.view.x || 0, y: +saved.view.y || 0, k: clampK(+saved.view.k) }; applyView(); }
+            else if (!fromUrl) requestAnimationFrame(fitView);
+            if (location.hash === '#about') showTab('about');
+            // アイコンの読み込み失敗を画面に出す（無言で壊れない）
+            const probe = new Image();
+            probe.onerror = () => toast('アイコンの読み込みに失敗しました（' + ICON_DIR + '）');
+            probe.src = ICON_PROBE;
+            const probe2 = new Image();
+            probe2.onerror = () => toast('アイコンの読み込みに失敗しました（' + OCTI_DIR + '）');
+            probe2.src = OCTI_PROBE;
+            const probe3 = new Image();
+            probe3.onerror = () => toast('アイコンの読み込みに失敗しました（' + SI_DIR + '）');
+            probe3.src = SI_PROBE;
+        })();
+
+        initCommon({
+            steps: () => [
+                { popover: { title: 'Arch Diagram', description: 'Cloudflare・GitHub・フレームワークのアイコンを並べて線で繋ぎ、構成図を作ります。データはこのブラウザの中だけに保存され、外部には送りません。' } },
+                { element: '#palette', popover: { title: '① アイコン', description: 'キャンバスへドラッグして置きます。タップ（クリック）や素早いフリックでも中央に追加できます。上の欄で名前を絞り込めます。「フロントエンド・ツール」「AI・エージェント」「言語・ランタイム」「パッケージ・ドキュメント」「Web 標準」には各ロゴ、いちばん下の「Octicons（すべて）」には GitHub のアイコンが全部入っています（スマホは検索すると出ます）。', side: isNarrow() ? 'top' : 'right', align: 'start' } },
+                { element: '#canvasWrap', popover: { title: 'キャンバス', description: 'アイコンはドラッグで移動。何もないところのドラッグで画面を動かし、2 本指や Ctrl+ホイールで拡大縮小します。選んだアイコンの右の ＋ を別のアイコンまでドラッグすると線で繋がります。', side: 'top', align: 'center' } },
+                { element: '#btnConnect', popover: { title: '🔗 接続モード', description: 'スマホ向け。オンにして 2 つのアイコンを順にタップすると線で繋がります。', side: 'bottom', align: 'start' } },
+                { element: '#btnFrame', popover: { title: '▭ 枠', description: '「Cloudflare」「社内ネットワーク」などのグループを囲む枠です。枠を動かすと中のアイコンも一緒に動きます。', side: 'bottom', align: 'start' } },
+                { element: isNarrow() ? '#btnSettings' : '#inspector', popover: { title: '② 設定', description: '選んだもののラベル・線の種類・矢印・枠の色などを変えます。何も選んでいないときはアイコンの色などの全体設定です。', side: isNarrow() ? 'bottom' : 'left', align: 'start' } },
+                { element: '#exportMenu', popover: { title: '書き出し', description: 'SVG / PNG / draw.io ファイル / Mermaid に書き出せます。draw.io 用のアイコンライブラリや、アイコン URL の一覧（Claude などに渡す用）も出せます。', side: 'bottom', align: 'end' } },
+                { element: '#tabAbout', popover: { title: 'ℹ️ アイコンのライセンス', description: 'アイコンの出典・ライセンス・商標の説明です。書き出した図を公開する前に読んでください。', side: 'bottom', align: 'start' } },
+                { element: '#btnTheme', popover: { title: 'ライト / ダーク', description: '「自動」「ライト」「ダーク」を順に切り替えます。', side: 'bottom', align: 'end' } },
+                { element: '#btnHelp', popover: { title: 'ツアーをもう一度', description: 'このボタンでいつでも再表示できます。URLに ?onBoarding=1 を付けて開いても始まります。', side: 'bottom', align: 'end' } }
+            ]
+        });
+    </script>
+</body>
+
+</html>
