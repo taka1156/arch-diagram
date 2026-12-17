@@ -11,6 +11,7 @@
 | フェーズ | 内容 |
 | --- | --- |
 | Ph1 | 既存エディターを移植し、Hono＋MCPで図を作れるようにする |
+| Ph1.5 | エディターを一旦hono/jsxのTSXにし、アイコンとdriver.jsをnpmから読み込む |
 | Ph2 | フロントエンドをReactにする |
 | Ph3 | git管理による履歴、認証、複数プロジェクト管理 |
 
@@ -80,7 +81,7 @@
 - frame の `w` / `h` が最小値（既存の 96 / 64）以上であること
 - 文字列の上下左右に5pt以上の余白があること
 - ノード同士が詰まりすぎていないこと
-- 編集URLにしたときの長さが上限を超えないこと（上限値は実測して決める）
+- 編集URLにしたときの長さが上限（8000文字、ADR-0016）を超えないこと
 
 エラーは、安定したエラーコード、対象のノードID／エッジID、AIが次に何を直せばいいか分かる文言で返す。
 
@@ -195,8 +196,62 @@ arch-diagram/
 - 作例: 全作例がvalidateを通ることをCIで保証する
 - eval: AIがvalidateのエラー文言だけで修正ループを回せるかを、CIの合否とは分けて評価する
 
+## Ph1.5: エディターを一旦hono/jsxのTSXにする
+
+Ph1の直後に、Ph2を待たずにエディターをTSXへ置き換える。Reactではなく、一旦hono/jsx（`hono/jsx/dom`）にする。
+
+### 理由
+
+- Ph1ではアイコンの実ファイル（約500件）をリポジトリに置くため、差分が大きい。npmパッケージから読み込めば、リポジトリに置かずに済む
+- npmの素材をモジュールとしてimportするには、エディターをバンドルする必要がある。バンドルするならTSXにする
+- hono/jsxを選んだのは、Workerと同じHonoでそろい、JSXが1種類で済み、実行時が小さいため
+- Reactに移すかはPh2で改めて決める
+
+### スコープ
+
+- ビルド：エディターをVite（`vp build`）でバンドルし、`dist/client` をwranglerのassetsとして配る
+  - 開発は `vp dev`（エディターだけ）と `dev:worker`（Workerも含む）
+- 素材：Octicons（`@primer/octicons`）、Simple Icons（`simple-icons`）、driver.jsをnpmから読み込む。版は固定する
+  - `virtual:icon-assets`（`apps/web/build/icon-assets.ts`）が、カタログの `file` から `?url` のimportを作る。カタログにあるものだけが出力に入る
+  - 入っているパッケージの版がカタログの版と違えば、ビルドを止める
+  - Cloudflareの製品アイコンはnpmに無いので、`public/icons/` に置いたままにする
+  - コピー用スクリプトと、coreのIIFEビルド（`window.DiagramCore`）は廃止する
+- UI：`apps/web/src/client/` に部品と状態を置く
+  - 部品はApp・Palette・Toolbar・CanvasView・Inspector・About
+  - 状態は1つのオブジェクト（`state.ts`）に持ち、変更の種類ごとに通知する（`useSyncExternalStore`）
+  - キャンバスは、coreが返すSVG文字列をref経由で差し込む。ドラッグ中に部品全体を描き直さないため。描画結果はPh1と同じ
+- 型：ブラウザ側は `src/client/tsconfig.json`（DOM、`jsxImportSource: hono/jsx/dom`）で検査し、Worker側と分ける
+- テスト：happy-dom上でエディターを起動し、主な操作が通ることを確かめる
+  - 対象は追加・元に戻す・ラベル編集・削除・編集URL・タブ・テーマ・JSON保存
+
+```text
+apps/web/
+├── index.html             # 外枠だけ。src/client/main.tsx を読み込む
+├── vite.config.ts         # エディターのビルド（dist/client）
+├── build/
+│   └── icon-assets.ts     # virtual:icon-assets（カタログ → 素材のURL）
+├── public/icons/          # Cloudflareの製品アイコンだけ
+├── src/
+│   ├── index.ts           # Worker（Hono。/mcp）
+│   ├── mcp/
+│   └── client/            # エディター（hono/jsx/dom）
+│       ├── main.tsx
+│       ├── components/
+│       ├── state.ts
+│       └── ...
+└── test/client/           # エディターのDOMテスト
+```
+
+### Ph1.5でやらないこと
+
+- Reactへの移行、エディターの機能追加
+- 実ブラウザでのドラッグ・ピンチ・PNG書き出しの自動テスト（happy-domはレイアウトを計算しないため、手で確認する）
+
+JSはPh1より増える（目安：253KB／gzip 68KB。Ph1は208KB／51KB）。hono/jsxの実行部分と、ライセンス説明をHTMLからJSに移す分
+
 ## Ph2: フロントエンドをReactにする
 
+- Ph1.5でhono/jsxのTSXにする。Reactに移すかはPh2の開始時に決める。部品の分け方と状態の持ち方はそのまま使える
 - エディターをReactで作り直す。描画・書き出し・検証はcoreをそのまま使う
 - localStorage保存は既存のキーと形式を引き継ぎ、移行時にゲストの図を失わない
 - 書き出し（SVG／PNG／draw.io／Mermaid／JSON）とクレジット合成の整備
@@ -214,8 +269,5 @@ arch-diagram/
 
 - サービス名とドメイン
 - 公開MCPエンドポイントのレート制限の要否と方式
-- アイコンのライセンス表記の扱い
-  - Vue.jsのロゴは CC BY-NC-SA で、含む図全体が同じライセンスになる。MCPのカタログに含めるか、含めるならAIにどう伝えるか
-- 編集URLの長さ上限の実測値
 - `#d=` で開いたとき、既存のlocalStorageの図とどちらを優先するか
 - `@hono/mcp` がWorkers上のStreamable HTTPで問題なく動くか（未検証）
