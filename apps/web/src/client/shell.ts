@@ -25,6 +25,7 @@ import { debounce, isNarrow, lsGet, lsSet, replaceUrl, toast } from './util';
 /* ---------- テーマ（自動 / ライト / ダーク） ---------- */
 const THEME_KEY = 'webtools:theme';
 const THEMES: Theme[] = ['auto', 'light', 'dark'];
+const NEXT_THEME: Record<Theme, Theme> = { auto: 'light', light: 'dark', dark: 'auto' };
 export const THEME_LABEL: Record<Theme, string> = { auto: '🌓 自動', light: '☀️ ライト', dark: '🌙 ダーク' };
 export function applyTheme(t: Theme): void {
   S.theme = t;
@@ -34,8 +35,7 @@ export function applyTheme(t: Theme): void {
   notify('theme');
   document.dispatchEvent(new Event('themechange'));
 }
-export const cycleTheme = (): void =>
-  applyTheme(THEMES[(THEMES.indexOf(S.theme) + 1) % THEMES.length] ?? 'auto');
+export const cycleTheme = (): void => applyTheme(NEXT_THEME[S.theme]);
 
 /* ---------- タブ ---------- */
 export function showTab(name: Tab): void {
@@ -269,7 +269,7 @@ export function start(): () => void {
 
   let saved: { settings?: Partial<typeof S.settings>; view?: Partial<typeof S.view> } | null = null;
   try {
-    saved = JSON.parse(lsGet(STORAGE_KEY, 'null') ?? 'null');
+    saved = JSON.parse(lsGet(STORAGE_KEY, 'null'));
   } catch {
     saved = null;
   }
