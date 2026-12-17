@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { compressToEncodedURIComponent } from 'lz-string';
 import { EXAMPLES, decodeDiagram, editHash, editPayloadFromHash, encodeDiagram } from '../src/index';
 
 describe('edit-url', () => {
@@ -21,5 +22,17 @@ describe('edit-url', () => {
   it('壊れた値は Error', () => {
     expect(() => decodeDiagram('')).toThrow();
     expect(() => decodeDiagram('%%%')).toThrow();
+  });
+});
+
+describe('edit-url: 壊れた値', () => {
+  it('展開できない値は「URL が途中で切れている」と伝える', () => {
+    expect(() => decodeDiagram('')).toThrow('展開できませんでした');
+  });
+  it('展開できても JSON でなければ「JSON として読めない」と伝える', () => {
+    expect(() => decodeDiagram(compressToEncodedURIComponent('{'))).toThrow('JSON として読めませんでした');
+  });
+  it('#d= の後ろが空なら空文字（編集URLのハッシュではある）', () => {
+    expect(editPayloadFromHash('#d=')).toBe('');
   });
 });
