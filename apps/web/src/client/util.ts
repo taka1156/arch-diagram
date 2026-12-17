@@ -1,14 +1,17 @@
 // DOM まわりの小さな道具（保存・トースト・コピー・ダウンロード）
 import { S, notify } from './state';
 
-export const lsGet = (k: string, d: string | null = null): string | null => {
+/** 既定値に文字列を渡したときは、必ず文字列が返る */
+export function lsGet(k: string, d: string): string;
+export function lsGet(k: string, d?: string | null): string | null;
+export function lsGet(k: string, d: string | null = null): string | null {
   try {
     const v = localStorage.getItem(k);
     return v === null ? d : v;
   } catch {
     return d;
   }
-};
+}
 export const lsSet = (k: string, v: string): void => {
   try {
     localStorage.setItem(k, v);
