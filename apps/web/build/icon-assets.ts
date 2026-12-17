@@ -63,7 +63,7 @@ export function iconAssets(): Plugin {
           if (!existsSync(join(appDir, 'public/icons', file))) {
             throw new Error(`アイコンのファイルが無い: public/icons/${file}`);
           }
-          return [file, JSON.stringify('icons/' + file)];
+          return [file, JSON.stringify('/icons/' + file)];
         }
         throw new Error(`カタログの file の出どころが分からない: ${file}`);
       });
