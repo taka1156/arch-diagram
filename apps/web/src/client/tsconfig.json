@@ -1,0 +1,11 @@
+{
+  // ブラウザで動くエディター（hono/jsx/dom）。Worker 側（../../tsconfig.json）とは型の環境が違うので分ける
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite-plus/client"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx/dom"
+  },
+  "include": [".", "../../test/client"]
+}

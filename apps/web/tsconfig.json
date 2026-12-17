@@ -4,5 +4,7 @@
     "lib": ["ES2023"],
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src", "test"]
+  "include": ["src", "test"],
+  // ブラウザ側は src/client/tsconfig.json で検査する
+  "exclude": ["src/client", "test/client"]
 }

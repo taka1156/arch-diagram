@@ -1,4 +1,4 @@
-// アイコンカタログ（メタデータのみ。画像の実ファイルは apps/web/public/icons/ に置く。Octicons と Simple Icons は npm から複製する）
+// アイコンカタログ（メタデータのみ。画像は apps/web が配る。Octicons と Simple Icons は npm パッケージ、Cloudflare は apps/web/public/icons/）
 import iconsJson from './icons.json' with { type: 'json' };
 
 export type IconFamily = 'cloudflare' | 'octicons' | 'simple-icons' | 'generic';
