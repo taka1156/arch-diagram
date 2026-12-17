@@ -1,0 +1,19 @@
+{
+  "name": "arch-diagram",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vp run -r build",
+    "dev": "vp run --filter ./apps/web dev",
+    "test": "vp test run",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "typecheck": "vp run -r typecheck",
+    "check": "vp run lint && vp fmt --check && vp run typecheck && vp test run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.11.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

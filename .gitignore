@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.wrangler/
+.dev.vars*
+# core のビルド成果物（apps/web の build で packages/diagram-core から複製する）
+apps/web/public/js/diagram-core.js
+# npm パッケージから複製する素材（apps/web の copy-assets が作る）
+apps/web/public/icons/octicons/
+apps/web/public/icons/simple-icons/*/*
+!apps/web/public/icons/simple-icons/*/NOTICE.md
+apps/web/public/vendor/
