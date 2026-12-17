@@ -13,9 +13,9 @@ Record one architecture decision per file, in Nygard format, written in **Japane
 
 ## Location and Naming
 
-- Directory: `docs/adr/`
+- Directory: `docs/adr/<phase>/`, one folder per phase in spec.md (e.g. `docs/adr/ph1/`, `docs/adr/ph1.5/`). Put each ADR in the folder of the phase the decision belongs to; create the folder for a new phase.
 - File name: `NNNN-<kebab-case-english-slug>.md` (e.g. `0001-use-v1-json-as-canonical.md`)
-  - `NNNN` is zero-padded, sequential, never reused. Next number = highest existing number + 1.
+  - `NNNN` is zero-padded, sequential across all phase folders, never reused. Next number = highest existing number in any folder + 1.
   - Slug is short English (ASCII only) so paths stay stable.
 - Title inside the file is Japanese.
 
@@ -58,7 +58,7 @@ Record one architecture decision per file, in Nygard format, written in **Japane
 
 ## Procedure
 
-1. **Gather**: identify the decision and its source (spec.md section, discussion, code). Run `ls docs/adr/` to find the next number and check for an existing ADR on the same topic (update/supersede instead of duplicating).
+1. **Gather**: identify the decision and its source (spec.md section, discussion, code). Run `ls docs/adr/*/` to find the next number and check for an existing ADR on the same topic (update/supersede instead of duplicating).
 2. **Propose**: show the user the file name, title, status, and a draft body. If several ADRs are needed, list them first and get approval on the list. Wait for approval (per AGENTS.md).
-3. **Write**: create the file(s) in `docs/adr/`. When superseding, update the old ADR's status line in the same change.
+3. **Write**: create the file(s) in `docs/adr/<phase>/`. When superseding, update the old ADR's status line in the same change.
 4. **Report**: list created/updated files. Suggest committing with the `commit` skill (type `docs`).
