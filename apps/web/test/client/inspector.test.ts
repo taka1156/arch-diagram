@@ -172,6 +172,48 @@ describe('Inspector: 線', () => {
   });
 });
 
+// 選択が変わってから欄が描き直されるまでの間に押された場合。押した時点の選択に対して変える
+describe('Inspector: 描き直す前に選択が変わっていたとき', () => {
+  /** kind/id の欄を出してから、描き直さずに選択だけ next に変える */
+  const stale = async (kind: 'node' | 'edge', id: string, next: typeof m.S.sel) => {
+    await sel(kind, id);
+    m.S.sel = next;
+  };
+  const type = (s: string, v: string) => {
+    const input = $<HTMLInputElement>(s);
+    input.value = v;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  it('何も選んでいなければ、ラベル・枠の色・線の種類を押しても何も変えない', async () => {
+    const before = structuredClone(m.S.doc);
+    await stale('node', 'f', null);
+    type('#fLabel', 'X');
+    await click('#inspBody .swatch[data-color="#d1242f"]');
+    await stale('edge', 'ab', null);
+    await click('#inspBody [data-seg="style"] button[data-v="dashed"]');
+    expect(m.S.doc).toEqual(before);
+    expect(m.S.undoStack).toEqual([]);
+  });
+  it('別の種類に変わっていたら、その種類に無い値は入れない', async () => {
+    const icon = () => m.S.doc.nodes[1] as object;
+    await stale('node', 'f', { kind: 'node', id: 'a' });
+    await click('#inspBody .swatch[data-color="#d1242f"]');
+    await stale('node', 'f', { kind: 'node', id: 'a' });
+    const fill = $<HTMLInputElement>('#fFill');
+    fill.checked = true;
+    fill.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    await stale('node', 't', { kind: 'node', id: 'a' });
+    await click('#inspBody [data-seg="size"] button[data-v="l"]');
+    expect(icon()).not.toHaveProperty('color');
+    expect(icon()).not.toHaveProperty('fill');
+    expect(icon()).not.toHaveProperty('size');
+    await stale('node', 'a', { kind: 'node', id: 't' });
+    await click('#inspBody [data-seg="size"] button[data-v="xl"]');
+    expect(m.S.doc.nodes[3]).toMatchObject({ size: 'm' });
+  });
+});
+
 describe('Inspector: 全体設定', () => {
   beforeEach(() => sel('edge', 'ab').then(() => (m.actions.select(null), flush())));
   const swatchOn = (id: string) =>

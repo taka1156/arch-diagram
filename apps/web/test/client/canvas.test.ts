@@ -321,6 +321,17 @@ describe('canvas: つまみをドラッグして繋ぐ', () => {
     expect(m.S.doc.edges).toEqual([]);
     expect(m.S.tmpLine).toBeNull();
   });
+  it('data-id の無いノードの上では強調も接続もしない', () => {
+    const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    ghost.setAttribute('class', 'node');
+    els.nodes.append(ghost);
+    ptr($('[data-handle] .h-conn'), 'pointerdown', 40, 0);
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(ghost);
+    ptr(els.svg, 'pointermove', 150, 0);
+    expect(m.S.hoverId).toBeNull();
+    ptr(els.svg, 'pointerup', 150, 0);
+    expect(m.S.doc.edges).toEqual([]);
+  });
   it('引いている途中で始点のノードが消えたら仮の線を動かさない', () => {
     ptr($('[data-handle] .h-conn'), 'pointerdown', 40, 0);
     m.S.doc.nodes.shift();
@@ -342,6 +353,18 @@ describe('canvas: 枠のリサイズ', () => {
     expect(node('f')).toMatchObject({ w: 96, h: 64 });
     ptr(els.svg, 'pointerup', -400, -400);
     expect(m.S.undoStack).toHaveLength(1);
+  });
+  it('data-id の無い枠のつまみはリサイズにせず、表示を動かす', () => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'frame');
+    const rz = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rz.setAttribute('data-resize', '');
+    g.append(rz);
+    els.frames.append(g);
+    ptr(rz, 'pointerdown', 100, 100);
+    ptr(els.svg, 'pointermove', 150, 130);
+    expect(node('f')).toMatchObject({ w: 320, h: 192 });
+    expect(m.S.view).toMatchObject({ x: 50, y: 30 });
   });
   it('動かさずに離したら履歴を積まない。途中で枠が消えたら何もしない', () => {
     ptr($('[data-resize]'), 'pointerdown', 320, 192);
