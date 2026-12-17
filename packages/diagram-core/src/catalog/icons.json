@@ -1,0 +1,4000 @@
+[
+ {
+  "id": "g-user",
+  "label": "ユーザー",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<circle cx=\"24\" cy=\"15\" r=\"8\"/><path d=\"M8 42c0-9 7-15 16-15s16 6 16 15\"/>"
+ },
+ {
+  "id": "g-browser",
+  "label": "ブラウザ",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<rect x=\"5\" y=\"9\" width=\"38\" height=\"30\" rx=\"3\"/><path d=\"M5 17h38\"/><circle cx=\"10.5\" cy=\"13\" r=\"1\"/><circle cx=\"14.5\" cy=\"13\" r=\"1\"/>"
+ },
+ {
+  "id": "g-mobile",
+  "label": "スマホ",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<rect x=\"14\" y=\"4\" width=\"20\" height=\"40\" rx=\"3\"/><path d=\"M21 38h6\"/>"
+ },
+ {
+  "id": "g-server",
+  "label": "サーバー",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<rect x=\"7\" y=\"7\" width=\"34\" height=\"14\" rx=\"2\"/><rect x=\"7\" y=\"27\" width=\"34\" height=\"14\" rx=\"2\"/><path d=\"M13 14h4M13 34h4\"/>"
+ },
+ {
+  "id": "g-db",
+  "label": "データベース",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<ellipse cx=\"24\" cy=\"11\" rx=\"15\" ry=\"5\"/><path d=\"M9 11v26c0 2.8 6.7 5 15 5s15-2.2 15-5V11M9 24c0 2.8 6.7 5 15 5s15-2.2 15-5\"/>"
+ },
+ {
+  "id": "g-cloud",
+  "label": "外部サービス",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<path d=\"M14 37h21a8 8 0 0 0 1-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z\"/>"
+ },
+ {
+  "id": "g-api",
+  "label": "API",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<path d=\"M16 14 6 24l10 10M32 14l10 10-10 10M27 9l-6 30\"/>"
+ },
+ {
+  "id": "g-file",
+  "label": "ファイル",
+  "category": "汎用",
+  "family": "generic",
+  "svg": "<path d=\"M12 5h16l9 9v29H12z\"/><path d=\"M28 5v9h9\"/>"
+ },
+ {
+  "id": "gh-github",
+  "label": "GitHub",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mark-github-24.svg",
+  "logo": true
+ },
+ {
+  "id": "gh-actions",
+  "label": "GitHub Actions",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/play-24.svg"
+ },
+ {
+  "id": "gh-pages",
+  "label": "GitHub Pages",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/browser-24.svg"
+ },
+ {
+  "id": "gh-repo",
+  "label": "Repository",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-24.svg"
+ },
+ {
+  "id": "gh-pr",
+  "label": "Pull Request",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-24.svg"
+ },
+ {
+  "id": "gh-issues",
+  "label": "Issues",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-opened-24.svg"
+ },
+ {
+  "id": "gh-projects",
+  "label": "Projects",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/project-24.svg"
+ },
+ {
+  "id": "gh-discussions",
+  "label": "Discussions",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/comment-discussion-24.svg"
+ },
+ {
+  "id": "gh-codespaces",
+  "label": "Codespaces",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/codespaces-24.svg"
+ },
+ {
+  "id": "gh-copilot",
+  "label": "Copilot",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/copilot-24.svg"
+ },
+ {
+  "id": "gh-packages",
+  "label": "Packages",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/package-24.svg"
+ },
+ {
+  "id": "gh-releases",
+  "label": "Releases",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tag-24.svg"
+ },
+ {
+  "id": "gh-branch",
+  "label": "Branch",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-branch-24.svg"
+ },
+ {
+  "id": "gh-dependabot",
+  "label": "Dependabot",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dependabot-24.svg"
+ },
+ {
+  "id": "gh-security",
+  "label": "Security",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/shield-24.svg"
+ },
+ {
+  "id": "gh-webhook",
+  "label": "Webhook",
+  "category": "GitHub",
+  "family": "octicons",
+  "file": "octicons/19.43.0/webhook-16.svg"
+ },
+ {
+  "id": "si-nextdotjs",
+  "label": "Next.js",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/nextdotjs.svg",
+  "logo": true,
+  "hex": "#000000"
+ },
+ {
+  "id": "si-nuxt",
+  "label": "Nuxt",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/nuxt.svg",
+  "logo": true,
+  "hex": "#00DC82"
+ },
+ {
+  "id": "si-react",
+  "label": "React",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/react.svg",
+  "logo": true,
+  "hex": "#61DAFB"
+ },
+ {
+  "id": "si-vuedotjs",
+  "label": "Vue.js",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/vuedotjs.svg",
+  "logo": true,
+  "hex": "#4FC08D"
+ },
+ {
+  "id": "si-svelte",
+  "label": "Svelte",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/svelte.svg",
+  "logo": true,
+  "hex": "#FF3E00"
+ },
+ {
+  "id": "si-solid",
+  "label": "Solid",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/solid.svg",
+  "logo": true,
+  "hex": "#2C4F7C"
+ },
+ {
+  "id": "si-lit",
+  "label": "Lit",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/lit.svg",
+  "logo": true,
+  "hex": "#324FFF"
+ },
+ {
+  "id": "si-webcomponentsdotorg",
+  "label": "Web Components",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/webcomponentsdotorg.svg",
+  "logo": true,
+  "hex": "#29ABE2"
+ },
+ {
+  "id": "si-vite",
+  "label": "Vite",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/vite.svg",
+  "logo": true,
+  "hex": "#9135FF"
+ },
+ {
+  "id": "si-vitest",
+  "label": "Vitest",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/vitest.svg",
+  "logo": true,
+  "hex": "#00FF74"
+ },
+ {
+  "id": "si-storybook",
+  "label": "Storybook",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/storybook.svg",
+  "logo": true,
+  "hex": "#FF4785"
+ },
+ {
+  "id": "si-hono",
+  "label": "Hono",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/hono.svg",
+  "logo": true,
+  "hex": "#E36002"
+ },
+ {
+  "id": "si-claude",
+  "label": "Claude",
+  "category": "AI・エージェント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/claude.svg",
+  "logo": true,
+  "hex": "#D97757"
+ },
+ {
+  "id": "si-claudecode",
+  "label": "Claude Code",
+  "category": "AI・エージェント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/claudecode.svg",
+  "logo": true,
+  "hex": "#D97757"
+ },
+ {
+  "id": "si-anthropic",
+  "label": "Anthropic",
+  "category": "AI・エージェント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/anthropic.svg",
+  "logo": true,
+  "hex": "#191919"
+ },
+ {
+  "id": "si-modelcontextprotocol",
+  "label": "MCP",
+  "category": "AI・エージェント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/modelcontextprotocol.svg",
+  "logo": true,
+  "hex": "#000000"
+ },
+ {
+  "id": "si-googlegemini",
+  "label": "Gemini",
+  "category": "AI・エージェント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/googlegemini.svg",
+  "logo": true,
+  "hex": "#8E75B2"
+ },
+ {
+  "id": "si-typescript",
+  "label": "TypeScript",
+  "category": "言語・ランタイム",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/typescript.svg",
+  "logo": true,
+  "hex": "#3178C6"
+ },
+ {
+  "id": "si-javascript",
+  "label": "JavaScript",
+  "category": "言語・ランタイム",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/javascript.svg",
+  "logo": true,
+  "hex": "#F7DF1E"
+ },
+ {
+  "id": "si-nodedotjs",
+  "label": "Node.js",
+  "category": "言語・ランタイム",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/nodedotjs.svg",
+  "logo": true,
+  "hex": "#5FA04E"
+ },
+ {
+  "id": "si-deno",
+  "label": "Deno",
+  "category": "言語・ランタイム",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/deno.svg",
+  "logo": true,
+  "hex": "#000000"
+ },
+ {
+  "id": "si-bun",
+  "label": "Bun",
+  "category": "言語・ランタイム",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/bun.svg",
+  "logo": true,
+  "hex": "#000000"
+ },
+ {
+  "id": "si-npm",
+  "label": "npm",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/npm.svg",
+  "logo": true,
+  "hex": "#CB3837"
+ },
+ {
+  "id": "si-pnpm",
+  "label": "pnpm",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/pnpm.svg",
+  "logo": true,
+  "hex": "#F69220"
+ },
+ {
+  "id": "si-yarn",
+  "label": "Yarn",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/yarn.svg",
+  "logo": true,
+  "hex": "#2C8EBB"
+ },
+ {
+  "id": "si-renovate",
+  "label": "Renovate",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/renovate.svg",
+  "logo": true,
+  "hex": "#308BE3"
+ },
+ {
+  "id": "si-markdown",
+  "label": "Markdown",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/markdown.svg",
+  "logo": true,
+  "hex": "#000000"
+ },
+ {
+  "id": "si-mermaid",
+  "label": "Mermaid",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/mermaid.svg",
+  "logo": true,
+  "hex": "#FF3670"
+ },
+ {
+  "id": "si-diagramsdotnet",
+  "label": "draw.io",
+  "category": "パッケージ・ドキュメント",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/diagramsdotnet.svg",
+  "logo": true,
+  "hex": "#F08705"
+ },
+ {
+  "id": "si-html5",
+  "label": "HTML5",
+  "category": "Web 標準",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/html5.svg",
+  "logo": true,
+  "hex": "#E34F26"
+ },
+ {
+  "id": "si-css",
+  "label": "CSS",
+  "category": "Web 標準",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/css.svg",
+  "logo": true,
+  "hex": "#663399"
+ },
+ {
+  "id": "si-pwa",
+  "label": "PWA",
+  "category": "Web 標準",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/pwa.svg",
+  "logo": true,
+  "hex": "#5A0FC8"
+ },
+ {
+  "id": "si-webassembly",
+  "label": "WebAssembly",
+  "category": "Web 標準",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/webassembly.svg",
+  "logo": true,
+  "hex": "#654FF0"
+ },
+ {
+  "id": "workers",
+  "label": "Workers",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/workers.svg"
+ },
+ {
+  "id": "dynamic-workers",
+  "label": "Dynamic Workers",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/dynamic-workers.svg"
+ },
+ {
+  "id": "pages",
+  "label": "Pages",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/pages.svg"
+ },
+ {
+  "id": "durable-objects",
+  "label": "Durable Objects",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/durable-objects.svg"
+ },
+ {
+  "id": "workflows",
+  "label": "Workflows",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/workflows.svg"
+ },
+ {
+  "id": "containers",
+  "label": "Containers",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/containers.svg"
+ },
+ {
+  "id": "sandbox",
+  "label": "Sandbox",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/sandbox.svg"
+ },
+ {
+  "id": "queues",
+  "label": "Queues",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/queues.svg"
+ },
+ {
+  "id": "pipelines",
+  "label": "Pipelines",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/pipelines.svg"
+ },
+ {
+  "id": "cloudflare-for-platforms",
+  "label": "Workers for Platforms",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/cloudflare-for-platforms.svg"
+ },
+ {
+  "id": "browser-run",
+  "label": "Browser Run",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/browser-run.svg"
+ },
+ {
+  "id": "realtime",
+  "label": "Realtime",
+  "category": "コンピュート",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/realtime.svg"
+ },
+ {
+  "id": "r2",
+  "label": "R2",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/r2.svg"
+ },
+ {
+  "id": "kv",
+  "label": "KV",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/kv.svg"
+ },
+ {
+  "id": "d1",
+  "label": "D1",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/d1.svg"
+ },
+ {
+  "id": "hyperdrive",
+  "label": "Hyperdrive",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/hyperdrive.svg"
+ },
+ {
+  "id": "r2-data-catalog",
+  "label": "R2 Data Catalog",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/r2-data-catalog.svg"
+ },
+ {
+  "id": "r2-sql",
+  "label": "R2 SQL",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/r2-sql.svg"
+ },
+ {
+  "id": "vectorize",
+  "label": "Vectorize",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/vectorize.svg"
+ },
+ {
+  "id": "images",
+  "label": "Images",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/images.svg"
+ },
+ {
+  "id": "stream",
+  "label": "Stream",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/stream.svg"
+ },
+ {
+  "id": "secrets-store",
+  "label": "Secrets Store",
+  "category": "ストレージ・データ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/secrets-store.svg"
+ },
+ {
+  "id": "workers-ai",
+  "label": "Workers AI",
+  "category": "AI",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/workers-ai.svg"
+ },
+ {
+  "id": "ai-gateway",
+  "label": "AI Gateway",
+  "category": "AI",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/ai-gateway.svg"
+ },
+ {
+  "id": "ai-search",
+  "label": "AI Search",
+  "category": "AI",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/ai-search.svg"
+ },
+ {
+  "id": "agents",
+  "label": "Agents",
+  "category": "AI",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/agents.svg"
+ },
+ {
+  "id": "agent-memory",
+  "label": "Agent Memory",
+  "category": "AI",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/agent-memory.svg"
+ },
+ {
+  "id": "dns",
+  "label": "DNS",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/dns.svg"
+ },
+ {
+  "id": "cache",
+  "label": "Cache",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/cache.svg"
+ },
+ {
+  "id": "load-balancing",
+  "label": "Load Balancing",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/load-balancing.svg"
+ },
+ {
+  "id": "argo-smart-routing",
+  "label": "Argo Smart Routing",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/argo-smart-routing.svg"
+ },
+ {
+  "id": "spectrum",
+  "label": "Spectrum",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/spectrum.svg"
+ },
+ {
+  "id": "registrar",
+  "label": "Registrar",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/registrar.svg"
+ },
+ {
+  "id": "ssl",
+  "label": "SSL/TLS",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/ssl.svg"
+ },
+ {
+  "id": "health-checks",
+  "label": "Health Checks",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/health-checks.svg"
+ },
+ {
+  "id": "email-routing",
+  "label": "Email Routing",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/email-routing.svg"
+ },
+ {
+  "id": "email-service",
+  "label": "Email Service",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/email-service.svg"
+ },
+ {
+  "id": "cloudflare-wan",
+  "label": "Cloudflare WAN",
+  "category": "ネットワーク・配信",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/cloudflare-wan.svg"
+ },
+ {
+  "id": "waf",
+  "label": "WAF",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/waf.svg"
+ },
+ {
+  "id": "ddos-protection",
+  "label": "DDoS Protection",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/ddos-protection.svg"
+ },
+ {
+  "id": "bots",
+  "label": "Bot Management",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/bots.svg"
+ },
+ {
+  "id": "turnstile",
+  "label": "Turnstile",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/turnstile.svg"
+ },
+ {
+  "id": "api-shield",
+  "label": "API Shield",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/api-shield.svg"
+ },
+ {
+  "id": "rules",
+  "label": "Rules",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/rules.svg"
+ },
+ {
+  "id": "client-side-security",
+  "label": "Client-side Security",
+  "category": "セキュリティ",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/client-side-security.svg"
+ },
+ {
+  "id": "cloudflare-one",
+  "label": "Cloudflare One",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/cloudflare-one.svg"
+ },
+ {
+  "id": "access",
+  "label": "Access",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/access.svg"
+ },
+ {
+  "id": "tunnel",
+  "label": "Tunnel",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/tunnel.svg"
+ },
+ {
+  "id": "gateway",
+  "label": "Gateway",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/gateway.svg"
+ },
+ {
+  "id": "warp-client",
+  "label": "WARP",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/warp-client.svg"
+ },
+ {
+  "id": "browser-isolation",
+  "label": "Browser Isolation",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/browser-isolation.svg"
+ },
+ {
+  "id": "casb",
+  "label": "CASB",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/casb.svg"
+ },
+ {
+  "id": "data-loss-prevention",
+  "label": "DLP",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/data-loss-prevention.svg"
+ },
+ {
+  "id": "workers-vpc",
+  "label": "Workers VPC",
+  "category": "Zero Trust",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/workers-vpc.svg"
+ },
+ {
+  "id": "analytics",
+  "label": "Analytics",
+  "category": "観測・運用",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/analytics.svg"
+ },
+ {
+  "id": "web-analytics",
+  "label": "Web Analytics",
+  "category": "観測・運用",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/web-analytics.svg"
+ },
+ {
+  "id": "logs",
+  "label": "Logs",
+  "category": "観測・運用",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/logs.svg"
+ },
+ {
+  "id": "log-explorer",
+  "label": "Log Explorer",
+  "category": "観測・運用",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/log-explorer.svg"
+ },
+ {
+  "id": "notifications",
+  "label": "Notifications",
+  "category": "観測・運用",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/notifications.svg"
+ },
+ {
+  "id": "cf",
+  "label": "CLI",
+  "category": "観測・運用",
+  "family": "cloudflare",
+  "file": "cloudflare-icons/2026-12-03-63684d3/cf.svg"
+ },
+ {
+  "id": "oct-accessibility",
+  "label": "accessibility",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/accessibility-24.svg"
+ },
+ {
+  "id": "oct-accessibility-inset",
+  "label": "accessibility-inset",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/accessibility-inset-24.svg"
+ },
+ {
+  "id": "oct-agent",
+  "label": "agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/agent-24.svg",
+  "keywords": "agents ai cloud cloudecode code"
+ },
+ {
+  "id": "oct-ai-model",
+  "label": "ai-model",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/ai-model-24.svg",
+  "keywords": "ai model llm models copilot"
+ },
+ {
+  "id": "oct-alert",
+  "label": "alert",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/alert-24.svg",
+  "keywords": "warning triangle exclamation point"
+ },
+ {
+  "id": "oct-alert-fill",
+  "label": "alert-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/alert-fill-24.svg"
+ },
+ {
+  "id": "oct-apps",
+  "label": "apps",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/apps-24.svg"
+ },
+ {
+  "id": "oct-archive",
+  "label": "archive",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/archive-24.svg",
+  "keywords": "box catalog"
+ },
+ {
+  "id": "oct-arrow-both",
+  "label": "arrow-both",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-both-24.svg",
+  "keywords": "point direction left right"
+ },
+ {
+  "id": "oct-arrow-down",
+  "label": "arrow-down",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-down-24.svg",
+  "keywords": "point direction"
+ },
+ {
+  "id": "oct-arrow-down-left",
+  "label": "arrow-down-left",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-down-left-24.svg"
+ },
+ {
+  "id": "oct-arrow-down-right",
+  "label": "arrow-down-right",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-down-right-24.svg"
+ },
+ {
+  "id": "oct-arrow-left",
+  "label": "arrow-left",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-left-24.svg",
+  "keywords": "point direction"
+ },
+ {
+  "id": "oct-arrow-right",
+  "label": "arrow-right",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-right-24.svg",
+  "keywords": "point direction"
+ },
+ {
+  "id": "oct-arrow-switch",
+  "label": "arrow-switch",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-switch-24.svg"
+ },
+ {
+  "id": "oct-arrow-up",
+  "label": "arrow-up",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-up-24.svg",
+  "keywords": "point direction"
+ },
+ {
+  "id": "oct-arrow-up-left",
+  "label": "arrow-up-left",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-up-left-24.svg"
+ },
+ {
+  "id": "oct-arrow-up-right",
+  "label": "arrow-up-right",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/arrow-up-right-24.svg"
+ },
+ {
+  "id": "oct-beaker",
+  "label": "beaker",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/beaker-24.svg",
+  "keywords": "experiment labs experimental feature test science education study development testing"
+ },
+ {
+  "id": "oct-bell",
+  "label": "bell",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bell-24.svg",
+  "keywords": "notification"
+ },
+ {
+  "id": "oct-bell-fill",
+  "label": "bell-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bell-fill-24.svg"
+ },
+ {
+  "id": "oct-bell-slash",
+  "label": "bell-slash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bell-slash-24.svg"
+ },
+ {
+  "id": "oct-blocked",
+  "label": "blocked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/blocked-24.svg"
+ },
+ {
+  "id": "oct-bold",
+  "label": "bold",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bold-24.svg",
+  "keywords": "markdown bold text"
+ },
+ {
+  "id": "oct-book",
+  "label": "book",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/book-24.svg",
+  "keywords": "book journal wiki readme"
+ },
+ {
+  "id": "oct-book-locked",
+  "label": "book-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/book-locked-16.svg",
+  "keywords": "book journal wiki readme lock"
+ },
+ {
+  "id": "oct-bookmark",
+  "label": "bookmark",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bookmark-24.svg",
+  "keywords": "tab star"
+ },
+ {
+  "id": "oct-bookmark-fill",
+  "label": "bookmark-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bookmark-fill-24.svg",
+  "keywords": "bookmark-filled favorite save bookmark"
+ },
+ {
+  "id": "oct-bookmark-slash",
+  "label": "bookmark-slash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bookmark-slash-24.svg"
+ },
+ {
+  "id": "oct-bookmark-slash-fill",
+  "label": "bookmark-slash-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bookmark-slash-fill-24.svg"
+ },
+ {
+  "id": "oct-boolean-off",
+  "label": "boolean-off",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/boolean-off-24.svg",
+  "keywords": "bool off false no 0"
+ },
+ {
+  "id": "oct-boolean-on",
+  "label": "boolean-on",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/boolean-on-24.svg",
+  "keywords": "bool on true yes 1"
+ },
+ {
+  "id": "oct-briefcase",
+  "label": "briefcase",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/briefcase-24.svg",
+  "keywords": "suitcase business"
+ },
+ {
+  "id": "oct-broadcast",
+  "label": "broadcast",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/broadcast-24.svg",
+  "keywords": "rss radio signal"
+ },
+ {
+  "id": "oct-browser",
+  "label": "browser",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/browser-24.svg",
+  "keywords": "window web"
+ },
+ {
+  "id": "oct-bug",
+  "label": "bug",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bug-24.svg",
+  "keywords": "insect issue"
+ },
+ {
+  "id": "oct-cache",
+  "label": "cache",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/cache-24.svg"
+ },
+ {
+  "id": "oct-calendar",
+  "label": "calendar",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/calendar-24.svg",
+  "keywords": "time day month year date appointment"
+ },
+ {
+  "id": "oct-chat",
+  "label": "chat",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chat-24.svg",
+  "keywords": "speak chat conversation message comment bubble"
+ },
+ {
+  "id": "oct-chat-add",
+  "label": "chat-add",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chat-add-24.svg",
+  "keywords": "speak chat conversation message comment bubble add new plus queue queued"
+ },
+ {
+  "id": "oct-chat-locked",
+  "label": "chat-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chat-locked-16.svg"
+ },
+ {
+  "id": "oct-chat-question",
+  "label": "chat-question",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chat-question-24.svg",
+  "keywords": "explain ask question answer chat bubble comment message"
+ },
+ {
+  "id": "oct-check",
+  "label": "check",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/check-24.svg",
+  "keywords": "mark yes confirm accept ok success"
+ },
+ {
+  "id": "oct-check-agent",
+  "label": "check-agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/check-agent-16.svg",
+  "keywords": "agent ai copilot check ready to merge success automation"
+ },
+ {
+  "id": "oct-check-circle",
+  "label": "check-circle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/check-circle-24.svg"
+ },
+ {
+  "id": "oct-check-circle-fill",
+  "label": "check-circle-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/check-circle-fill-24.svg"
+ },
+ {
+  "id": "oct-checkbox",
+  "label": "checkbox",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/checkbox-24.svg",
+  "keywords": "box checkbox check"
+ },
+ {
+  "id": "oct-checkbox-fill",
+  "label": "checkbox-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/checkbox-fill-24.svg",
+  "keywords": "box checkbox check"
+ },
+ {
+  "id": "oct-checklist",
+  "label": "checklist",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/checklist-24.svg",
+  "keywords": "todo tasks"
+ },
+ {
+  "id": "oct-chevron-down",
+  "label": "chevron-down",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chevron-down-24.svg",
+  "keywords": "triangle arrow"
+ },
+ {
+  "id": "oct-chevron-left",
+  "label": "chevron-left",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chevron-left-24.svg",
+  "keywords": "triangle arrow"
+ },
+ {
+  "id": "oct-chevron-right",
+  "label": "chevron-right",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chevron-right-24.svg",
+  "keywords": "triangle arrow"
+ },
+ {
+  "id": "oct-chevron-up",
+  "label": "chevron-up",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/chevron-up-24.svg",
+  "keywords": "triangle arrow"
+ },
+ {
+  "id": "oct-circle",
+  "label": "circle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/circle-24.svg"
+ },
+ {
+  "id": "oct-circle-slash",
+  "label": "circle-slash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/circle-slash-24.svg",
+  "keywords": "no deny fail failure error bad"
+ },
+ {
+  "id": "oct-clock",
+  "label": "clock",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/clock-24.svg",
+  "keywords": "time hour minute second watch"
+ },
+ {
+  "id": "oct-clock-fill",
+  "label": "clock-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/clock-fill-24.svg"
+ },
+ {
+  "id": "oct-cloud",
+  "label": "cloud",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/cloud-24.svg"
+ },
+ {
+  "id": "oct-cloud-offline",
+  "label": "cloud-offline",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/cloud-offline-24.svg"
+ },
+ {
+  "id": "oct-code",
+  "label": "code",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/code-24.svg",
+  "keywords": "brackets"
+ },
+ {
+  "id": "oct-code-badge",
+  "label": "code-badge",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/code-badge-24.svg",
+  "keywords": "quality codequality"
+ },
+ {
+  "id": "oct-code-of-conduct",
+  "label": "code-of-conduct",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/code-of-conduct-24.svg"
+ },
+ {
+  "id": "oct-code-review",
+  "label": "code-review",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/code-review-24.svg"
+ },
+ {
+  "id": "oct-code-square",
+  "label": "code-square",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/code-square-24.svg"
+ },
+ {
+  "id": "oct-codescan",
+  "label": "codescan",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/codescan-24.svg"
+ },
+ {
+  "id": "oct-codescan-checkmark",
+  "label": "codescan-checkmark",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/codescan-checkmark-24.svg"
+ },
+ {
+  "id": "oct-codespaces",
+  "label": "codespaces",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/codespaces-24.svg"
+ },
+ {
+  "id": "oct-columns",
+  "label": "columns",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/columns-24.svg"
+ },
+ {
+  "id": "oct-command-palette",
+  "label": "command-palette",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/command-palette-24.svg"
+ },
+ {
+  "id": "oct-comment",
+  "label": "comment",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/comment-24.svg",
+  "keywords": "speak bubble chat"
+ },
+ {
+  "id": "oct-comment-ai",
+  "label": "comment-ai",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/comment-ai-24.svg",
+  "keywords": "ai speak bubble chat"
+ },
+ {
+  "id": "oct-comment-discussion",
+  "label": "comment-discussion",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/comment-discussion-24.svg",
+  "keywords": "converse talk chat"
+ },
+ {
+  "id": "oct-comment-fill",
+  "label": "comment-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/comment-fill-24.svg",
+  "keywords": "speak bubble chat"
+ },
+ {
+  "id": "oct-comment-locked",
+  "label": "comment-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/comment-locked-16.svg",
+  "keywords": "comment discussion conversation bubbles lock"
+ },
+ {
+  "id": "oct-compose",
+  "label": "compose",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/compose-24.svg",
+  "keywords": "write new create pencil post"
+ },
+ {
+  "id": "oct-container",
+  "label": "container",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/container-24.svg"
+ },
+ {
+  "id": "oct-copilot",
+  "label": "copilot",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/copilot-24.svg"
+ },
+ {
+  "id": "oct-copilot-error",
+  "label": "copilot-error",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/copilot-error-16.svg"
+ },
+ {
+  "id": "oct-copilot-warning",
+  "label": "copilot-warning",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/copilot-warning-16.svg"
+ },
+ {
+  "id": "oct-copy",
+  "label": "copy",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/copy-24.svg"
+ },
+ {
+  "id": "oct-cpu",
+  "label": "cpu",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/cpu-24.svg",
+  "keywords": "chip"
+ },
+ {
+  "id": "oct-credit-card",
+  "label": "credit-card",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/credit-card-24.svg",
+  "keywords": "money billing payments transactions"
+ },
+ {
+  "id": "oct-cross-reference",
+  "label": "cross-reference",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/cross-reference-24.svg"
+ },
+ {
+  "id": "oct-crosshairs",
+  "label": "crosshairs",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/crosshairs-24.svg",
+  "keywords": "target focus center trigger aim"
+ },
+ {
+  "id": "oct-cursor",
+  "label": "cursor",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/cursor-24.svg",
+  "keywords": "agent agentic ai"
+ },
+ {
+  "id": "oct-dash",
+  "label": "dash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dash-24.svg",
+  "keywords": "hyphen range"
+ },
+ {
+  "id": "oct-dashboard",
+  "label": "dashboard",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dashboard-24.svg",
+  "keywords": "overview grid layout"
+ },
+ {
+  "id": "oct-database",
+  "label": "database",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/database-24.svg",
+  "keywords": "disks data"
+ },
+ {
+  "id": "oct-dependabot",
+  "label": "dependabot",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dependabot-24.svg"
+ },
+ {
+  "id": "oct-desktop-download",
+  "label": "desktop-download",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/desktop-download-24.svg",
+  "keywords": "clone download"
+ },
+ {
+  "id": "oct-device-camera",
+  "label": "device-camera",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/device-camera-24.svg",
+  "keywords": "photo picture image snapshot"
+ },
+ {
+  "id": "oct-device-camera-video",
+  "label": "device-camera-video",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/device-camera-video-24.svg",
+  "keywords": "watch view media stream"
+ },
+ {
+  "id": "oct-device-desktop",
+  "label": "device-desktop",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/device-desktop-24.svg",
+  "keywords": "computer monitor"
+ },
+ {
+  "id": "oct-device-mobile",
+  "label": "device-mobile",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/device-mobile-24.svg",
+  "keywords": "phone iphone cellphone"
+ },
+ {
+  "id": "oct-devices",
+  "label": "devices",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/devices-24.svg"
+ },
+ {
+  "id": "oct-diamond",
+  "label": "diamond",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diamond-24.svg"
+ },
+ {
+  "id": "oct-dice",
+  "label": "dice",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dice-24.svg",
+  "keywords": "lucky chance random"
+ },
+ {
+  "id": "oct-diff",
+  "label": "diff",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diff-24.svg",
+  "keywords": "difference changes compare"
+ },
+ {
+  "id": "oct-diff-added",
+  "label": "diff-added",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diff-added-24.svg",
+  "keywords": "new addition plus"
+ },
+ {
+  "id": "oct-diff-ignored",
+  "label": "diff-ignored",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diff-ignored-24.svg",
+  "keywords": "slash"
+ },
+ {
+  "id": "oct-diff-modified",
+  "label": "diff-modified",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diff-modified-24.svg",
+  "keywords": "dot changed updated"
+ },
+ {
+  "id": "oct-diff-removed",
+  "label": "diff-removed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diff-removed-24.svg",
+  "keywords": "deleted subtracted dash"
+ },
+ {
+  "id": "oct-diff-renamed",
+  "label": "diff-renamed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/diff-renamed-24.svg",
+  "keywords": "moved arrow"
+ },
+ {
+  "id": "oct-discussion-closed",
+  "label": "discussion-closed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/discussion-closed-24.svg"
+ },
+ {
+  "id": "oct-discussion-duplicate",
+  "label": "discussion-duplicate",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/discussion-duplicate-24.svg"
+ },
+ {
+  "id": "oct-discussion-outdated",
+  "label": "discussion-outdated",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/discussion-outdated-24.svg"
+ },
+ {
+  "id": "oct-dot",
+  "label": "dot",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dot-24.svg"
+ },
+ {
+  "id": "oct-dot-fill",
+  "label": "dot-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/dot-fill-24.svg"
+ },
+ {
+  "id": "oct-download",
+  "label": "download",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/download-24.svg"
+ },
+ {
+  "id": "oct-duplicate",
+  "label": "duplicate",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/duplicate-24.svg"
+ },
+ {
+  "id": "oct-ellipsis",
+  "label": "ellipsis",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/ellipsis-24.svg",
+  "keywords": "dot read more hidden expand"
+ },
+ {
+  "id": "oct-exclamation",
+  "label": "exclamation",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/exclamation-24.svg",
+  "keywords": "warning alert emphasis"
+ },
+ {
+  "id": "oct-eye",
+  "label": "eye",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/eye-24.svg",
+  "keywords": "look watch see"
+ },
+ {
+  "id": "oct-eye-closed",
+  "label": "eye-closed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/eye-closed-24.svg",
+  "keywords": "hidden invisible concealed"
+ },
+ {
+  "id": "oct-feed-discussion",
+  "label": "feed-discussion",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-discussion-16.svg"
+ },
+ {
+  "id": "oct-feed-forked",
+  "label": "feed-forked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-forked-16.svg"
+ },
+ {
+  "id": "oct-feed-heart",
+  "label": "feed-heart",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-heart-16.svg"
+ },
+ {
+  "id": "oct-feed-issue-closed",
+  "label": "feed-issue-closed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-issue-closed-16.svg"
+ },
+ {
+  "id": "oct-feed-issue-draft",
+  "label": "feed-issue-draft",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-issue-draft-16.svg"
+ },
+ {
+  "id": "oct-feed-issue-open",
+  "label": "feed-issue-open",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-issue-open-16.svg"
+ },
+ {
+  "id": "oct-feed-issue-reopen",
+  "label": "feed-issue-reopen",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-issue-reopen-16.svg"
+ },
+ {
+  "id": "oct-feed-merged",
+  "label": "feed-merged",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-merged-16.svg"
+ },
+ {
+  "id": "oct-feed-person",
+  "label": "feed-person",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-person-16.svg"
+ },
+ {
+  "id": "oct-feed-plus",
+  "label": "feed-plus",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-plus-16.svg"
+ },
+ {
+  "id": "oct-feed-public",
+  "label": "feed-public",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-public-16.svg"
+ },
+ {
+  "id": "oct-feed-pull-request-closed",
+  "label": "feed-pull-request-closed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-pull-request-closed-16.svg"
+ },
+ {
+  "id": "oct-feed-pull-request-draft",
+  "label": "feed-pull-request-draft",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-pull-request-draft-16.svg"
+ },
+ {
+  "id": "oct-feed-pull-request-open",
+  "label": "feed-pull-request-open",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-pull-request-open-16.svg"
+ },
+ {
+  "id": "oct-feed-repo",
+  "label": "feed-repo",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-repo-16.svg"
+ },
+ {
+  "id": "oct-feed-rocket",
+  "label": "feed-rocket",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-rocket-16.svg"
+ },
+ {
+  "id": "oct-feed-star",
+  "label": "feed-star",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-star-16.svg"
+ },
+ {
+  "id": "oct-feed-tag",
+  "label": "feed-tag",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-tag-16.svg"
+ },
+ {
+  "id": "oct-feed-trophy",
+  "label": "feed-trophy",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/feed-trophy-16.svg"
+ },
+ {
+  "id": "oct-file",
+  "label": "file",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-24.svg",
+  "keywords": "file text words"
+ },
+ {
+  "id": "oct-file-added",
+  "label": "file-added",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-added-24.svg"
+ },
+ {
+  "id": "oct-file-badge",
+  "label": "file-badge",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-badge-24.svg"
+ },
+ {
+  "id": "oct-file-binary",
+  "label": "file-binary",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-binary-24.svg",
+  "keywords": "image video word powerpoint excel"
+ },
+ {
+  "id": "oct-file-check",
+  "label": "file-check",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-check-24.svg",
+  "keywords": "file done complete check checked selected"
+ },
+ {
+  "id": "oct-file-code",
+  "label": "file-code",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-code-24.svg",
+  "keywords": "text javascript html css php ruby coffeescript sass scss"
+ },
+ {
+  "id": "oct-file-diff",
+  "label": "file-diff",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-diff-24.svg"
+ },
+ {
+  "id": "oct-file-directory",
+  "label": "file-directory",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-directory-24.svg",
+  "keywords": "folder"
+ },
+ {
+  "id": "oct-file-directory-fill",
+  "label": "file-directory-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-directory-fill-24.svg"
+ },
+ {
+  "id": "oct-file-directory-open-fill",
+  "label": "file-directory-open-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-directory-open-fill-24.svg"
+ },
+ {
+  "id": "oct-file-directory-symlink",
+  "label": "file-directory-symlink",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-directory-symlink-24.svg"
+ },
+ {
+  "id": "oct-file-media",
+  "label": "file-media",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-media-24.svg",
+  "keywords": "image video audio"
+ },
+ {
+  "id": "oct-file-moved",
+  "label": "file-moved",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-moved-24.svg"
+ },
+ {
+  "id": "oct-file-removed",
+  "label": "file-removed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-removed-24.svg"
+ },
+ {
+  "id": "oct-file-submodule",
+  "label": "file-submodule",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-submodule-24.svg",
+  "keywords": "folder"
+ },
+ {
+  "id": "oct-file-symlink-file",
+  "label": "file-symlink-file",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-symlink-file-24.svg",
+  "keywords": "link alias"
+ },
+ {
+  "id": "oct-file-zip",
+  "label": "file-zip",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/file-zip-24.svg",
+  "keywords": "compress archive"
+ },
+ {
+  "id": "oct-filter",
+  "label": "filter",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/filter-24.svg"
+ },
+ {
+  "id": "oct-filter-remove",
+  "label": "filter-remove",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/filter-remove-24.svg",
+  "keywords": "funnel filter remove delete"
+ },
+ {
+  "id": "oct-fiscal-host",
+  "label": "fiscal-host",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/fiscal-host-24.svg",
+  "keywords": "safe money"
+ },
+ {
+  "id": "oct-flag",
+  "label": "flag",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/flag-24.svg",
+  "keywords": "bool boolean feature flagged"
+ },
+ {
+  "id": "oct-flame",
+  "label": "flame",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/flame-24.svg",
+  "keywords": "fire hot burn trending"
+ },
+ {
+  "id": "oct-flowchart",
+  "label": "flowchart",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/flowchart-24.svg",
+  "keywords": "diagram chart process workflow loop nodes flow"
+ },
+ {
+  "id": "oct-focus-center",
+  "label": "focus-center",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/focus-center-24.svg",
+  "keywords": "target focus center"
+ },
+ {
+  "id": "oct-fold",
+  "label": "fold",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/fold-24.svg",
+  "keywords": "unfold hide collapse"
+ },
+ {
+  "id": "oct-fold-down",
+  "label": "fold-down",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/fold-down-24.svg",
+  "keywords": "unfold hide collapse down"
+ },
+ {
+  "id": "oct-fold-up",
+  "label": "fold-up",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/fold-up-24.svg",
+  "keywords": "unfold hide collapse up"
+ },
+ {
+  "id": "oct-gear",
+  "label": "gear",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/gear-24.svg",
+  "keywords": "settings"
+ },
+ {
+  "id": "oct-gift",
+  "label": "gift",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/gift-24.svg",
+  "keywords": "package present skill craft freebie"
+ },
+ {
+  "id": "oct-git-branch",
+  "label": "git-branch",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-branch-24.svg",
+  "keywords": "fork branch git duplicate"
+ },
+ {
+  "id": "oct-git-branch-check",
+  "label": "git-branch-check",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-branch-check-24.svg",
+  "keywords": "git branch check checked selected"
+ },
+ {
+  "id": "oct-git-closed-agent",
+  "label": "git-closed-agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-closed-agent-16.svg",
+  "keywords": "agent ai copilot pull request closed unmerged automation"
+ },
+ {
+  "id": "oct-git-commit",
+  "label": "git-commit",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-commit-24.svg",
+  "keywords": "save"
+ },
+ {
+  "id": "oct-git-compare",
+  "label": "git-compare",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-compare-24.svg",
+  "keywords": "difference changes"
+ },
+ {
+  "id": "oct-git-draft-agent",
+  "label": "git-draft-agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-draft-agent-16.svg",
+  "keywords": "agent ai copilot pull request draft work in progress automation"
+ },
+ {
+  "id": "oct-git-merge",
+  "label": "git-merge",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-merge-24.svg",
+  "keywords": "join"
+ },
+ {
+  "id": "oct-git-merge-agent",
+  "label": "git-merge-agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-merge-agent-16.svg",
+  "keywords": "agent ai copilot merge merged branch automation"
+ },
+ {
+  "id": "oct-git-merge-queue",
+  "label": "git-merge-queue",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-merge-queue-24.svg"
+ },
+ {
+  "id": "oct-git-pull-request",
+  "label": "git-pull-request",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-24.svg",
+  "keywords": "review"
+ },
+ {
+  "id": "oct-git-pull-request-agent",
+  "label": "git-pull-request-agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-agent-16.svg",
+  "keywords": "agent ai copilot pull request open branch automation"
+ },
+ {
+  "id": "oct-git-pull-request-closed",
+  "label": "git-pull-request-closed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-closed-24.svg"
+ },
+ {
+  "id": "oct-git-pull-request-draft",
+  "label": "git-pull-request-draft",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-draft-24.svg"
+ },
+ {
+  "id": "oct-git-pull-request-locked",
+  "label": "git-pull-request-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-locked-16.svg",
+  "keywords": "pr pull git lock"
+ },
+ {
+  "id": "oct-git-pull-request-unlisted",
+  "label": "git-pull-request-unlisted",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-pull-request-unlisted-16.svg",
+  "keywords": "unlisted draft pr pull git"
+ },
+ {
+  "id": "oct-git-que-merge-agent",
+  "label": "git-que-merge-agent",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/git-que-merge-agent-16.svg",
+  "keywords": "agent ai copilot pull request merge queue queued automation"
+ },
+ {
+  "id": "oct-globe",
+  "label": "globe",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/globe-24.svg",
+  "keywords": "world earth planet enterprise"
+ },
+ {
+  "id": "oct-goal",
+  "label": "goal",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/goal-24.svg"
+ },
+ {
+  "id": "oct-grabber",
+  "label": "grabber",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/grabber-24.svg",
+  "keywords": "mover drag drop sort"
+ },
+ {
+  "id": "oct-graph",
+  "label": "graph",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/graph-24.svg",
+  "keywords": "chart trend stats statistics"
+ },
+ {
+  "id": "oct-graph-bar-horizontal",
+  "label": "graph-bar-horizontal",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/graph-bar-horizontal-24.svg",
+  "keywords": "chart barchart horizontal axis x-axis stats statistics"
+ },
+ {
+  "id": "oct-graph-bar-vertical",
+  "label": "graph-bar-vertical",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/graph-bar-vertical-24.svg",
+  "keywords": "chart barchart vertical axis y-axis stats statistics"
+ },
+ {
+  "id": "oct-graph-stacked-area",
+  "label": "graph-stacked-area",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/graph-stacked-area-24.svg"
+ },
+ {
+  "id": "oct-hash",
+  "label": "hash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/hash-24.svg"
+ },
+ {
+  "id": "oct-heading",
+  "label": "heading",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/heading-24.svg"
+ },
+ {
+  "id": "oct-heart",
+  "label": "heart",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/heart-24.svg",
+  "keywords": "love beat"
+ },
+ {
+  "id": "oct-heart-fill",
+  "label": "heart-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/heart-fill-24.svg"
+ },
+ {
+  "id": "oct-history",
+  "label": "history",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/history-24.svg",
+  "keywords": "time past revert back"
+ },
+ {
+  "id": "oct-home",
+  "label": "home",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/home-24.svg",
+  "keywords": "welcome index house building"
+ },
+ {
+  "id": "oct-home-fill",
+  "label": "home-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/home-fill-24.svg"
+ },
+ {
+  "id": "oct-horizontal-rule",
+  "label": "horizontal-rule",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/horizontal-rule-24.svg",
+  "keywords": "hr"
+ },
+ {
+  "id": "oct-hourglass",
+  "label": "hourglass",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/hourglass-24.svg"
+ },
+ {
+  "id": "oct-hubot",
+  "label": "hubot",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/hubot-24.svg",
+  "keywords": "robot bot"
+ },
+ {
+  "id": "oct-id-badge",
+  "label": "id-badge",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/id-badge-24.svg"
+ },
+ {
+  "id": "oct-image",
+  "label": "image",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/image-24.svg"
+ },
+ {
+  "id": "oct-inbox",
+  "label": "inbox",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/inbox-24.svg",
+  "keywords": "mail todo new messages"
+ },
+ {
+  "id": "oct-inbox-fill",
+  "label": "inbox-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/inbox-fill-24.svg",
+  "keywords": "mail todo new messages"
+ },
+ {
+  "id": "oct-infinity",
+  "label": "infinity",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/infinity-24.svg",
+  "keywords": "unlimited infinite"
+ },
+ {
+  "id": "oct-info",
+  "label": "info",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/info-24.svg",
+  "keywords": "help"
+ },
+ {
+  "id": "oct-issue-closed",
+  "label": "issue-closed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-closed-24.svg",
+  "keywords": "done complete"
+ },
+ {
+  "id": "oct-issue-draft",
+  "label": "issue-draft",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-draft-24.svg"
+ },
+ {
+  "id": "oct-issue-locked",
+  "label": "issue-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-locked-16.svg",
+  "keywords": "issue open new lock"
+ },
+ {
+  "id": "oct-issue-opened",
+  "label": "issue-opened",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-opened-24.svg",
+  "keywords": "new"
+ },
+ {
+  "id": "oct-issue-relates-to",
+  "label": "issue-relates-to",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-relates-to-24.svg",
+  "keywords": "related relationship link linked reference connection"
+ },
+ {
+  "id": "oct-issue-reopened",
+  "label": "issue-reopened",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-reopened-24.svg",
+  "keywords": "regression"
+ },
+ {
+  "id": "oct-issue-tracked-by",
+  "label": "issue-tracked-by",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-tracked-by-24.svg"
+ },
+ {
+  "id": "oct-issue-tracks",
+  "label": "issue-tracks",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/issue-tracks-24.svg"
+ },
+ {
+  "id": "oct-italic",
+  "label": "italic",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/italic-24.svg",
+  "keywords": "font italic style"
+ },
+ {
+  "id": "oct-iterations",
+  "label": "iterations",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/iterations-24.svg"
+ },
+ {
+  "id": "oct-kebab-horizontal",
+  "label": "kebab-horizontal",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/kebab-horizontal-24.svg",
+  "keywords": "kebab dot menu more"
+ },
+ {
+  "id": "oct-key",
+  "label": "key",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/key-24.svg",
+  "keywords": "key lock secure safe"
+ },
+ {
+  "id": "oct-key-asterisk",
+  "label": "key-asterisk",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/key-asterisk-24.svg"
+ },
+ {
+  "id": "oct-law",
+  "label": "law",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/law-24.svg",
+  "keywords": "legal bill"
+ },
+ {
+  "id": "oct-library",
+  "label": "library",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/library-24.svg",
+  "keywords": "catalog books bookshelf resources stack"
+ },
+ {
+  "id": "oct-light-bulb",
+  "label": "light-bulb",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/light-bulb-24.svg",
+  "keywords": "idea"
+ },
+ {
+  "id": "oct-link",
+  "label": "link",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/link-24.svg",
+  "keywords": "connect hyperlink"
+ },
+ {
+  "id": "oct-link-external",
+  "label": "link-external",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/link-external-24.svg",
+  "keywords": "out see more go to"
+ },
+ {
+  "id": "oct-list-ordered",
+  "label": "list-ordered",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/list-ordered-24.svg",
+  "keywords": "numbers tasks todo items"
+ },
+ {
+  "id": "oct-list-unordered",
+  "label": "list-unordered",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/list-unordered-24.svg",
+  "keywords": "bullet point tasks todo items"
+ },
+ {
+  "id": "oct-location",
+  "label": "location",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/location-24.svg",
+  "keywords": "here marker"
+ },
+ {
+  "id": "oct-lock",
+  "label": "lock",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/lock-24.svg",
+  "keywords": "secure safe protected"
+ },
+ {
+  "id": "oct-lockup-github",
+  "label": "lockup-github",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/lockup-github-24.svg",
+  "keywords": "brand github logo"
+ },
+ {
+  "id": "oct-log",
+  "label": "log",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/log-24.svg"
+ },
+ {
+  "id": "oct-logo-gist",
+  "label": "logo-gist",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/logo-gist-24.svg",
+  "logo": true,
+  "keywords": "brand github logo"
+ },
+ {
+  "id": "oct-logo-github",
+  "label": "logo-github",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/logo-github-24.svg",
+  "logo": true,
+  "keywords": "brand github logo"
+ },
+ {
+  "id": "oct-loop",
+  "label": "loop",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/loop-24.svg",
+  "keywords": "loops automation repeat node actions copilot"
+ },
+ {
+  "id": "oct-mail",
+  "label": "mail",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mail-24.svg",
+  "keywords": "email unread"
+ },
+ {
+  "id": "oct-mark-github",
+  "label": "mark-github",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mark-github-24.svg",
+  "logo": true,
+  "keywords": "octocat brand github logo"
+ },
+ {
+  "id": "oct-markdown",
+  "label": "markdown",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/markdown-24.svg",
+  "keywords": "markup style"
+ },
+ {
+  "id": "oct-maximize",
+  "label": "maximize",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/maximize-24.svg",
+  "keywords": "expand enlarge arrow"
+ },
+ {
+  "id": "oct-mcp",
+  "label": "mcp",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mcp-24.svg",
+  "keywords": "model context protocol"
+ },
+ {
+  "id": "oct-megaphone",
+  "label": "megaphone",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/megaphone-24.svg",
+  "keywords": "bullhorn loud shout broadcast"
+ },
+ {
+  "id": "oct-mention",
+  "label": "mention",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mention-24.svg",
+  "keywords": "at ping"
+ },
+ {
+  "id": "oct-meter",
+  "label": "meter",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/meter-24.svg"
+ },
+ {
+  "id": "oct-milestone",
+  "label": "milestone",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/milestone-24.svg",
+  "keywords": "marker"
+ },
+ {
+  "id": "oct-minimize",
+  "label": "minimize",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/minimize-24.svg",
+  "keywords": "smaller shrink arrow"
+ },
+ {
+  "id": "oct-mirror",
+  "label": "mirror",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mirror-24.svg",
+  "keywords": "reflect"
+ },
+ {
+  "id": "oct-moon",
+  "label": "moon",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/moon-24.svg"
+ },
+ {
+  "id": "oct-mortar-board",
+  "label": "mortar-board",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mortar-board-24.svg",
+  "keywords": "education learn teach"
+ },
+ {
+  "id": "oct-move-to-bottom",
+  "label": "move-to-bottom",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/move-to-bottom-24.svg",
+  "keywords": "terminal end down end"
+ },
+ {
+  "id": "oct-move-to-end",
+  "label": "move-to-end",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/move-to-end-24.svg",
+  "keywords": "terminal right finish"
+ },
+ {
+  "id": "oct-move-to-start",
+  "label": "move-to-start",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/move-to-start-24.svg",
+  "keywords": "terminal left beginning"
+ },
+ {
+  "id": "oct-move-to-top",
+  "label": "move-to-top",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/move-to-top-24.svg",
+  "keywords": "terminal up start beginning"
+ },
+ {
+  "id": "oct-multi-select",
+  "label": "multi-select",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/multi-select-24.svg"
+ },
+ {
+  "id": "oct-mute",
+  "label": "mute",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/mute-24.svg",
+  "keywords": "quiet sound audio turn off"
+ },
+ {
+  "id": "oct-no-entry",
+  "label": "no-entry",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/no-entry-24.svg"
+ },
+ {
+  "id": "oct-node",
+  "label": "node",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/node-24.svg",
+  "keywords": "circle dot point loop loops"
+ },
+ {
+  "id": "oct-north-star",
+  "label": "north-star",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/north-star-24.svg",
+  "keywords": "star snowflake asterisk"
+ },
+ {
+  "id": "oct-note",
+  "label": "note",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/note-24.svg",
+  "keywords": "card paper ticket"
+ },
+ {
+  "id": "oct-number",
+  "label": "number",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/number-24.svg"
+ },
+ {
+  "id": "oct-organization",
+  "label": "organization",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/organization-24.svg",
+  "keywords": "people group team"
+ },
+ {
+  "id": "oct-package",
+  "label": "package",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/package-24.svg",
+  "keywords": "box ship"
+ },
+ {
+  "id": "oct-package-dependencies",
+  "label": "package-dependencies",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/package-dependencies-24.svg"
+ },
+ {
+  "id": "oct-package-dependents",
+  "label": "package-dependents",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/package-dependents-24.svg"
+ },
+ {
+  "id": "oct-paintbrush",
+  "label": "paintbrush",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/paintbrush-24.svg"
+ },
+ {
+  "id": "oct-paper-airplane",
+  "label": "paper-airplane",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/paper-airplane-24.svg"
+ },
+ {
+  "id": "oct-paperclip",
+  "label": "paperclip",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/paperclip-24.svg"
+ },
+ {
+  "id": "oct-passkey-fill",
+  "label": "passkey-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/passkey-fill-24.svg"
+ },
+ {
+  "id": "oct-paste",
+  "label": "paste",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/paste-24.svg"
+ },
+ {
+  "id": "oct-pause",
+  "label": "pause",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pause-24.svg",
+  "keywords": "stop interupt block pause"
+ },
+ {
+  "id": "oct-pencil",
+  "label": "pencil",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pencil-24.svg",
+  "keywords": "edit change update write"
+ },
+ {
+  "id": "oct-pencil-ai",
+  "label": "pencil-ai",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pencil-ai-24.svg",
+  "keywords": "ai copilot edit change update write"
+ },
+ {
+  "id": "oct-people",
+  "label": "people",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/people-24.svg"
+ },
+ {
+  "id": "oct-person",
+  "label": "person",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/person-24.svg",
+  "keywords": "people man woman human"
+ },
+ {
+  "id": "oct-person-add",
+  "label": "person-add",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/person-add-24.svg"
+ },
+ {
+  "id": "oct-person-cursor",
+  "label": "person-cursor",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/person-cursor-24.svg",
+  "keywords": "person with agent user with agent agentic ai"
+ },
+ {
+  "id": "oct-person-fill",
+  "label": "person-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/person-fill-24.svg"
+ },
+ {
+  "id": "oct-pin",
+  "label": "pin",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pin-24.svg",
+  "keywords": "save star bookmark"
+ },
+ {
+  "id": "oct-pin-fill",
+  "label": "pin-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pin-fill-24.svg",
+  "keywords": "pinned pin-filled save star bookmark"
+ },
+ {
+  "id": "oct-pin-slash",
+  "label": "pin-slash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pin-slash-24.svg",
+  "keywords": "unpin unsave unstar unbookmark"
+ },
+ {
+  "id": "oct-pivot-column",
+  "label": "pivot-column",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pivot-column-24.svg",
+  "keywords": "pivot column table project filter"
+ },
+ {
+  "id": "oct-plug",
+  "label": "plug",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/plug-24.svg",
+  "keywords": "hook webhook"
+ },
+ {
+  "id": "oct-plus",
+  "label": "plus",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/plus-24.svg",
+  "keywords": "add new more"
+ },
+ {
+  "id": "oct-plus-circle",
+  "label": "plus-circle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/plus-circle-24.svg"
+ },
+ {
+  "id": "oct-project",
+  "label": "project",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/project-24.svg",
+  "keywords": "board kanban columns scrum"
+ },
+ {
+  "id": "oct-project-check",
+  "label": "project-check",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/project-check-24.svg"
+ },
+ {
+  "id": "oct-project-roadmap",
+  "label": "project-roadmap",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/project-roadmap-24.svg"
+ },
+ {
+  "id": "oct-project-symlink",
+  "label": "project-symlink",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/project-symlink-24.svg"
+ },
+ {
+  "id": "oct-project-template",
+  "label": "project-template",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/project-template-24.svg",
+  "keywords": "board kanban columns scrum template"
+ },
+ {
+  "id": "oct-pulse",
+  "label": "pulse",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/pulse-24.svg",
+  "keywords": "graph trend line activity"
+ },
+ {
+  "id": "oct-question",
+  "label": "question",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/question-24.svg",
+  "keywords": "help explain"
+ },
+ {
+  "id": "oct-question-bubble",
+  "label": "question-bubble",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/question-bubble-24.svg",
+  "keywords": "explain ask question answer bubble comment message"
+ },
+ {
+  "id": "oct-quote",
+  "label": "quote",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/quote-24.svg",
+  "keywords": "quotation"
+ },
+ {
+  "id": "oct-read",
+  "label": "read",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/read-24.svg"
+ },
+ {
+  "id": "oct-redo",
+  "label": "redo",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/redo-24.svg"
+ },
+ {
+  "id": "oct-rel-file-path",
+  "label": "rel-file-path",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/rel-file-path-24.svg"
+ },
+ {
+  "id": "oct-release",
+  "label": "release",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/release-24.svg",
+  "keywords": "release release notes tag version changelog"
+ },
+ {
+  "id": "oct-reply",
+  "label": "reply",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/reply-24.svg",
+  "keywords": "reply all back"
+ },
+ {
+  "id": "oct-repo",
+  "label": "repo",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-24.svg",
+  "keywords": "book journal repository"
+ },
+ {
+  "id": "oct-repo-clone",
+  "label": "repo-clone",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-clone-24.svg",
+  "keywords": "book journal repository"
+ },
+ {
+  "id": "oct-repo-delete",
+  "label": "repo-delete",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-delete-24.svg",
+  "keywords": "repo-deleted repository delete remove"
+ },
+ {
+  "id": "oct-repo-forked",
+  "label": "repo-forked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-forked-24.svg",
+  "keywords": "book journal copy"
+ },
+ {
+  "id": "oct-repo-forked-locked",
+  "label": "repo-forked-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-forked-locked-24.svg"
+ },
+ {
+  "id": "oct-repo-locked",
+  "label": "repo-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-locked-24.svg"
+ },
+ {
+  "id": "oct-repo-pull",
+  "label": "repo-pull",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-pull-24.svg",
+  "keywords": "book journal get"
+ },
+ {
+  "id": "oct-repo-push",
+  "label": "repo-push",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-push-24.svg",
+  "keywords": "book journal repository put"
+ },
+ {
+  "id": "oct-repo-template",
+  "label": "repo-template",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-template-24.svg",
+  "keywords": "book new add template"
+ },
+ {
+  "id": "oct-report",
+  "label": "report",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/report-24.svg",
+  "keywords": "report abuse flag"
+ },
+ {
+  "id": "oct-rocket",
+  "label": "rocket",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/rocket-24.svg",
+  "keywords": "staff stafftools blast off space launch ship"
+ },
+ {
+  "id": "oct-rows",
+  "label": "rows",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/rows-24.svg"
+ },
+ {
+  "id": "oct-rss",
+  "label": "rss",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/rss-24.svg",
+  "keywords": "broadcast feed atom"
+ },
+ {
+  "id": "oct-ruby",
+  "label": "ruby",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/ruby-24.svg",
+  "keywords": "code language"
+ },
+ {
+  "id": "oct-sandbox",
+  "label": "sandbox",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sandbox-16.svg",
+  "keywords": "sandbox box"
+ },
+ {
+  "id": "oct-screen-full",
+  "label": "screen-full",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/screen-full-24.svg",
+  "keywords": "fullscreen expand"
+ },
+ {
+  "id": "oct-screen-normal",
+  "label": "screen-normal",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/screen-normal-24.svg",
+  "keywords": "fullscreen expand exit"
+ },
+ {
+  "id": "oct-search",
+  "label": "search",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/search-24.svg",
+  "keywords": "magnifying glass"
+ },
+ {
+  "id": "oct-server",
+  "label": "server",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/server-24.svg",
+  "keywords": "computers racks ops"
+ },
+ {
+  "id": "oct-share",
+  "label": "share",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/share-24.svg"
+ },
+ {
+  "id": "oct-share-android",
+  "label": "share-android",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/share-android-24.svg"
+ },
+ {
+  "id": "oct-shield",
+  "label": "shield",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/shield-24.svg",
+  "keywords": "security shield protection"
+ },
+ {
+  "id": "oct-shield-check",
+  "label": "shield-check",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/shield-check-24.svg",
+  "keywords": "security shield protection check success"
+ },
+ {
+  "id": "oct-shield-lock",
+  "label": "shield-lock",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/shield-lock-24.svg",
+  "keywords": "protect shield lock"
+ },
+ {
+  "id": "oct-shield-slash",
+  "label": "shield-slash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/shield-slash-24.svg",
+  "keywords": "shield slash protect unsafe unprotected security"
+ },
+ {
+  "id": "oct-shield-x",
+  "label": "shield-x",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/shield-x-24.svg",
+  "keywords": "security shield protection fail"
+ },
+ {
+  "id": "oct-sidebar-collapse",
+  "label": "sidebar-collapse",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sidebar-collapse-24.svg"
+ },
+ {
+  "id": "oct-sidebar-expand",
+  "label": "sidebar-expand",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sidebar-expand-24.svg"
+ },
+ {
+  "id": "oct-sign-in",
+  "label": "sign-in",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sign-in-24.svg",
+  "keywords": "door arrow direction enter log in"
+ },
+ {
+  "id": "oct-sign-out",
+  "label": "sign-out",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sign-out-24.svg",
+  "keywords": "door arrow direction leave log out"
+ },
+ {
+  "id": "oct-single-select",
+  "label": "single-select",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/single-select-24.svg"
+ },
+ {
+  "id": "oct-skip",
+  "label": "skip",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/skip-24.svg",
+  "keywords": "skip slash"
+ },
+ {
+  "id": "oct-skip-fill",
+  "label": "skip-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/skip-fill-24.svg"
+ },
+ {
+  "id": "oct-sliders",
+  "label": "sliders",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sliders-24.svg"
+ },
+ {
+  "id": "oct-smiley",
+  "label": "smiley",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/smiley-24.svg",
+  "keywords": "emoji smile mood emotion feedback happy 4"
+ },
+ {
+  "id": "oct-smiley-frown",
+  "label": "smiley-frown",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/smiley-frown-24.svg",
+  "keywords": "emoji frown sad negative unhappy mood emotion feedback 2"
+ },
+ {
+  "id": "oct-smiley-frustrated",
+  "label": "smiley-frustrated",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/smiley-frustrated-24.svg",
+  "keywords": "emoji frustrated negative angry mad pain mood emotion feedback 1"
+ },
+ {
+  "id": "oct-smiley-grin",
+  "label": "smiley-grin",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/smiley-grin-24.svg",
+  "keywords": "emoji grin mood ecstatic elated thrilled happy emotion feedback 5"
+ },
+ {
+  "id": "oct-smiley-neutral",
+  "label": "smiley-neutral",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/smiley-neutral-24.svg",
+  "keywords": "emoji neutral meh expressionless mood emotion feedback 3"
+ },
+ {
+  "id": "oct-sort-asc",
+  "label": "sort-asc",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sort-asc-24.svg"
+ },
+ {
+  "id": "oct-sort-desc",
+  "label": "sort-desc",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sort-desc-24.svg"
+ },
+ {
+  "id": "oct-space",
+  "label": "space",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/space-24.svg",
+  "keywords": "spaces context copilot attachment folder ai"
+ },
+ {
+  "id": "oct-spacing-large",
+  "label": "spacing-large",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/spacing-large-24.svg",
+  "keywords": "spacing density padding large"
+ },
+ {
+  "id": "oct-spacing-medium",
+  "label": "spacing-medium",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/spacing-medium-24.svg",
+  "keywords": "spacing density padding medium"
+ },
+ {
+  "id": "oct-spacing-small",
+  "label": "spacing-small",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/spacing-small-24.svg",
+  "keywords": "spacing density padding small"
+ },
+ {
+  "id": "oct-sparkle",
+  "label": "sparkle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sparkle-24.svg",
+  "keywords": "spark ai generate shine"
+ },
+ {
+  "id": "oct-sparkle-fill",
+  "label": "sparkle-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sparkle-fill-24.svg"
+ },
+ {
+  "id": "oct-sparkles-fill",
+  "label": "sparkles-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sparkles-fill-24.svg"
+ },
+ {
+  "id": "oct-split-view",
+  "label": "split-view",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/split-view-24.svg",
+  "keywords": "columns split view panes sidebar"
+ },
+ {
+  "id": "oct-sponsor-tiers",
+  "label": "sponsor-tiers",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sponsor-tiers-24.svg"
+ },
+ {
+  "id": "oct-square",
+  "label": "square",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/square-24.svg"
+ },
+ {
+  "id": "oct-square-circle",
+  "label": "square-circle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/square-circle-24.svg",
+  "keywords": "stop interupt block pause"
+ },
+ {
+  "id": "oct-square-fill",
+  "label": "square-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/square-fill-24.svg"
+ },
+ {
+  "id": "oct-squirrel",
+  "label": "squirrel",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/squirrel-24.svg",
+  "keywords": "ship shipit launch"
+ },
+ {
+  "id": "oct-stack",
+  "label": "stack",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stack-24.svg",
+  "keywords": "pull stacked diff"
+ },
+ {
+  "id": "oct-stack-add",
+  "label": "stack-add",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stack-add-16.svg",
+  "keywords": "stacked pull add plus"
+ },
+ {
+  "id": "oct-stack-check",
+  "label": "stack-check",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stack-check-16.svg",
+  "keywords": "stack check approved verified"
+ },
+ {
+  "id": "oct-stack-remove",
+  "label": "stack-remove",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stack-remove-16.svg",
+  "keywords": "stack remove"
+ },
+ {
+  "id": "oct-stack-slash",
+  "label": "stack-slash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stack-slash-16.svg",
+  "keywords": "stack stacked pull unstack slash"
+ },
+ {
+  "id": "oct-star",
+  "label": "star",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/star-24.svg",
+  "keywords": "save remember like"
+ },
+ {
+  "id": "oct-star-fill",
+  "label": "star-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/star-fill-24.svg"
+ },
+ {
+  "id": "oct-stop",
+  "label": "stop",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stop-24.svg",
+  "keywords": "block spam report"
+ },
+ {
+  "id": "oct-stopwatch",
+  "label": "stopwatch",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/stopwatch-24.svg"
+ },
+ {
+  "id": "oct-strikethrough",
+  "label": "strikethrough",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/strikethrough-24.svg"
+ },
+ {
+  "id": "oct-sun",
+  "label": "sun",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sun-24.svg"
+ },
+ {
+  "id": "oct-sync",
+  "label": "sync",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/sync-24.svg",
+  "keywords": "cycle refresh loop"
+ },
+ {
+  "id": "oct-tab",
+  "label": "tab",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tab-24.svg"
+ },
+ {
+  "id": "oct-tab-external",
+  "label": "tab-external",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tab-external-24.svg"
+ },
+ {
+  "id": "oct-table",
+  "label": "table",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/table-24.svg"
+ },
+ {
+  "id": "oct-tag",
+  "label": "tag",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tag-24.svg",
+  "keywords": "release"
+ },
+ {
+  "id": "oct-tasklist",
+  "label": "tasklist",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tasklist-24.svg",
+  "keywords": "todo"
+ },
+ {
+  "id": "oct-telescope",
+  "label": "telescope",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/telescope-24.svg",
+  "keywords": "science space look view explore"
+ },
+ {
+  "id": "oct-telescope-fill",
+  "label": "telescope-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/telescope-fill-24.svg"
+ },
+ {
+  "id": "oct-terminal",
+  "label": "terminal",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/terminal-24.svg",
+  "keywords": "code ops shell"
+ },
+ {
+  "id": "oct-terminal-locked",
+  "label": "terminal-locked",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/terminal-locked-24.svg",
+  "keywords": "code ops shell lock locked private secure restricted"
+ },
+ {
+  "id": "oct-three-bars",
+  "label": "three-bars",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/three-bars-24.svg",
+  "keywords": "hamburger menu dropdown"
+ },
+ {
+  "id": "oct-thumbsdown",
+  "label": "thumbsdown",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/thumbsdown-24.svg",
+  "keywords": "thumb thumbsdown rejected dislike"
+ },
+ {
+  "id": "oct-thumbsup",
+  "label": "thumbsup",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/thumbsup-24.svg",
+  "keywords": "thumb thumbsup prop ship like"
+ },
+ {
+  "id": "oct-tools",
+  "label": "tools",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tools-24.svg",
+  "keywords": "screwdriver wrench settings"
+ },
+ {
+  "id": "oct-tracked-by-closed-completed",
+  "label": "tracked-by-closed-completed",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tracked-by-closed-completed-24.svg"
+ },
+ {
+  "id": "oct-tracked-by-closed-not-planned",
+  "label": "tracked-by-closed-not-planned",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/tracked-by-closed-not-planned-24.svg"
+ },
+ {
+  "id": "oct-trash",
+  "label": "trash",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/trash-24.svg"
+ },
+ {
+  "id": "oct-triangle",
+  "label": "triangle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-24.svg",
+  "keywords": "triangle play start begin action media"
+ },
+ {
+  "id": "oct-triangle-circle",
+  "label": "triangle-circle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-circle-24.svg",
+  "keywords": "triangle circle play start begin action media"
+ },
+ {
+  "id": "oct-triangle-down",
+  "label": "triangle-down",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-down-24.svg",
+  "keywords": "arrow point direction"
+ },
+ {
+  "id": "oct-triangle-fill",
+  "label": "triangle-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-fill-24.svg",
+  "keywords": "triangle fill play start begin action media"
+ },
+ {
+  "id": "oct-triangle-left",
+  "label": "triangle-left",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-left-24.svg",
+  "keywords": "arrow point direction"
+ },
+ {
+  "id": "oct-triangle-right",
+  "label": "triangle-right",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-right-24.svg",
+  "keywords": "arrow point direction"
+ },
+ {
+  "id": "oct-triangle-up",
+  "label": "triangle-up",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/triangle-up-24.svg",
+  "keywords": "arrow point direction"
+ },
+ {
+  "id": "oct-trophy",
+  "label": "trophy",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/trophy-24.svg"
+ },
+ {
+  "id": "oct-typography",
+  "label": "typography",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/typography-24.svg"
+ },
+ {
+  "id": "oct-undo",
+  "label": "undo",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/undo-24.svg"
+ },
+ {
+  "id": "oct-unfold",
+  "label": "unfold",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unfold-24.svg",
+  "keywords": "expand open reveal"
+ },
+ {
+  "id": "oct-unlink",
+  "label": "unlink",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unlink-24.svg"
+ },
+ {
+  "id": "oct-unlock",
+  "label": "unlock",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unlock-24.svg"
+ },
+ {
+  "id": "oct-unmute",
+  "label": "unmute",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unmute-24.svg",
+  "keywords": "loud volume audio sound play"
+ },
+ {
+  "id": "oct-unread",
+  "label": "unread",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unread-24.svg"
+ },
+ {
+  "id": "oct-unverified",
+  "label": "unverified",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unverified-24.svg",
+  "keywords": "insecure untrusted signed"
+ },
+ {
+  "id": "oct-unwrap",
+  "label": "unwrap",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/unwrap-24.svg",
+  "keywords": "lines text paragraph wordwrap wrap flow"
+ },
+ {
+  "id": "oct-upload",
+  "label": "upload",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/upload-24.svg"
+ },
+ {
+  "id": "oct-verified",
+  "label": "verified",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/verified-24.svg",
+  "keywords": "trusted secure trustworthy signed"
+ },
+ {
+  "id": "oct-versions",
+  "label": "versions",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/versions-24.svg",
+  "keywords": "history commits"
+ },
+ {
+  "id": "oct-video",
+  "label": "video",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/video-24.svg"
+ },
+ {
+  "id": "oct-view-files",
+  "label": "view-files",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/view-files-24.svg"
+ },
+ {
+  "id": "oct-vscode",
+  "label": "vscode",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/vscode-24.svg"
+ },
+ {
+  "id": "oct-wall",
+  "label": "wall",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/wall-24.svg",
+  "keywords": "firewall brick gate block"
+ },
+ {
+  "id": "oct-webhook",
+  "label": "webhook",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/webhook-16.svg"
+ },
+ {
+  "id": "oct-workflow",
+  "label": "workflow",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/workflow-24.svg",
+  "keywords": "workflow actions"
+ },
+ {
+  "id": "oct-wrap",
+  "label": "wrap",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/wrap-24.svg",
+  "keywords": "lines text paragraph wordwrap wrap flow"
+ },
+ {
+  "id": "oct-x",
+  "label": "x",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/x-24.svg",
+  "keywords": "remove close delete"
+ },
+ {
+  "id": "oct-x-circle",
+  "label": "x-circle",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/x-circle-24.svg"
+ },
+ {
+  "id": "oct-x-circle-fill",
+  "label": "x-circle-fill",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/x-circle-fill-24.svg"
+ },
+ {
+  "id": "oct-zap",
+  "label": "zap",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/zap-24.svg",
+  "keywords": "electricity lightning props like star save"
+ },
+ {
+  "id": "oct-zoom-in",
+  "label": "zoom-in",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/zoom-in-24.svg",
+  "keywords": "zoom in plus bigger"
+ },
+ {
+  "id": "oct-zoom-out",
+  "label": "zoom-out",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/zoom-out-24.svg",
+  "keywords": "zoom out minus smaller"
+ },
+ {
+  "id": "oct-bookmark-filled",
+  "label": "bookmark-filled",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/bookmark-filled-16.svg",
+  "keywords": "bookmark-filled favorite save bookmark"
+ },
+ {
+  "id": "oct-repo-deleted",
+  "label": "repo-deleted",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/repo-deleted-16.svg",
+  "keywords": "repo-deleted repository delete remove"
+ },
+ {
+  "id": "oct-play",
+  "label": "play",
+  "category": "Octicons（すべて）",
+  "family": "octicons",
+  "file": "octicons/19.43.0/play-24.svg",
+  "keywords": "play start begin action"
+ }
+]

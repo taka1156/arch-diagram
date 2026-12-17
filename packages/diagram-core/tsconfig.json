@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM・Node・Workers の型を入れない。ブラウザ専用／サーバー専用の API を使うと型検査で落ちる
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "doc": {
+    "nodes": [
+      { "id": "f1", "type": "frame", "label": "Cloudflare", "x": 128, "y": -112, "w": 480, "h": 336, "color": "#F38020", "fill": true },
+      { "id": "u", "type": "icon", "icon": "g-user", "label": "ユーザー", "x": 0, "y": 48 },
+      { "id": "a", "type": "icon", "icon": "access", "label": "Access", "x": 224, "y": 48 },
+      { "id": "w", "type": "icon", "icon": "workers", "label": "Workers", "x": 400, "y": 48 },
+      { "id": "r", "type": "icon", "icon": "r2", "label": "R2", "x": 528, "y": -32 },
+      { "id": "d", "type": "icon", "icon": "d1", "label": "D1", "x": 528, "y": 128 }
+    ],
+    "edges": [
+      { "id": "e1", "from": "u", "to": "a", "label": "HTTPS", "style": "solid", "arrow": "end", "route": "straight" },
+      { "id": "e2", "from": "a", "to": "w", "label": "", "style": "solid", "arrow": "end", "route": "straight" },
+      { "id": "e3", "from": "w", "to": "r", "label": "Binding", "style": "dashed", "arrow": "end", "route": "straight" },
+      { "id": "e4", "from": "w", "to": "d", "label": "Binding", "style": "dashed", "arrow": "end", "route": "straight" }
+    ]
+  }
+}

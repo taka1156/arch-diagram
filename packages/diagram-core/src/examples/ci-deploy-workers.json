@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "doc": {
+    "nodes": [
+      { "id": "cf", "type": "frame", "label": "Cloudflare", "x": 320, "y": -32, "w": 448, "h": 480, "color": "#F38020", "fill": true },
+      { "id": "dev", "type": "icon", "icon": "g-user", "label": "開発者", "x": 0, "y": 32 },
+      { "id": "gha", "type": "icon", "icon": "gh-actions", "label": "GitHub Actions", "x": 192, "y": 32 },
+      { "id": "user", "type": "icon", "icon": "g-browser", "label": "ブラウザ", "x": 0, "y": 224 },
+      { "id": "q", "type": "icon", "icon": "queues", "label": "Queues", "x": 448, "y": 48 },
+      { "id": "w", "type": "icon", "icon": "workers", "label": "Workers", "x": 448, "y": 224 },
+      { "id": "kv", "type": "icon", "icon": "kv", "label": "KV", "x": 640, "y": 64 },
+      { "id": "d1", "type": "icon", "icon": "d1", "label": "D1", "x": 640, "y": 224 },
+      { "id": "r2", "type": "icon", "icon": "r2", "label": "R2", "x": 640, "y": 384 }
+    ],
+    "edges": [
+      { "id": "e1", "from": "dev", "to": "gha", "label": "push", "style": "solid", "arrow": "end", "route": "straight" },
+      { "id": "e2", "from": "gha", "to": "w", "label": "deploy", "style": "dashed", "arrow": "end", "route": "straight" },
+      { "id": "e3", "from": "user", "to": "w", "label": "HTTPS", "style": "solid", "arrow": "end", "route": "straight" },
+      { "id": "e4", "from": "w", "to": "q", "label": "enqueue", "style": "solid", "arrow": "end", "route": "straight" },
+      { "id": "e5", "from": "w", "to": "kv", "label": "", "style": "dashed", "arrow": "end", "route": "straight" },
+      { "id": "e6", "from": "w", "to": "d1", "label": "Binding", "style": "dashed", "arrow": "end", "route": "straight" },
+      { "id": "e7", "from": "w", "to": "r2", "label": "", "style": "dashed", "arrow": "end", "route": "elbow" }
+    ]
+  }
+}
