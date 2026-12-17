@@ -4,6 +4,7 @@
   "service": "app",
   "workspaceFolder": "/workspace",
   "dockerComposeFile": "docker-compose.yaml",
+  "postCreateCommand": "vp install",
   "features": {
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
     "ghcr.io/devcontainers/features/github-cli:1": {}
@@ -14,7 +15,10 @@
         "terminal.integrated.defaultProfile.linux": "bash",
         "editor.formatOnSave": true,
         "files.insertFinalNewline": true,
-        "errorLens.enabledDiagnosticLevels": ["error", "warning"]
+        "errorLens.enabledDiagnosticLevels": [
+          "error",
+          "warning"
+        ]
       },
       "extensions": [
         "MS-CEINTL.vscode-language-pack-ja",
