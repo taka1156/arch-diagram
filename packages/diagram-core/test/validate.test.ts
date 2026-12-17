@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { EXAMPLES, validate, type IssueCode } from '../src/index';
+import { EXAMPLES, hasStructureIssues, validate, type IssueCode } from '../src/index';
 import { edge, file, frame, icon, okPair, text } from './fixtures/build';
 
 const codes = (input: unknown, opts = {}) => validate(input, opts).issues.map((i) => i.code);
@@ -269,5 +269,101 @@ describe('validate: 編集URLの長さとオプション', () => {
       nodeId: 'a',
       message: expect.stringContaining('16 の倍数'),
     });
+  });
+});
+
+describe('validate: id の無い要素の文言と型の誤り', () => {
+  const msgs = (input: unknown) => validate(input).issues.map((i) => [i.code, i.message] as const);
+  it('id も type も無いノードは、番号で呼ぶ', () => {
+    expect(msgs(file([{ x: 0, y: 0 }]))).toEqual([
+      ['FIELD_MISSING', expect.stringContaining('doc.nodes[0] に id がありません')],
+      ['FIELD_MISSING', expect.stringContaining('ノード 0 に type がありません')],
+    ]);
+  });
+  it('id が無く type が不正なノードも、番号で呼ぶ', () => {
+    expect(msgs(file([{ type: 'box', x: 0, y: 0 }]))[1]).toEqual([
+      'NODE_TYPE_INVALID',
+      expect.stringContaining('ノード 0 の type "box"'),
+    ]);
+  });
+  it('type が文字列でなければ NODE_TYPE_INVALID', () => {
+    expect(codes(file([{ id: 'n', type: 1, x: 0, y: 0 }]))).toEqual(['NODE_TYPE_INVALID']);
+  });
+  it('id の無いエッジは番号で呼ぶ（from が無い・from が文字列でない）', () => {
+    const nodes = [icon('a', 0, 0), icon('b', 160, 0)];
+    expect(msgs(file(nodes, [{ to: 'b' }]))[1]).toEqual([
+      'FIELD_MISSING',
+      expect.stringContaining('エッジ 0 に from がありません'),
+    ]);
+    expect(msgs(file(nodes, [{ from: 1, to: 'b' }]))[1]).toEqual([
+      'FIELD_INVALID',
+      expect.stringContaining('エッジ 0 の from はノードの id'),
+    ]);
+  });
+  const unknown: [string, unknown, IssueCode[]][] = [
+    ['text に icon', { id: 'n', type: 'text', x: 0, y: 0, icon: 'r2' }, ['FIELD_UNKNOWN']],
+    ['frame に size', { id: 'n', type: 'frame', x: 0, y: 0, w: 96, h: 64, size: 'm' }, ['FIELD_UNKNOWN']],
+    [
+      'frame の color が文字列でない',
+      { id: 'n', type: 'frame', x: 0, y: 0, w: 96, h: 64, color: 1 },
+      ['FIELD_INVALID'],
+    ],
+    ['text の size は s / m / l なら可', { id: 'n', type: 'text', size: 'l', x: 0, y: 0 }, []],
+  ];
+  it.each(unknown)('%s', (_, node, expected) => {
+    expect(codes(file([node]))).toEqual(expected);
+  });
+});
+
+describe('validate: 文言の中の値', () => {
+  it('近い候補が無ければ候補を書かない。40 文字を超える文字列は省略する', () => {
+    const [i] = validate(file([icon('a', 0, 0, { icon: 'q'.repeat(44) })])).issues;
+    expect(i!.code).toBe('ICON_UNKNOWN');
+    expect(i!.message).not.toContain('近い候補');
+    expect(i!.message).toContain(`"${'q'.repeat(40)}…"`);
+  });
+  it('40 文字を超える JSON の値も省略する', () => {
+    const long = Array.from({ length: 30 }, (_, i) => i);
+    expect(validate(file([long])).issues[0]!.message).toContain(`${JSON.stringify(long).slice(0, 40)}…）`);
+  });
+  it('JSON にできない値（BigInt）は String で表示する', () => {
+    expect(validate(file([1n])).issues[0]!.message).toContain('（値: 1）');
+  });
+});
+
+describe('validate: 直し方の提案', () => {
+  // 後ろのノード b を、隙間 16px に足りない分だけグリッド単位で離す向きに動かす
+  const table: [string, [number, number], string][] = [
+    ['右にある', [80, 0], '"b" を右へ 16px 以上動かしてください（x を 96 に）'],
+    ['左にある', [-80, 0], '"b" を左へ 16px 以上動かしてください（x を -96 に）'],
+    ['下にある', [0, 80], '"b" を下へ 16px 以上動かしてください（y を 96 に）'],
+    ['上にある', [0, -80], '"b" を上へ 16px 以上動かしてください（y を -96 に）'],
+  ];
+  it.each(table)('NODES_TOO_CLOSE：b が a の%s', (_, [x, y], hint) => {
+    const [i] = validate(file([icon('a', 0, 0), icon('b', x, y)])).issues;
+    expect(i!.code).toBe('NODES_TOO_CLOSE');
+    expect(i!.message).toContain(hint);
+  });
+  it('NODE_ON_FRAME_BORDER：中心が枠の内側なら内側に収める、外側なら離す提案', () => {
+    const f = frame('f', 0, 0, 320, 192);
+    expect(validate(file([f, icon('a', 16, 64)])).issues[0]!.message).toContain('枠の内側に収めてください');
+    expect(validate(file([f, icon('a', -32, 64)])).issues[0]!.message).toContain(
+      '枠の外に 5px 以上離して置く',
+    );
+  });
+});
+
+describe('validate: usable と構造の問題の有無', () => {
+  it('usable は app が cf_diagram のときだけ app を、settings がオブジェクトのときだけ settings を持つ', () => {
+    const withBoth = validate({ ...okPair(), app: 'cf_diagram', settings: { credit: false } }).usable!;
+    expect(withBoth).toMatchObject({ app: 'cf_diagram', settings: { credit: false } });
+    const without = validate({ ...okPair(), app: 'x', settings: 1 }).usable!;
+    expect(without).not.toHaveProperty('app');
+    expect(without).not.toHaveProperty('settings');
+  });
+  it('hasStructureIssues：構造の問題があれば true、レイアウトだけなら false', () => {
+    expect(hasStructureIssues(validate(file([icon('a', 0, 0, { icon: 'nope' })])))).toBe(true);
+    expect(hasStructureIssues(validate(file([icon('a', 8, 0)])))).toBe(false);
+    expect(hasStructureIssues(validate(okPair()))).toBe(false);
   });
 });

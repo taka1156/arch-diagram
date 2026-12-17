@@ -330,7 +330,8 @@ function onPointerEnd(ev: PointerEvent): void {
       S.pending = null;
       select(null);
     }
-  } else if (a.type === 'connect') {
+  } else {
+    // 残りは connect（pinch は上で返している）
     S.tmpLine = null;
     S.hoverId = null;
     const to = nodeIdAt(ev.clientX, ev.clientY);

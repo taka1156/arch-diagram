@@ -102,8 +102,10 @@ export const dataOf = (id: string): string => dataCache[id] ?? '';
 export const ghColorScreen = (): string =>
   S.settings.ghColor === 'auto' ? 'var(--text)' : S.settings.ghColor;
 // ブランドのロゴ：ほぼ黒のロゴはダーク表示で白にする。それ以外はブランドの色
-export const brandScreen = (ic: EditorIcon): string =>
-  C.isDarkHex(ic.hex ?? '#000000') ? 'var(--logo)' : (ic.hex ?? '');
+export const brandScreen = (ic: EditorIcon): string => {
+  const hex = ic.hex ?? '#000000';
+  return C.isDarkHex(hex) ? 'var(--logo)' : hex;
+};
 
 /** パレットの色（CSS 変数）を設定に合わせる */
 export function applyPaletteColors(): void {

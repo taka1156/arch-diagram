@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { migrate, normalizeDoc, normalizeFile, validate } from '../src/index';
+import {
+  migrate,
+  normalizeDoc,
+  normalizeEdge,
+  normalizeFile,
+  validate,
+  type DiagramNode,
+} from '../src/index';
 import { edge, file, frame, icon, text } from './fixtures/build';
 
 describe('normalize', () => {
@@ -61,5 +68,51 @@ describe('migrate', () => {
     expect(migrate(v1)).toBe(v1);
     expect(migrate(null)).toBeNull();
     expect(migrate({ v: 2, doc: {} })).toEqual({ v: 2, doc: {} });
+  });
+});
+
+describe('normalize: 省略と引き継ぎ', () => {
+  it('label が無いノードは空文字にする', () => {
+    const { label: _, ...noLabel } = icon('a', 0, 0);
+    expect(normalizeDoc({ nodes: [noLabel as DiagramNode], edges: [] }).nodes[0]).toMatchObject({
+      label: '',
+    });
+  });
+  it('枠の color・fill は、あれば引き継ぎ、無ければ持たない', () => {
+    const d = normalizeDoc({
+      nodes: [frame('f', 0, 0, 96, 64, { color: '#2563eb', fill: false }), frame('g', 160, 0, 96, 64)],
+      edges: [],
+    });
+    expect(d.nodes[0]).toMatchObject({ color: '#2563eb', fill: false });
+    expect(d.nodes[1]).not.toHaveProperty('color');
+    expect(d.nodes[1]).not.toHaveProperty('fill');
+  });
+  it('エッジの値が指定されていればそのまま使う', () => {
+    const e = edge('e', 'a', 'b', { label: 'L', style: 'dashed', arrow: 'both', route: 'elbow' });
+    expect(normalizeEdge(e)).toEqual({
+      id: 'e',
+      from: 'a',
+      to: 'b',
+      label: 'L',
+      style: 'dashed',
+      arrow: 'both',
+      route: 'elbow',
+    });
+  });
+  it('normalizeFile：app・settings が無ければ v と doc だけ', () => {
+    expect(normalizeFile(file([]))).toEqual({ v: 1, doc: { nodes: [], edges: [] } });
+  });
+});
+
+describe('migrate: そのまま返すもの', () => {
+  it('nodes か edges が配列でなければ包まない', () => {
+    const notArray = { nodes: [], edges: 'x' };
+    expect(migrate(notArray)).toBe(notArray);
+    const noEdges = { nodes: [] };
+    expect(migrate(noEdges)).toBe(noEdges);
+  });
+  it('配列はオブジェクトとして扱わない', () => {
+    const arr: unknown[] = [];
+    expect(migrate(arr)).toBe(arr);
   });
 });
