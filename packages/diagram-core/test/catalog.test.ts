@@ -15,9 +15,9 @@ import {
 } from '../src/index';
 
 describe('catalog', () => {
-  it('既存エディターの ICONS と同じ件数（Cloudflare 60・GitHub 16・ロゴ 33・Octicons 408・汎用 8）', () => {
-    expect(ICONS).toHaveLength(525);
-    expect(new Set(ICONS.map((i) => i.id)).size).toBe(525);
+  it('既存エディターの ICONS と同じ件数（Cloudflare 60・GitHub 16・ロゴ 34・Octicons 408・汎用 8）', () => {
+    expect(ICONS).toHaveLength(526);
+    expect(new Set(ICONS.map((i) => i.id)).size).toBe(526);
     expect(categories().find((c) => c.category === OCTICONS_ALL_CATEGORY)?.count).toBe(408);
   });
   it('汎用以外はファイルを持ち、汎用は SVG を持つ', () => {
@@ -25,7 +25,7 @@ describe('catalog', () => {
   });
   it('既定では Octicons 全件を返さない。検索・指定すれば返す', () => {
     expect(searchCatalog().some((i) => i.category === OCTICONS_ALL_CATEGORY)).toBe(false);
-    expect(searchCatalog({ includeAllOcticons: true })).toHaveLength(525);
+    expect(searchCatalog({ includeAllOcticons: true })).toHaveLength(526);
     expect(searchCatalog({ query: 'database' }).map((i) => i.id)).toContain('oct-database');
     expect(searchCatalog({ family: 'cloudflare' })).toHaveLength(60);
     expect(searchCatalog({ category: 'AI' }).map((i) => i.id)).toContain('workers-ai');

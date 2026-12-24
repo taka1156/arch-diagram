@@ -187,6 +187,15 @@
   "hex": "#00DC82"
  },
  {
+  "id": "si-astro",
+  "label": "Astro",
+  "category": "フロントエンド・ツール",
+  "family": "simple-icons",
+  "file": "simple-icons/16.39.0/astro.svg",
+  "logo": true,
+  "hex": "#BC52EE"
+ },
+ {
   "id": "si-react",
   "label": "React",
   "category": "フロントエンド・ツール",
