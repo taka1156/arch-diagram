@@ -73,13 +73,14 @@ export function About() {
               </tr>
               <tr>
                 <td>
-                  フレームワーク・言語・AI・ツールのロゴ（31 個）
+                  フレームワーク・言語・AI・ツールのロゴ（32 個）
                   <br />
                   <span class="muted">
-                    Next.js / Nuxt / React / Svelte / Solid / Lit / Web Components（webcomponents.org）/ Vite
-                    / Vitest / Storybook / Hono / Claude / Claude Code / Anthropic / Model Context Protocol /
-                    Gemini / TypeScript / JavaScript / Node.js / Deno / Bun / npm / pnpm / Renovate / Markdown
-                    / Mermaid / draw.io（diagrams.net）/ HTML5 / CSS / PWA / WebAssembly
+                    Next.js / Nuxt / Astro / React / Svelte / Solid / Lit / Web
+                    Components（webcomponents.org）/ Vite / Vitest / Storybook / Hono / Claude / Claude Code /
+                    Anthropic / Model Context Protocol / Gemini / TypeScript / JavaScript / Node.js / Deno /
+                    Bun / npm / pnpm / Renovate / Markdown / Mermaid / draw.io（diagrams.net）/ HTML5 / CSS /
+                    PWA / WebAssembly
                   </span>
                 </td>
                 <td>
@@ -146,7 +147,7 @@ export function About() {
 
         <h3>商標について</h3>
         <p>
-          Cloudflare、GitHub、Next.js、Nuxt、React、Vue.js、Svelte、Solid、Lit、webcomponents.org、Vite、Vitest、Storybook、Hono、Claude、Claude
+          Cloudflare、GitHub、Next.js、Nuxt、Astro、React、Vue.js、Svelte、Solid、Lit、webcomponents.org、Vite、Vitest、Storybook、Hono、Claude、Claude
           Code、Anthropic、Model Context
           Protocol、Gemini、TypeScript、JavaScript、Node.js、Deno、Bun、npm、pnpm、Yarn、Renovate、Markdown、Mermaid、draw.io、HTML5、CSS、PWA、WebAssembly
           の名称とロゴは、それぞれの所有者の商標または登録商標です。上のライセンスは、名称・ロゴ・商標を使う権利までは与えません。
@@ -166,6 +167,7 @@ export function About() {
           <li>
             <Ext href="https://vercel.com/design/brands#next-js">Next.js（Vercel）のブランドガイドライン</Ext>{' '}
             / <Ext href="https://nuxt.com/design-kit">Nuxt の Design Kit</Ext> /{' '}
+            <Ext href="https://astro.build/press">Astro の Press Kit</Ext> /{' '}
             <Ext href="https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/README.md">
               Vue.js のロゴ（vuejs/art）
             </Ext>
