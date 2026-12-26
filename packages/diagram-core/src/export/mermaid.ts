@@ -27,10 +27,12 @@ export function toMermaid(doc: DiagramDoc): string {
   for (const n of items) {
     const p = parentOf(n);
     const k = p ? p.id : "";
-    if (!kids.has(k)) {
-      kids.set(k, []);
+    const list = kids.get(k);
+    if (list) {
+      list.push(n);
+    } else {
+      kids.set(k, [n]);
     }
-    kids.get(k)!.push(n);
   }
   const out = ["flowchart LR"];
   const walk = (pid: string, depth: number) => {

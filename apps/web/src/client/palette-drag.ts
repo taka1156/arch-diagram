@@ -25,7 +25,10 @@ function overCanvas(x: number, y: number): boolean {
 }
 
 export function onPalettePointerDown(ev: PointerEvent): void {
-  const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
+  const it =
+    ev.target instanceof Element
+      ? ev.target.closest<HTMLElement>(".pal-item")
+      : null;
   if (
     !it ||
     !it.dataset.icon ||

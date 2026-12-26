@@ -15,14 +15,16 @@ const RESOLVED_ID = "\0" + VIRTUAL_ID;
 /** node_modules にあるパッケージの実体のディレクトリ。版が used と違えば止める */
 function packageDir(name: string, used: string): string {
   const dir = realpathSync(join(appDir, "node_modules", name));
-  const { version } = JSON.parse(
+  const pkg: unknown = JSON.parse(
     readFileSync(join(dir, "package.json"), "utf8"),
-  ) as {
-    version: string;
-  };
+  );
+  const version =
+    typeof pkg === "object" && pkg !== null && "version" in pkg
+      ? pkg.version
+      : undefined;
   if (version !== used) {
     throw new Error(
-      `${name} の版が合わない: 入っているのは ${version}、カタログが使うのは ${used}`,
+      `${name} の版が合わない: 入っているのは ${String(version)}、カタログが使うのは ${used}`,
     );
   }
   return dir;
@@ -43,11 +45,22 @@ export function iconAssets(): Plugin {
         return undefined;
       }
       this.addWatchFile(catalogPath);
-      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as Array<{
-        file?: string;
-      }>;
+      const catalog: unknown = JSON.parse(readFileSync(catalogPath, "utf8"));
+      if (!Array.isArray(catalog)) {
+        throw new Error(`カタログが配列ではない: ${catalogPath}`);
+      }
       const files = [
-        ...new Set(catalog.flatMap((icon) => (icon.file ? [icon.file] : []))),
+        ...new Set(
+          catalog.flatMap((icon: unknown) =>
+            typeof icon === "object" &&
+            icon !== null &&
+            "file" in icon &&
+            typeof icon.file === "string" &&
+            icon.file
+              ? [icon.file]
+              : [],
+          ),
+        ),
       ];
 
       const imports: Array<string> = [];
@@ -62,10 +75,12 @@ export function iconAssets(): Plugin {
       const dirs = new Map<string, string>();
       const dirOf = (family: string, pkg: string, version: string): string => {
         const key = `${family}/${version}`;
-        if (!dirs.has(key)) {
-          dirs.set(key, packageDir(pkg, version));
+        let dir = dirs.get(key);
+        if (dir === undefined) {
+          dir = packageDir(pkg, version);
+          dirs.set(key, dir);
         }
-        return dirs.get(key)!;
+        return dir;
       };
 
       const entries = files.map((file) => {

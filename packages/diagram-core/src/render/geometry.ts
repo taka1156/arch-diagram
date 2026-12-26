@@ -44,10 +44,18 @@ export function textWidth(s: string, fs: number): number {
   return w;
 }
 
+const isKeyOf = <T extends object>(
+  o: T,
+  k: string,
+): k is Extract<keyof T, string> => Object.hasOwn(o, k);
 export const iconScale = (n: { size?: string }): number =>
-  ICON_SCALES[n.size as keyof typeof ICON_SCALES] || 1;
+  n.size !== undefined && isKeyOf(ICON_SCALES, n.size)
+    ? ICON_SCALES[n.size]
+    : 1;
 export const textFontSize = (n: TextNode): number =>
-  TEXT_FONT_SIZES[n.size as keyof typeof TEXT_FONT_SIZES] || 15;
+  n.size !== undefined && isKeyOf(TEXT_FONT_SIZES, n.size)
+    ? TEXT_FONT_SIZES[n.size]
+    : 15;
 
 /** ノード中心からの範囲（線の端を決める）。frame には使わない */
 export function nodeBox(n: IconNode | TextNode): Box & { fs?: number } {

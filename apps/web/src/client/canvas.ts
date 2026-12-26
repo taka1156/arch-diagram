@@ -227,7 +227,10 @@ function onPointerDown(ev: PointerEvent): void {
   if (pointers.size > 2) {
     return;
   }
-  const t = ev.target as Element,
+  if (!(ev.target instanceof Element)) {
+    return;
+  }
+  const t = ev.target,
     w = toWorld(ev.clientX, ev.clientY);
   if (ev.button === 1) {
     act = {
@@ -447,7 +450,10 @@ function onPointerEnd(ev: PointerEvent): void {
 }
 
 function onDblClick(ev: MouseEvent): void {
-  const g = (ev.target as Element).closest<SVGGElement>(".node, .frame, .edge");
+  const g =
+    ev.target instanceof Element
+      ? ev.target.closest<SVGGElement>(".node, .frame, .edge")
+      : null;
   if (!g || !g.dataset.id) {
     return;
   }

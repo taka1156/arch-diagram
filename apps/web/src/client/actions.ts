@@ -108,11 +108,8 @@ export function setInspectorClosed(closed: boolean): void {
 export function focusLabel(): void {
   openInspector();
   setTimeout(() => {
-    const el = document.getElementById("fLabel") as
-      | HTMLInputElement
-      | HTMLTextAreaElement
-      | null;
-    if (el) {
+    const el = document.getElementById("fLabel");
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
       el.focus();
       el.select();
     }

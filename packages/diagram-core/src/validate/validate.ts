@@ -73,7 +73,7 @@ export function validate(
         issue(
           "JSON_PARSE_ERROR",
           "$",
-          `JSON として読めません（${(error as Error).message}）。${SHAPE_HINT}`,
+          `JSON として読めません（${error instanceof Error ? error.message : String(error)}）。${SHAPE_HINT}`,
         ),
       );
     }

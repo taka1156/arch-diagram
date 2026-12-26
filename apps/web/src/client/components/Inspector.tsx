@@ -46,10 +46,14 @@ function Seg<T extends string>(props: {
   );
 }
 
-const valueOf = (ev: Event): string =>
-  (ev.currentTarget as HTMLInputElement).value;
+const valueOf = (ev: Event): string => {
+  const t = ev.currentTarget;
+  return t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement
+    ? t.value
+    : "";
+};
 const checkedOf = (ev: Event): boolean =>
-  (ev.currentTarget as HTMLInputElement).checked;
+  ev.currentTarget instanceof HTMLInputElement && ev.currentTarget.checked;
 
 /* ---------- 選んだものを変える（いま選んでいるものを、押した時点で引き直す） ---------- */
 const labelTarget = (): DiagramNode | DiagramEdge | undefined =>

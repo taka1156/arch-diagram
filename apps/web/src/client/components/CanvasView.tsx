@@ -47,16 +47,6 @@ function IssueBox() {
 // レイヤーの中身は canvas.ts が core の SVG 文字列で書き換える。要素がそろったら渡す
 const found: Partial<CanvasEls> = {};
 let detach: (() => void) | null = null;
-const KEYS: Array<keyof CanvasEls> = [
-  "svg",
-  "defs",
-  "gridRect",
-  "viewport",
-  "frames",
-  "edges",
-  "nodes",
-  "overlay",
-];
 const refOf = (key: keyof CanvasEls) => (el: Element | null) => {
   (found as Record<string, Element | undefined>)[key] = el ?? undefined;
   if (!el) {
@@ -64,9 +54,29 @@ const refOf = (key: keyof CanvasEls) => (el: Element | null) => {
     detach = null;
     return;
   }
-  if (KEYS.every((k) => found[k])) {
+  const { svg, defs, gridRect, viewport, frames, edges, nodes, overlay } =
+    found;
+  if (
+    svg &&
+    defs &&
+    gridRect &&
+    viewport &&
+    frames &&
+    edges &&
+    nodes &&
+    overlay
+  ) {
     detach?.();
-    detach = attachCanvas(found as CanvasEls);
+    detach = attachCanvas({
+      svg,
+      defs,
+      gridRect,
+      viewport,
+      frames,
+      edges,
+      nodes,
+      overlay,
+    });
   }
 };
 

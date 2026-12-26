@@ -95,7 +95,10 @@ export async function openJSON(file: File): Promise<void> {
     showIssues(dropNote(r.issues), r.issues);
     toast("読み込みました");
   } catch (error) {
-    toast("読み込めませんでした：" + (error as Error).message);
+    toast(
+      "読み込めませんでした：" +
+        (error instanceof Error ? error.message : String(error)),
+    );
   }
 }
 
@@ -118,7 +121,10 @@ export function openFromHash({ ask }: { ask: boolean }): boolean {
   try {
     r = checkInput(C.decodeDiagram(payload));
   } catch (error) {
-    toast("編集URLの図を開けませんでした：" + (error as Error).message);
+    toast(
+      "編集URLの図を開けませんでした：" +
+        (error instanceof Error ? error.message : String(error)),
+    );
     return false;
   }
   if (!r.doc) {
@@ -319,7 +325,7 @@ export async function runExportAction(
         break;
     }
   } catch (error) {
-    toast((error as Error).message);
+    toast(error instanceof Error ? error.message : String(error));
   }
 }
 

@@ -183,17 +183,17 @@ export function suggestIcons(id: string, limit = 3): Array<string> {
 function editDistance(a: string, b: string): number {
   const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
-    let prev = dp[0]!;
+    let prev = dp[0] ?? 0;
     dp[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const tmp = dp[j]!;
+      const tmp = dp[j] ?? 0;
       dp[j] = Math.min(
-        dp[j]! + 1,
-        dp[j - 1]! + 1,
+        tmp + 1,
+        (dp[j - 1] ?? 0) + 1,
         prev + (a[i - 1] === b[j - 1] ? 0 : 1),
       );
       prev = tmp;
     }
   }
-  return dp[b.length]!;
+  return dp[b.length] ?? 0;
 }

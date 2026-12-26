@@ -18,6 +18,7 @@ import type {
   DiagramSettings,
   FrameNode,
   IconNode,
+  NodeType,
   TextNode,
 } from "../diagram/schema";
 import {
@@ -42,10 +43,12 @@ export const EDGE_LABEL_TOUCH_TOLERANCE = 1;
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
+const isNodeType = (v: unknown): v is NodeType =>
+  typeof v === "string" && (NODE_TYPES as ReadonlyArray<string>).includes(v);
 const isNum = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v);
 
-const NODE_KEYS: Record<string, ReadonlyArray<string>> = {
+const NODE_KEYS: Record<NodeType, ReadonlyArray<string>> = {
   icon: ["id", "type", "icon", "label", "x", "y", "size"],
   text: ["id", "type", "label", "x", "y", "size"],
   frame: ["id", "type", "label", "x", "y", "w", "h", "color", "fill"],
@@ -132,10 +135,7 @@ export function checkNode(
     );
     return null;
   }
-  if (
-    typeof type !== "string" ||
-    !(NODE_TYPES as ReadonlyArray<string>).includes(type)
-  ) {
+  if (!isNodeType(type)) {
     out.push(
       issue(
         "NODE_TYPE_INVALID",
@@ -281,7 +281,7 @@ export function checkNode(
       );
     }
   }
-  const allowed = NODE_KEYS[type]!;
+  const allowed = NODE_KEYS[type];
   for (const k of Object.keys(raw)) {
     if (!allowed.includes(k)) {
       out.push(
@@ -374,7 +374,8 @@ export function checkEdge(
     ["route", EDGE_ROUTES, "straight"],
   ];
   for (const [k, vs, def] of enums) {
-    if (raw[k] !== undefined && !vs.includes(raw[k] as string)) {
+    const v = raw[k];
+    if (v !== undefined && !(typeof v === "string" && vs.includes(v))) {
       out.push(
         issue(
           "FIELD_INVALID",
@@ -549,12 +550,19 @@ export function checkGrid(
   out: Array<Issue>,
 ): void {
   for (const { n, i } of nodes) {
-    const keys =
+    const values: Array<[string, number]> =
       n.type === "frame"
-        ? (["x", "y", "w", "h"] as const)
-        : (["x", "y"] as const);
-    for (const k of keys) {
-      const v = (n as unknown as Record<string, number>)[k]!;
+        ? [
+            ["x", n.x],
+            ["y", n.y],
+            ["w", n.w],
+            ["h", n.h],
+          ]
+        : [
+            ["x", n.x],
+            ["y", n.y],
+          ];
+    for (const [k, v] of values) {
       if (v % GRID !== 0) {
         out.push(
           issue(
@@ -594,10 +602,8 @@ type Placed = { n: IconNode | TextNode; i: number; r: Rect };
 
 /** ノード（ラベル込み）どうしが詰まりすぎていないか */
 export function checkSpacing(placed: Array<Placed>, out: Array<Issue>): void {
-  for (let a = 0; a < placed.length; a++) {
-    for (let b = a + 1; b < placed.length; b++) {
-      const A = placed[a]!,
-        B = placed[b]!;
+  for (const [a, A] of placed.entries()) {
+    for (const B of placed.slice(a + 1)) {
       const gap = rectGap(A.r, B.r);
       if (gap >= MIN_NODE_GAP) {
         continue;
@@ -669,10 +675,10 @@ export function checkFrameOverlaps(
   frames: Array<{ n: FrameNode; i: number }>,
   out: Array<Issue>,
 ): void {
-  for (let a = 0; a < frames.length; a++) {
-    for (let b = a + 1; b < frames.length; b++) {
-      const A = frames[a]!.n,
-        B = frames[b]!.n;
+  for (const [a, FA] of frames.entries()) {
+    for (const FB of frames.slice(a + 1)) {
+      const A = FA.n,
+        B = FB.n;
       const ra = nodeRect(A),
         rb = nodeRect(B);
       if (!overlaps(ra, rb)) {
@@ -686,7 +692,7 @@ export function checkFrameOverlaps(
       out.push(
         issue(
           "FRAMES_OVERLAP",
-          `doc.nodes[${frames[b]!.i}]`,
+          `doc.nodes[${FB.i}]`,
           `枠 ${show(A.id)} と ${show(B.id)} が一部だけ重なっています。離すか、片方をもう片方の中に完全に入れてください。`,
           { nodeId: B.id },
         ),
@@ -765,15 +771,15 @@ export function checkEdgeLabels(
       );
     }
   }
-  for (let a = 0; a < labels.length; a++) {
-    for (let b = a + 1; b < labels.length; b++) {
-      if (overlaps(labels[a]!.r, labels[b]!.r)) {
+  for (const [a, La] of labels.entries()) {
+    for (const Lb of labels.slice(a + 1)) {
+      if (overlaps(La.r, Lb.r)) {
         out.push(
           issue(
             "EDGE_LABEL_OVERLAP",
-            `doc.edges[${labels[b]!.i}].label`,
-            `エッジ ${show(labels[a]!.e.id)} と ${show(labels[b]!.e.id)} のラベルが重なっています。どちらかの線の端のノードを動かして中点をずらすか、ラベルを短くしてください。`,
-            { edgeId: labels[b]!.e.id },
+            `doc.edges[${Lb.i}].label`,
+            `エッジ ${show(La.e.id)} と ${show(Lb.e.id)} のラベルが重なっています。どちらかの線の端のノードを動かして中点をずらすか、ラベルを短くしてください。`,
+            { edgeId: Lb.e.id },
           ),
         );
       }

@@ -24,6 +24,7 @@ import {
   nodeBox,
   nodeLookup,
   sortedFrames,
+  textFontSize,
   textWidth,
 } from "./geometry";
 import type { NodeLookup } from "./geometry";
@@ -50,12 +51,16 @@ export const esc = (s: unknown): string =>
     (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
         c
-      ]!,
+      ] ?? c,
   );
 
 /** アイコンID → 描画に使うアイコン（無ければ代わりのアイコン） */
+const fallbackIcon = getIcon(FALLBACK_ICON);
+if (!fallbackIcon) {
+  throw new Error(`代わりのアイコン ${FALLBACK_ICON} がカタログに無い`);
+}
 export const iconOrFallback = (id: string | undefined): IconEntry =>
-  (id && getIcon(id)) || getIcon(FALLBACK_ICON)!;
+  (id && getIcon(id)) || fallbackIcon;
 
 /** 色付け：黒い部分を指定色に、白い部分は透明にする（元の SVG は書き換えない）
  *  color に 'var(--x)' を渡すと画面のテーマに合わせて色が変わる（画面表示用） */
@@ -188,7 +193,7 @@ export function drawNode(n: IconNode | TextNode, ctx: DrawContext): string {
   let s = `<g class="${cls.join(" ")}" data-id="${esc(n.id)}" transform="translate(${n.x} ${n.y})">`;
   if (n.type === "text") {
     const b = nodeBox(n),
-      fs = b.fs!,
+      fs = textFontSize(n),
       ls = lines(n.label);
     if (!ex) {
       s += `<rect class="t-box" x="${b.l}" y="${b.t}" width="${b.r - b.l}" height="${b.b - b.t}" rx="4"/>`;

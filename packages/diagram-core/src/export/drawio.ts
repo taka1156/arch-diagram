@@ -72,8 +72,8 @@ export function buildDrawio(doc: DiagramDoc, opts: DrawioOptions): string {
     );
   }
   const cs = st.credit ? creditsFor(usedIconIds(doc)) : [];
-  if (cs.length) {
-    const b = bounds(doc)!;
+  const b = bounds(doc);
+  if (cs.length && b) {
     cells.push(
       `<mxCell id="credit" value="${xmlAttr(creditLine(cs))}" tooltip="${xmlAttr(cs.map((c) => c.long).join(" "))}" style="text;html=1;align=right;verticalAlign=middle;fontSize=10;fontColor=#8c959f;" vertex="1" parent="1"><mxGeometry x="${b.x + b.w - 420}" y="${b.y + b.h + 12}" width="420" height="20" as="geometry"/></mxCell>`,
     );

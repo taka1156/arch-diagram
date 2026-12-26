@@ -107,7 +107,7 @@ export async function loadAllIcons(ids: Array<string>): Promise<void> {
       location.protocol === "file:"
         ? "アイコンを読み込めません。ファイルを直接開いている場合は、Web サーバー経由（公開ページなど）で開いてください"
         : "アイコンの読み込みに失敗しました（" +
-            (error as Error).message +
+            (error instanceof Error ? error.message : String(error)) +
             "）",
       { cause: error },
     );

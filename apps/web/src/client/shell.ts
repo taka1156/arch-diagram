@@ -32,7 +32,8 @@ import { debounce, isNarrow, lsGet, lsSet, replaceUrl, toast } from "./util";
 
 /* ---------- テーマ（自動 / ライト / ダーク） ---------- */
 const THEME_KEY = "webtools:theme";
-const THEMES: ReadonlySet<Theme> = new Set<Theme>(["auto", "light", "dark"]);
+const THEMES: ReadonlySet<string> = new Set<Theme>(["auto", "light", "dark"]);
+const isTheme = (v: string): v is Theme => THEMES.has(v);
 const NEXT_THEME: Record<Theme, Theme> = {
   auto: "light",
   light: "dark",
@@ -196,13 +197,13 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 function onKeyDown(ev: KeyboardEvent): void {
-  const target = ev.target as Element | null;
-  const typing = target?.closest?.(
-    "input, textarea, select, [contenteditable]",
-  );
+  const target = ev.target instanceof Element ? ev.target : null;
+  const typing = target?.closest("input, textarea, select, [contenteditable]");
   if (ev.key === "Escape") {
     if (typing) {
-      (target as HTMLElement).blur();
+      if (target instanceof HTMLElement) {
+        target.blur();
+      }
       return;
     }
     if (S.connectMode) {
@@ -276,14 +277,14 @@ const sampleDoc = () => {
 export function start(): () => void {
   const ac = new AbortController();
   const signal = ac.signal;
-  const t = lsGet(THEME_KEY, "auto") as Theme;
-  applyTheme(THEMES.has(t) ? t : "auto");
+  const t = lsGet(THEME_KEY, "auto");
+  applyTheme(isTheme(t) ? t : "auto");
 
   document.addEventListener("keydown", onKeyDown, { signal });
   document.addEventListener(
     "pointerdown",
     (ev) => {
-      if (!(ev.target as Element | null)?.closest?.("#exportMenu")) {
+      if (!(ev.target instanceof Element && ev.target.closest("#exportMenu"))) {
         closeExportMenu();
       }
     },

@@ -129,7 +129,10 @@ export function Toolbar() {
           fileInput = el;
         }}
         onChange={(ev: Event) => {
-          const input = ev.currentTarget as HTMLInputElement;
+          const input = ev.currentTarget;
+          if (!(input instanceof HTMLInputElement)) {
+            return;
+          }
           const f = input.files?.[0];
           if (f) {
             void openJSON(f);

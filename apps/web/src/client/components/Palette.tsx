@@ -62,13 +62,16 @@ const onKeyboardClick = (ev: MouseEvent) => {
   if (ev.detail !== 0) {
     return;
   }
-  const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
+  const it =
+    ev.target instanceof Element
+      ? ev.target.closest<HTMLElement>(".pal-item")
+      : null;
   if (it?.dataset.icon) {
     addIconNode(it.dataset.icon);
   }
 };
 const onContextMenu = (ev: MouseEvent) => {
-  if ((ev.target as Element).closest(".pal-item")) {
+  if (ev.target instanceof Element && ev.target.closest(".pal-item")) {
     ev.preventDefault();
   }
 };
@@ -90,8 +93,10 @@ export const Palette = memo(() => {
           placeholder="サービス名・アイコン名で絞り込み"
           aria-label="サービス名・アイコン名で絞り込み"
           onInput={(ev: Event) => {
-            S.palette.query = (ev.currentTarget as HTMLInputElement).value;
-            notify("palette");
+            if (ev.currentTarget instanceof HTMLInputElement) {
+              S.palette.query = ev.currentTarget.value;
+              notify("palette");
+            }
           }}
         />
       </div>
