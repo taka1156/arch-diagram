@@ -17,4 +17,5 @@
   },
   "preview_urls": false,
   "workers_dev": false,
+  "previews": {}
 }
