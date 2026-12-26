@@ -3,7 +3,7 @@ import { showTab } from "../shell";
 import { S, useVersion } from "../state";
 
 const Ext = ({ href, children }: { href: string; children: unknown }) => (
-  <a href={href} target="_blank" rel="noopener">
+  <a href={href} target="_blank" rel="noopener noreferrer">
     {children}
   </a>
 );

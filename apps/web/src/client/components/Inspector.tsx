@@ -35,6 +35,7 @@ function Seg<T extends string>(props: {
     <div class="seg" data-seg={props.name}>
       {props.opts.map(([v, l]) => (
         <button
+          key={v}
           type="button"
           data-v={v}
           class={props.cur === v ? "on" : ""}
@@ -114,6 +115,7 @@ function FrameForm({ n }: { n: FrameNode }) {
         <div class="swatches">
           {FRAME_COLORS.map((c) => (
             <button
+              key={c}
               type="button"
               class={"swatch" + (n.color === c ? " on" : "")}
               data-color={c}
@@ -320,6 +322,7 @@ function Swatches({
     <>
       {colors.map((c) => (
         <button
+          key={c}
           type="button"
           class={"swatch" + (same(cur, c) ? " on" : "")}
           style={`background:${c}`}

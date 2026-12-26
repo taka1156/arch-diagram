@@ -106,11 +106,12 @@ export function Toolbar() {
           ⬇<span class="tl"> 書き出し</span>
         </summary>
         <div class="menu-body">
-          {MENU.map((m) =>
+          {MENU.map((m, i) =>
             m === "hr" ? (
-              <hr />
+              <hr key={`hr-${i}`} />
             ) : (
               <button
+                key={m[0]}
                 type="button"
                 data-act={m[0]}
                 onClick={() => void runExportAction(m[0], openFile)}

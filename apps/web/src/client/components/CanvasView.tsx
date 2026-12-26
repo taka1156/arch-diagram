@@ -31,8 +31,8 @@ function IssueBox() {
         </button>
       </div>
       <ul id="issueList">
-        {(box?.list ?? []).slice(0, max).map((i) => (
-          <li>
+        {(box?.list ?? []).slice(0, max).map((i, idx) => (
+          <li key={idx}>
             {i.message} <code>{i.code}</code>
           </li>
         ))}

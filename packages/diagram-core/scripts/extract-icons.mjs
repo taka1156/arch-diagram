@@ -7,7 +7,9 @@ import { join } from "node:path";
 
 const src = process.argv[2];
 if (!src) {
-  console.error("usage: node scripts/extract-icons.mjs <cf_diagram.html>");
+  process.stderr.write(
+    "usage: node scripts/extract-icons.mjs <cf_diagram.html>\n",
+  );
   process.exit(1);
 }
 const html = readFileSync(src, "utf8");
@@ -85,4 +87,4 @@ for (const ic of icons) {
 }
 const out = join(import.meta.dirname, "../src/catalog/icons.json");
 writeFileSync(out, JSON.stringify(icons, null, 1) + "\n");
-console.log(`wrote ${icons.length} icons to ${out}`);
+process.stdout.write(`wrote ${icons.length} icons to ${out}\n`);

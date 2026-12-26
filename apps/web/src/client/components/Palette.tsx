@@ -117,7 +117,7 @@ export const Palette = memo(() => {
               </div>
               <div class="pal-grid" hidden={!any}>
                 {items.map((it) => (
-                  <PalItem item={it} hidden={!hit(it)} />
+                  <PalItem key={it.id} item={it} hidden={!hit(it)} />
                 ))}
               </div>
             </>
@@ -138,7 +138,7 @@ export const Palette = memo(() => {
         </button>
         <div class="pal-grid pal-more" hidden={!octOpen}>
           {OCT_ITEMS.map((it) => (
-            <PalItem item={it} hidden={!hit(it)} />
+            <PalItem key={it.id} item={it} hidden={!hit(it)} />
           ))}
         </div>
       </div>
