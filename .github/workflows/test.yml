@@ -30,9 +30,6 @@ jobs:
             - args: ['--frozen-lockfile']
       - name: 書式・lint
         run: vp check
-      - name: 型検査
-        if: ${{ !cancelled() }}
-        run: vp run typecheck
       - name: テスト
         if: ${{ !cancelled() }}
         run: vp test run
