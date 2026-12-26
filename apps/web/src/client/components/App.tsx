@@ -44,9 +44,9 @@ function Tabs() {
       ?.focus();
   };
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- nav に tablist を付けるのは仕様どおり
     <nav
       class="tabs"
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- nav に tablist を付けるのは仕様どおり
       role="tablist"
       aria-label="表示の切り替え"
       onKeyDown={onKeyDown}
@@ -97,10 +97,10 @@ function Toast() {
   useVersion("toast");
   if (!S.toast.msg) return null;
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- output は計算結果用。通知なので role="status" を使う
     <div
       id="toast"
       class={"toast" + (S.toast.show ? " show" : "")}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- output は計算結果用。通知なので role="status" を使う
       role="status"
     >
       {S.toast.msg}
