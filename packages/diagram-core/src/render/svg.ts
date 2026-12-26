@@ -1,6 +1,12 @@
 // SVG 文字列の組み立て（DOM に依存しない）。画面表示と書き出しで共通
 // 既存エディターの drawFrame / drawNode / drawEdge / markerDefs / tintFilter / buildSVG を移植
-import { FALLBACK_ICON, ICONS, getIcon, tintGroup, type IconEntry } from "../catalog/catalog";
+import {
+  FALLBACK_ICON,
+  ICONS,
+  getIcon,
+  tintGroup,
+  type IconEntry,
+} from "../catalog/catalog";
 import { creditsFor, type Credit } from "../catalog/credits";
 import {
   DEFAULT_SETTINGS,
@@ -46,7 +52,10 @@ export const GH_AUTO_EXPORT = "#1f2328";
 export const esc = (s: unknown): string =>
   String(s).replace(
     /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
   );
 
 /** アイコンID → 描画に使うアイコン（無ければ代わりのアイコン） */
@@ -79,12 +88,18 @@ export const filterIdOf = (ic: IconEntry): string => {
 /** ほぼ黒のロゴ（ダーク表示で白にする） */
 export const isDarkHex = (hex: string): boolean => {
   const n = parseInt(hex.slice(1), 16);
-  return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 40;
+  return (
+    0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 40
+  );
 };
 
-export const brandIcons = (): IconEntry[] => ICONS.filter((ic) => ic.family === "simple-icons");
+export const brandIcons = (): IconEntry[] =>
+  ICONS.filter((ic) => ic.family === "simple-icons");
 
-type ColorSettings = Pick<DiagramSettings, "iconColor" | "genericColor" | "ghColor">;
+type ColorSettings = Pick<
+  DiagramSettings,
+  "iconColor" | "genericColor" | "ghColor"
+>;
 
 export const ghColorExport = (s: ColorSettings): string =>
   s.ghColor === "auto" ? GH_AUTO_EXPORT : s.ghColor;
@@ -92,7 +107,12 @@ export const ghColorExport = (s: ColorSettings): string =>
 /** 色付けフィルターの定義一式。mode: 'screen' は CSS 変数（--text / --logo）で色を付ける */
 export function tintDefs(s: ColorSettings, mode: "screen" | "export"): string {
   const screen = mode === "screen";
-  const gh = s.ghColor === "auto" ? (screen ? "var(--text)" : GH_AUTO_EXPORT) : s.ghColor;
+  const gh =
+    s.ghColor === "auto"
+      ? screen
+        ? "var(--text)"
+        : GH_AUTO_EXPORT
+      : s.ghColor;
   return (
     tintFilter("tint-cf", s.iconColor) +
     tintFilter("tint-gen", s.genericColor) +
@@ -100,7 +120,10 @@ export function tintDefs(s: ColorSettings, mode: "screen" | "export"): string {
     tintFilter("tint-logo", screen ? "var(--logo)" : LOGO_EXPORT) +
     brandIcons()
       .map((ic) =>
-        tintFilter("tint-" + ic.id, screen && isDarkHex(ic.hex!) ? "var(--logo)" : ic.hex!),
+        tintFilter(
+          "tint-" + ic.id,
+          screen && isDarkHex(ic.hex!) ? "var(--logo)" : ic.hex!,
+        ),
       )
       .join("")
   );
@@ -239,7 +262,9 @@ export function drawLayers(
 
 /** 図で使っているアイコンID（見つからないものは代わりのアイコン） */
 export const usedIconIds = (doc: DiagramDoc): string[] =>
-  doc.nodes.filter((n): n is IconNode => n.type === "icon").map((n) => iconOrFallback(n.icon).id);
+  doc.nodes
+    .filter((n): n is IconNode => n.type === "icon")
+    .map((n) => iconOrFallback(n.icon).id);
 
 export interface ExportSvgOptions {
   settings?: Partial<DiagramSettings>;
@@ -260,7 +285,8 @@ export function buildExportSvg(
     creditH = cs.length ? cs.length * 14 + 10 : 0;
   const x = Math.floor(b.x - pad),
     y = Math.floor(b.y - pad);
-  const creditW = Math.max(0, ...cs.map((c) => textWidth("Icons: " + c.short, 10))) + 32;
+  const creditW =
+    Math.max(0, ...cs.map((c) => textWidth("Icons: " + c.short, 10))) + 32;
   const w = Math.ceil(Math.max(b.w + pad * 2, creditW)),
     h = Math.ceil(b.h + pad * 2 + creditH);
   const ctx: DrawContext = { export: true, hrefOf: opts.dataOf };
@@ -279,7 +305,12 @@ export function buildExportSvg(
 }
 
 /** 1アイコンを書き出し色で塗った SVG（draw.io 用） */
-export function coloredIconSvg(id: string, dataUri: string, s: ColorSettings, size = 48): string {
+export function coloredIconSvg(
+  id: string,
+  dataUri: string,
+  s: ColorSettings,
+  size = 48,
+): string {
   const ic = iconOrFallback(id);
   return `<svg xmlns="${SVGNS}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs>${tintFilter("t", exportColorOf(ic, s))}</defs><image href="${dataUri}" width="${size}" height="${size}" filter="url(#t)"/></svg>`;
 }

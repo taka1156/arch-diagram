@@ -37,7 +37,9 @@ describe("ビルドが揃えるデータが欠けたとき", () => {
       };
       return { ...c, ICONS: [...c.ICONS, noFile] };
     });
-    await expect(fresh()).rejects.toThrow("アイコンの URL がありません: undefined");
+    await expect(fresh()).rejects.toThrow(
+      "アイコンの URL がありません: undefined",
+    );
   });
   it("SVG の無い汎用アイコンは、空の SVG の data URI", async () => {
     vi.doMock(CORE, async (orig) => {
@@ -64,14 +66,25 @@ describe("ビルドが揃えるデータが欠けたとき", () => {
   it("パレットの並び・Octicons 全件にカタログに無い id があれば、その項目は出さない", async () => {
     vi.doMock(ICONS_MOD, async (orig) => {
       const o = await orig<Icons>();
-      const extra: [string, [string, string][]] = ["テスト", [["missing", "無い"]]];
-      return { ...o, PAL_GROUPS: [...o.PAL_GROUPS, extra], OCT_IDS: [...o.OCT_IDS, "missing"] };
+      const extra: [string, [string, string][]] = [
+        "テスト",
+        [["missing", "無い"]],
+      ];
+      return {
+        ...o,
+        PAL_GROUPS: [...o.PAL_GROUPS, extra],
+        OCT_IDS: [...o.OCT_IDS, "missing"],
+      };
     });
     m = await boot();
     $("#palMore").click();
     await flush();
-    expect(document.querySelector('.pal-item[data-icon="workers"]')).not.toBeNull();
-    expect(document.querySelector(`.pal-item[data-icon="${m.icons.OCT_IDS[0]}"]`)).not.toBeNull();
+    expect(
+      document.querySelector('.pal-item[data-icon="workers"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector(`.pal-item[data-icon="${m.icons.OCT_IDS[0]}"]`),
+    ).not.toBeNull();
     expect(document.querySelector('.pal-item[data-icon="missing"]')).toBeNull();
   });
 });

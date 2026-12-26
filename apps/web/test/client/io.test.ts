@@ -6,7 +6,14 @@ import {
   type DiagramDoc,
   type DiagramFile,
 } from "@arch-diagram/diagram-core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { fresh, type Mods } from "./fixtures/fresh";
 
 let m: Mods;
@@ -24,7 +31,9 @@ const pair = (): DiagramDoc =>
     edges: [{ id: "e", from: "a", to: "b" }],
   }) as DiagramDoc;
 const jsonFile = (data: unknown, name = "a.json", type = "") =>
-  new File([typeof data === "string" ? data : JSON.stringify(data)], name, { type });
+  new File([typeof data === "string" ? data : JSON.stringify(data)], name, {
+    type,
+  });
 /** ダウンロードしたファイル名と中身 */
 let saved: { name: string; blob: Blob }[] = [];
 /** 捨てた URL */
@@ -72,7 +81,10 @@ describe("io: 検査と問題の一覧", () => {
     const r = m.io.checkInput({
       v: 1,
       doc: {
-        nodes: [icon("a", 0, 0), { id: "x", type: "icon", icon: "nope", x: 0, y: 0 }],
+        nodes: [
+          icon("a", 0, 0),
+          { id: "x", type: "icon", icon: "nope", x: 0, y: 0 },
+        ],
         edges: [],
       },
       settings: { iconColor: "#123456" },
@@ -124,14 +136,21 @@ describe("io: JSON を開く", () => {
     expect(m.S.doc.nodes.map((n) => n.id)).toEqual(["x"]);
     expect(m.S.undoStack).toHaveLength(1);
     expect(m.S).toMatchObject({ sel: null, pending: null, issues: null });
-    expect(m.S.settings).toMatchObject({ iconColor: "#123456", genericColor: generic });
+    expect(m.S.settings).toMatchObject({
+      iconColor: "#123456",
+      genericColor: generic,
+    });
     expect(m.S.toast.msg).toBe("読み込みました");
   });
   it("色に HTML を入れた JSON は、色を取り込まずに知らせる", async () => {
     const before = { ...m.S.settings };
     const iconColor = 'var(--x)"/><image href="x" onerror="alert(1)"/>';
     await m.io.openJSON(
-      jsonFile({ v: 1, doc: { nodes: [icon("x", 0, 0)], edges: [] }, settings: { iconColor } }),
+      jsonFile({
+        v: 1,
+        doc: { nodes: [icon("x", 0, 0)], edges: [] },
+        settings: { iconColor },
+      }),
     );
     expect(m.S.doc.nodes.map((n) => n.id)).toEqual(["x"]);
     expect(m.S.settings).toEqual(before);
@@ -146,14 +165,20 @@ describe("io: JSON を開く", () => {
         settings: { genericColor: "#654321" },
       }),
     );
-    expect(m.S.settings).toMatchObject({ iconColor: icon0, genericColor: "#654321" });
+    expect(m.S.settings).toMatchObject({
+      iconColor: icon0,
+      genericColor: "#654321",
+    });
   });
   it("settings が無ければ色は変えない。除いた要素は一覧に出す", async () => {
     const before = { ...m.S.settings };
     await m.io.openJSON(
       jsonFile({
         v: 1,
-        doc: { nodes: [icon("x", 0, 0), { id: "y", type: "box", x: 0, y: 0 }], edges: [] },
+        doc: {
+          nodes: [icon("x", 0, 0), { id: "y", type: "box", x: 0, y: 0 }],
+          edges: [],
+        },
       }),
     );
     expect(m.S.settings).toEqual(before);
@@ -161,8 +186,16 @@ describe("io: JSON を開く", () => {
   });
   const dropped: [string, File, string][] = [
     ["拡張子 .JSON（大文字）", jsonFile(pair(), "A.JSON"), "読み込みました"],
-    ["種類が application/json", jsonFile(pair(), "a", "application/json"), "読み込みました"],
-    ["それ以外", jsonFile(pair(), "a.txt", "text/plain"), "JSON ファイルを落としてください"],
+    [
+      "種類が application/json",
+      jsonFile(pair(), "a", "application/json"),
+      "読み込みました",
+    ],
+    [
+      "それ以外",
+      jsonFile(pair(), "a.txt", "text/plain"),
+      "JSON ファイルを落としてください",
+    ],
   ];
   it.each(dropped)("落としたファイル：%s", async (_, f, msg) => {
     m.io.openDroppedFile(f);
@@ -217,8 +250,10 @@ describe("io: 編集URLを開く", () => {
 });
 
 describe("io: 書き出しメニュー", () => {
-  const run = (act: Parameters<Mods["io"]["runExportAction"]>[0], openFile = () => {}) =>
-    m.io.runExportAction(act, openFile);
+  const run = (
+    act: Parameters<Mods["io"]["runExportAction"]>[0],
+    openFile = () => {},
+  ) => m.io.runExportAction(act, openFile);
 
   it("開いているメニューを閉じてから実行する", async () => {
     const d = document.createElement("details");
@@ -244,11 +279,15 @@ describe("io: 書き出しメニュー", () => {
     await run("svg");
     vi.useRealTimers();
     expect(saved.map((s) => s.name)).toEqual(["cf-diagram-2026-12-17.svg"]);
-    expect(await saved[0]!.blob.text()).toContain('href="data:image/svg+xml;base64,PHN2Zy8+"');
+    expect(await saved[0]!.blob.text()).toContain(
+      'href="data:image/svg+xml;base64,PHN2Zy8+"',
+    );
     expect(m.S.toast.msg).toBe("SVG を保存しました");
   });
   it("アイコンを読み込めなければ理由を知らせる", async () => {
-    vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 500 })));
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(new Response("", { status: 500 })),
+    );
     m.S.doc = pair();
     await run("svg");
     expect(m.S.toast.msg).toBe("アイコンの読み込みに失敗しました（HTTP 500）");
@@ -266,12 +305,18 @@ describe("io: 書き出しメニュー", () => {
     expect(await saved[0]!.blob.text()).toMatch(/^<mxlibrary>/);
   });
   it("mermaid / iconlist：文字列をコピーして知らせる", async () => {
-    const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({ writeText } as unknown as Clipboard);
+    const writeText = vi.fn<(text: string) => Promise<void>>(() =>
+      Promise.resolve(),
+    );
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
+      writeText,
+    } as unknown as Clipboard);
     m.S.doc = pair();
     await run("mermaid");
     expect(writeText.mock.calls[0]![0]).toMatch(/^flowchart LR\n/);
-    expect(m.S.toast.msg).toBe("Mermaid をコピーしました（アイコンは含まれません）");
+    expect(m.S.toast.msg).toBe(
+      "Mermaid をコピーしました（アイコンは含まれません）",
+    );
     await run("iconlist");
     const md = writeText.mock.calls[1]![0];
     // 汎用と Octicons 全件は表に入れない
@@ -297,14 +342,19 @@ describe("io: 書き出しメニュー", () => {
           decode = () => Promise.resolve();
         },
       );
-      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx2d as never);
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+        ctx2d as never,
+      );
       vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) =>
         cb(new Blob(["png"])),
       );
     });
     it("2倍の大きさの白背景に描いて PNG を保存し、SVG の URL を捨てる", async () => {
       await run("png");
-      expect(saved.map((s) => s.name)).toEqual(["", expect.stringMatching(/\.png$/)]);
+      expect(saved.map((s) => s.name)).toEqual([
+        "",
+        expect.stringMatching(/\.png$/),
+      ]);
       expect(await saved[1]!.blob.text()).toBe("png");
       expect(ctx2d.fillStyle).toBe("#fff");
       expect(ctx2d.drawImage).toHaveBeenCalledTimes(2);
@@ -315,8 +365,12 @@ describe("io: 書き出しメニュー", () => {
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
       await run("png");
       expect(m.S.toast.msg).toBe("PNG を作れませんでした");
-      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx2d as never);
-      vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) => cb(null));
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+        ctx2d as never,
+      );
+      vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) =>
+        cb(null),
+      );
       m.S.toast.msg = "";
       await run("png");
       expect(m.S.toast.msg).toBe("PNG を作れませんでした");

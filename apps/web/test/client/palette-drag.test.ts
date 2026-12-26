@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 // パレットからのドラッグ・フリック・タップ
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { canvasEls } from "./fixtures/canvas";
 import { fresh, type Mods } from "./fixtures/fresh";
 
@@ -20,11 +27,20 @@ function press(target: Element, o: PointerEventInit = {}) {
   Object.defineProperty(ev, "target", { value: target });
   m.paletteDrag.onPalettePointerDown(ev);
 }
-const send = (type: string, x: number, y: number, t: number, o: PointerEventInit = {}) => {
+const send = (
+  type: string,
+  x: number,
+  y: number,
+  t: number,
+  o: PointerEventInit = {},
+) => {
   now = t;
-  window.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x, clientY: y, ...o }));
+  window.dispatchEvent(
+    new PointerEvent(type, { pointerId: 1, clientX: x, clientY: y, ...o }),
+  );
 };
-const over = (el: Element | null) => vi.spyOn(document, "elementFromPoint").mockReturnValue(el);
+const over = (el: Element | null) =>
+  vi.spyOn(document, "elementFromPoint").mockReturnValue(el);
 const ghost = () => document.getElementById("ghost");
 
 beforeEach(async () => {
@@ -77,7 +93,10 @@ describe("palette-drag: 離したとき", () => {
     send("pointermove", 9, 0, 5);
     expect(ghost()?.innerHTML).toBe('<span class="pi">W</span>');
     send("pointermove", 100, 120, 10);
-    expect([ghost()!.style.left, ghost()!.style.top]).toEqual(["100px", "120px"]);
+    expect([ghost()!.style.left, ghost()!.style.top]).toEqual([
+      "100px",
+      "120px",
+    ]);
     over(document.getElementById("canvas"));
     send("pointerup", 100, 120, 20);
     expect(ghost()).toBeNull();
@@ -108,31 +127,39 @@ describe("palette-drag: 離したとき", () => {
     ["キャンバスの外", () => null],
     [
       "拡大縮小ボタンの上",
-      () => Object.assign(document.createElement("div"), { className: "zoomBox" }),
+      () =>
+        Object.assign(document.createElement("div"), { className: "zoomBox" }),
     ],
-    ["プロパティ欄の上", () => Object.assign(document.createElement("div"), { id: "inspector" })],
+    [
+      "プロパティ欄の上",
+      () => Object.assign(document.createElement("div"), { id: "inspector" }),
+    ],
   ];
-  it.each(outside)("%s で離したら、素早く払ったときだけ中央に追加する", (_, el) => {
-    const target = el();
-    if (target) document.getElementById("canvasWrap")!.append(target);
-    over(target);
-    // 速さは押した位置から最後の動きまで（離した位置は含めない）。0.5px/ms を超えたら速い
-    now = 0;
-    press(item);
-    send("pointermove", 100, 0, 200); // 0.5px/ms：遅い（境界値）
-    send("pointerup", 100, 0, 210);
-    expect(m.S.doc.nodes).toEqual([]);
-    now = 1000;
-    press(item);
-    send("pointermove", 100, 0, 1100); // 1px/ms：速い
-    send("pointerup", 100, 0, 1110);
-    expect(m.S.doc.nodes).toHaveLength(1);
-  });
+  it.each(outside)(
+    "%s で離したら、素早く払ったときだけ中央に追加する",
+    (_, el) => {
+      const target = el();
+      if (target) document.getElementById("canvasWrap")!.append(target);
+      over(target);
+      // 速さは押した位置から最後の動きまで（離した位置は含めない）。0.5px/ms を超えたら速い
+      now = 0;
+      press(item);
+      send("pointermove", 100, 0, 200); // 0.5px/ms：遅い（境界値）
+      send("pointerup", 100, 0, 210);
+      expect(m.S.doc.nodes).toEqual([]);
+      now = 1000;
+      press(item);
+      send("pointermove", 100, 0, 1100); // 1px/ms：速い
+      send("pointerup", 100, 0, 1110);
+      expect(m.S.doc.nodes).toHaveLength(1);
+    },
+  );
   it("速さは直近 8 回の動きで測る（前半がゆっくりでも最後が速ければフリック）", () => {
     over(null);
     press(item);
     for (let i = 1; i <= 12; i++) send("pointermove", i * 10, 0, i * 1000);
-    for (let i = 1; i <= 8; i++) send("pointermove", 120 + i * 40, 0, 12000 + i * 10);
+    for (let i = 1; i <= 8; i++)
+      send("pointermove", 120 + i * 40, 0, 12000 + i * 10);
     send("pointerup", 480, 0, 12090);
     expect(m.S.doc.nodes).toHaveLength(1);
   });

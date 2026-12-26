@@ -4,7 +4,9 @@ import type { CanvasEls } from "../../../src/client/canvas";
 
 const NS = "http://www.w3.org/2000/svg";
 
-export function canvasEls(rect = { left: 0, top: 0, width: 800, height: 600 }): CanvasEls {
+export function canvasEls(
+  rect = { left: 0, top: 0, width: 800, height: 600 },
+): CanvasEls {
   const make = <T extends Element>(tag: string, id: string): T => {
     const el = document.createElementNS(NS, tag) as unknown as T;
     el.id = id;

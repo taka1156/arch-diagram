@@ -7,8 +7,8 @@
     "dev": "vp dev",
     "dev:worker": "vp build && wrangler dev",
     "build": "vp build && wrangler deploy --dry-run --outdir dist/worker",
-    "deploy": "vp build && wrangler deploy",
-    "typecheck": "tsc -p tsconfig.json && tsc -p src/client/tsconfig.json"
+    "preview": "vp preview",
+    "deploy": "vp build && wrangler deploy"
   },
   "dependencies": {
     "@arch-diagram/diagram-core": "workspace:*",

@@ -43,10 +43,20 @@ export function Toolbar() {
       >
         🔗<span class="tl"> 接続</span>
       </button>
-      <button id="btnFrame" type="button" title="グループの枠を追加" onClick={addFrame}>
+      <button
+        id="btnFrame"
+        type="button"
+        title="グループの枠を追加"
+        onClick={addFrame}
+      >
         ▭<span class="tl"> 枠</span>
       </button>
-      <button id="btnText" type="button" title="テキストを追加" onClick={addText}>
+      <button
+        id="btnText"
+        type="button"
+        title="テキストを追加"
+        onClick={addText}
+      >
         T<span class="tl"> テキスト</span>
       </button>
       <span class="sep"></span>
@@ -72,7 +82,9 @@ export function Toolbar() {
         id="btnDelete"
         type="button"
         title="選択中のものを削除（Delete）"
-        onClick={() => (S.sel ? deleteSelection() : toast("消したいものを選んでください"))}
+        onClick={() =>
+          S.sel ? deleteSelection() : toast("消したいものを選んでください")
+        }
       >
         🗑
       </button>

@@ -11,13 +11,17 @@ import { edge, file, frame, icon, text } from "./fixtures/build";
 
 describe("normalize", () => {
   it("座標をグリッドに丸め、枠は最小サイズまで広げる", () => {
-    const d = normalizeDoc({ nodes: [icon("a", 7, 9), frame("f", 1, 2, 50, 40)], edges: [] });
+    const d = normalizeDoc({
+      nodes: [icon("a", 7, 9), frame("f", 1, 2, 50, 40)],
+      edges: [],
+    });
     expect(d.nodes[0]).toMatchObject({ x: 0, y: 16 });
     expect(d.nodes[1]).toMatchObject({ x: 0, y: 0, w: 96, h: 64 });
   });
   it("snap: false なら整数に丸めるだけ", () => {
     expect(
-      normalizeDoc({ nodes: [icon("a", 7.4, 9.6)], edges: [] }, { snap: false }).nodes[0],
+      normalizeDoc({ nodes: [icon("a", 7.4, 9.6)], edges: [] }, { snap: false })
+        .nodes[0],
     ).toMatchObject({ x: 7, y: 10 });
   });
   it("エッジの省略値を埋め、項目の順序をそろえる", () => {
@@ -34,7 +38,11 @@ describe("normalize", () => {
   });
   it('アイコンの size "m" は持たない（エディターと同じ）、テキストは size を持つ', () => {
     const d = normalizeDoc({
-      nodes: [icon("a", 0, 0, { size: "m" }), icon("b", 160, 0, { size: "l" }), text("t", 0, 160)],
+      nodes: [
+        icon("a", 0, 0, { size: "m" }),
+        icon("b", 160, 0, { size: "l" }),
+        text("t", 0, 160),
+      ],
       edges: [],
     });
     expect(d.nodes[0]).not.toHaveProperty("size");
@@ -46,7 +54,11 @@ describe("normalize", () => {
     expect(validate(normalizeFile(f)).ok).toBe(true);
   });
   it("normalizeFile は view などエディター内部の項目を落とす", () => {
-    const out = normalizeFile({ ...file([]), app: "cf_diagram", settings: { credit: false } });
+    const out = normalizeFile({
+      ...file([]),
+      app: "cf_diagram",
+      settings: { credit: false },
+    });
     expect(out).toEqual({
       v: 1,
       doc: { nodes: [], edges: [] },
@@ -58,7 +70,10 @@ describe("normalize", () => {
 
 describe("migrate", () => {
   it("{ nodes, edges } だけの旧形式を v1 に包む", () => {
-    expect(migrate({ nodes: [], edges: [] })).toEqual({ v: 1, doc: { nodes: [], edges: [] } });
+    expect(migrate({ nodes: [], edges: [] })).toEqual({
+      v: 1,
+      doc: { nodes: [], edges: [] },
+    });
   });
   it("doc があり v が無いものは v: 1 とみなす", () => {
     expect(migrate({ doc: { nodes: [], edges: [] } })).toMatchObject({ v: 1 });
@@ -74,7 +89,9 @@ describe("migrate", () => {
 describe("normalize: 省略と引き継ぎ", () => {
   it("label が無いノードは空文字にする", () => {
     const { label: _, ...noLabel } = icon("a", 0, 0);
-    expect(normalizeDoc({ nodes: [noLabel as DiagramNode], edges: [] }).nodes[0]).toMatchObject({
+    expect(
+      normalizeDoc({ nodes: [noLabel as DiagramNode], edges: [] }).nodes[0],
+    ).toMatchObject({
       label: "",
     });
   });
@@ -91,7 +108,12 @@ describe("normalize: 省略と引き継ぎ", () => {
     expect(d.nodes[1]).not.toHaveProperty("fill");
   });
   it("エッジの値が指定されていればそのまま使う", () => {
-    const e = edge("e", "a", "b", { label: "L", style: "dashed", arrow: "both", route: "elbow" });
+    const e = edge("e", "a", "b", {
+      label: "L",
+      style: "dashed",
+      arrow: "both",
+      route: "elbow",
+    });
     expect(normalizeEdge(e)).toEqual({
       id: "e",
       from: "a",
@@ -103,7 +125,10 @@ describe("normalize: 省略と引き継ぎ", () => {
     });
   });
   it("normalizeFile：app・settings が無ければ v と doc だけ", () => {
-    expect(normalizeFile(file([]))).toEqual({ v: 1, doc: { nodes: [], edges: [] } });
+    expect(normalizeFile(file([]))).toEqual({
+      v: 1,
+      doc: { nodes: [], edges: [] },
+    });
   });
 });
 

@@ -61,7 +61,8 @@ export function issue(
 
 /** 値の短い表示（メッセージ用） */
 export const show = (v: unknown): string => {
-  if (typeof v === "string") return JSON.stringify(v.length > 40 ? v.slice(0, 40) + "…" : v);
+  if (typeof v === "string")
+    return JSON.stringify(v.length > 40 ? v.slice(0, 40) + "…" : v);
   if (v === undefined) return "undefined";
   try {
     const s = JSON.stringify(v);
@@ -72,4 +73,5 @@ export const show = (v: unknown): string => {
   }
 };
 
-export const oneOf = (xs: readonly string[]): string => xs.map((x) => `"${x}"`).join(" / ");
+export const oneOf = (xs: readonly string[]): string =>
+  xs.map((x) => `"${x}"`).join(" / ");

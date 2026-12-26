@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 // エディター（hono/jsx/dom）を DOM 上で起動して、主な操作が通るかを見る。見た目（CSS・配置）は見ない
 import { editHash, getExample } from "@arch-diagram/diagram-core";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vite-plus/test";
 
 const STORAGE_KEY = "webtools:cf_diagram";
 const $ = <T extends Element = HTMLElement>(s: string): T => {
@@ -18,7 +25,9 @@ const toastText = () => document.querySelector("#toast")?.textContent ?? "";
 
 let stop: (() => void) | null = null;
 /** 毎回モジュールを読み直して、まっさらな状態で起動する（#app が無いので main は自動では描かない） */
-async function boot(opts: { hash?: string; saved?: unknown } = {}): Promise<void> {
+async function boot(
+  opts: { hash?: string; saved?: unknown } = {},
+): Promise<void> {
   vi.resetModules();
   document.body.innerHTML = "";
   const { mount } = await import("../../src/client/main");
@@ -108,7 +117,9 @@ describe("編集URL", () => {
 
   test("URL の図を開き、ハッシュを消す", async () => {
     await boot({ hash });
-    expect(frameIds().length + nodeIds().length).toBe(ex.diagram.doc.nodes.length);
+    expect(frameIds().length + nodeIds().length).toBe(
+      ex.diagram.doc.nodes.length,
+    );
     expect(location.hash).toBe("");
     expect(toastText()).toBe("編集URLの図を開きました");
   });
@@ -119,7 +130,10 @@ describe("編集URL", () => {
       hash,
       saved: {
         v: 1,
-        doc: { nodes: [{ id: "x", type: "text", label: "メモ", x: 0, y: 0 }], edges: [] },
+        doc: {
+          nodes: [{ id: "x", type: "text", label: "メモ", x: 0, y: 0 }],
+          edges: [],
+        },
       },
     });
     expect(nodeIds()).toEqual(["x"]);
@@ -179,7 +193,9 @@ describe("編集", () => {
   test("Delete キーで選んだノードを消す", async () => {
     await boot();
     await tapNode("r");
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Delete", bubbles: true }),
+    );
     await flush();
     expect(nodeIds()).toEqual(["u", "a", "w", "d"]);
   });
@@ -200,9 +216,9 @@ describe("画面", () => {
     search.value = "hyperdrive";
     search.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
-    const visible = [...document.querySelectorAll<HTMLElement>(".pal-item")].filter(
-      (b) => !b.hidden,
-    );
+    const visible = [
+      ...document.querySelectorAll<HTMLElement>(".pal-item"),
+    ].filter((b) => !b.hidden);
     expect(visible.map((b) => b.dataset.icon)).toEqual(["hyperdrive"]);
   });
 
@@ -214,9 +230,9 @@ describe("画面", () => {
     expect($("#editorPanel").hidden).toBe(true);
     expect(location.hash).toBe("#about");
     // npm のライセンス文は virtual:icon-assets の URL を指す
-    const octLicense = [...document.querySelectorAll<HTMLAnchorElement>("#about a")].find(
-      (a) => a.textContent === "Octicons: MIT License",
-    );
+    const octLicense = [
+      ...document.querySelectorAll<HTMLAnchorElement>("#about a"),
+    ].find((a) => a.textContent === "Octicons: MIT License");
     expect(octLicense?.getAttribute("href")).toMatch(/LICENSE/);
     $("#btnBackEditor").click();
     await flush();

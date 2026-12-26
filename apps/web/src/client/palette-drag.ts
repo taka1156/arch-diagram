@@ -26,7 +26,12 @@ function overCanvas(x: number, y: number): boolean {
 
 export function onPalettePointerDown(ev: PointerEvent): void {
   const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
-  if (!it || !it.dataset.icon || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+  if (
+    !it ||
+    !it.dataset.icon ||
+    (ev.pointerType === "mouse" && ev.button !== 0)
+  )
+    return;
   palDrag = {
     id: it.dataset.icon,
     el: it,
@@ -90,5 +95,7 @@ function endDrag(ev: PointerEvent, cancelled: boolean): void {
 export function installPaletteDrag(signal: AbortSignal): void {
   window.addEventListener("pointermove", onMove, { signal });
   window.addEventListener("pointerup", (ev) => endDrag(ev, false), { signal });
-  window.addEventListener("pointercancel", (ev) => endDrag(ev, true), { signal });
+  window.addEventListener("pointercancel", (ev) => endDrag(ev, true), {
+    signal,
+  });
 }

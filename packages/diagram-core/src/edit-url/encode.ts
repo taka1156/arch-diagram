@@ -11,8 +11,11 @@ export const EDIT_URL_PREFIX_ALLOWANCE = 100;
 
 /** 図ファイル → ハッシュの値（lz-string で圧縮し、URL にそのまま入る文字だけにする） */
 export function encodeDiagram(file: DiagramFile): string {
-  return compressToEncodedURIComponent(JSON.stringify({ v: file.v, doc: file.doc }));
+  return compressToEncodedURIComponent(
+    JSON.stringify({ v: file.v, doc: file.doc }),
+  );
 }
 
 /** 図ファイル → `#d=...`（先頭の # を含む） */
-export const editHash = (file: DiagramFile): string => `#${EDIT_HASH_KEY}=${encodeDiagram(file)}`;
+export const editHash = (file: DiagramFile): string =>
+  `#${EDIT_HASH_KEY}=${encodeDiagram(file)}`;

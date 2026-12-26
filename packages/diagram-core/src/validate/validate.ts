@@ -7,7 +7,11 @@ import {
   type DiagramNode,
   type FrameNode,
 } from "../diagram/schema";
-import { EDIT_URL_PREFIX_ALLOWANCE, MAX_EDIT_URL_LENGTH, encodeDiagram } from "../edit-url/encode";
+import {
+  EDIT_URL_PREFIX_ALLOWANCE,
+  MAX_EDIT_URL_LENGTH,
+  encodeDiagram,
+} from "../edit-url/encode";
 import { issue, show, type Issue } from "./messages";
 import {
   checkEdge,
@@ -50,7 +54,10 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 const SHAPE_HINT =
   '{ "v": 1, "doc": { "nodes": [...], "edges": [...] } } の形にしてください（get_examples の作例を参照）。';
 
-export function validate(input: unknown, opts: ValidateOptions = {}): ValidationResult {
+export function validate(
+  input: unknown,
+  opts: ValidateOptions = {},
+): ValidationResult {
   const issues: Issue[] = [];
   const fail = (it: Issue): ValidationResult => ({
     ok: false,
@@ -109,7 +116,11 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
     );
   if (input.settings !== undefined && !isObj(input.settings))
     issues.push(
-      issue("FIELD_INVALID", "$.settings", `settings はオブジェクトにするか、省略してください。`),
+      issue(
+        "FIELD_INVALID",
+        "$.settings",
+        `settings はオブジェクトにするか、省略してください。`,
+      ),
     );
   for (const k of Object.keys(input))
     if (!ROOT_KEYS.includes(k))
@@ -123,7 +134,13 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
 
   const doc = input.doc;
   if (!isObj(doc))
-    return fail(issue("ROOT_INVALID", "$.doc", `doc がオブジェクトではありません。${SHAPE_HINT}`));
+    return fail(
+      issue(
+        "ROOT_INVALID",
+        "$.doc",
+        `doc がオブジェクトではありません。${SHAPE_HINT}`,
+      ),
+    );
   if (!Array.isArray(doc.nodes))
     return fail(
       issue(
@@ -180,11 +197,14 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
     doc: { nodes: nodes.map((x) => x.n), edges: edges.map((x) => x.e) },
   };
   if (input.app === APP_ID) usable.app = APP_ID;
-  if (isObj(input.settings)) usable.settings = checkSettings(input.settings, issues);
+  if (isObj(input.settings))
+    usable.settings = checkSettings(input.settings, issues);
 
   // --- レイアウト（構造が正しい要素だけ）
   if (opts.layout !== false) {
-    const frames = nodes.filter((x): x is { n: FrameNode; i: number } => x.n.type === "frame");
+    const frames = nodes.filter(
+      (x): x is { n: FrameNode; i: number } => x.n.type === "frame",
+    );
     const placed = placedOf(nodes);
     checkGrid(nodes, issues);
     checkFrameSize(nodes, issues);

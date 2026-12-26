@@ -11,9 +11,6 @@
     ".": "./src/index.js",
     "./madr-lint": "./src/madr-lint.js"
   },
-  "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
-  },
   "dependencies": {
     "mdast-util-to-string": "4.0.0",
     "remark-frontmatter": "5.0.0",

@@ -8,14 +8,15 @@ export default defineConfig({
   // テストがエディターの部品を読み込むとき virtual:icon-assets を解決する
   plugins: [iconAssets()],
   fmt: {
-    semi: true,
+    printWidth: 80,
+    sortImports: { newlinesBetween: false },
     ignorePatterns: [
       "**/dist/**",
       "apps/web/public/**",
       "**/icons.json",
       // 作例は1ノード1行で読めるように手で整える
       "packages/diagram-core/src/examples/*.json",
-      // リポジトリ既存の文書・設定は対象外
+      // 文書は手で整える
       "**/*.md",
     ],
   },

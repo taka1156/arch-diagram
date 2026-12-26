@@ -3,14 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vp run -r build",
-    "dev": "vp run --filter ./apps/web dev",
+    "check": "vp check",
+    "fix": "vp check --fix",
     "test": "vp test run",
-    "lint": "vp lint",
-    "fmt": "vp fmt",
-    "typecheck": "vp run -r typecheck",
+    "dev": "vp run --filter ./apps/web dev",
+    "build": "vp run -r build",
+    "preview": "vp run --filter ./apps/web preview",
     "lint:adr": "remark docs/adr --frail --quiet && madr-lint",
-    "check": "vp check && vp run typecheck && vp test run",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {
