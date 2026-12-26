@@ -32,13 +32,15 @@ export interface Rect {
   y1: number;
 }
 
-export const lines = (s: string | undefined): string[] =>
+export const lines = (s: string | undefined): Array<string> =>
   String(s || "").split("\n");
 
 /** 文字幅の概算（全角は fs、半角は 0.6fs）。DOM を使わないので環境によらず同じ値になる */
 export function textWidth(s: string, fs: number): number {
   let w = 0;
-  for (const ch of s) w += ch.charCodeAt(0) > 0x2e80 ? fs : fs * 0.6;
+  for (const ch of s) {
+    w += ch.charCodeAt(0) > 0x2e_80 ? fs : fs * 0.6;
+  }
   return w;
 }
 
@@ -68,7 +70,9 @@ export function nodeBox(n: IconNode | TextNode): Box & { fs?: number } {
 
 /** アイコンのラベル部分（文字そのもの）の絶対矩形。ラベルが無ければ null */
 export function iconLabelRect(n: IconNode): Rect | null {
-  if (!n.label) return null;
+  if (!n.label) {
+    return null;
+  }
   const ls = lines(n.label),
     c = 32 * iconScale(n);
   const hw = Math.max(...ls.map((l) => textWidth(l, ICON_LABEL_FS))) / 2;
@@ -84,13 +88,15 @@ export function iconLabelRect(n: IconNode): Rect | null {
 
 /** ノードが占める絶対矩形（アイコンはカード＋ラベル幅を含む）。既存の bounds() と同じ範囲 */
 export function nodeRect(n: DiagramNode): Rect {
-  if (n.type === "frame")
+  if (n.type === "frame") {
     return { x0: n.x, y0: n.y, x1: n.x + n.w, y1: n.y + n.h };
+  }
   const b = nodeBox(n);
   let hw = 0;
-  if (n.type !== "text" && n.label)
+  if (n.type !== "text" && n.label) {
     hw =
       Math.max(...lines(n.label).map((l) => textWidth(l, ICON_LABEL_FS))) / 2;
+  }
   return {
     x0: n.x + Math.min(b.l, -hw),
     y0: n.y + b.t,
@@ -101,7 +107,9 @@ export function nodeRect(n: DiagramNode): Rect {
 
 /** 枠の見出しの絶対矩形。見出しが無ければ null */
 export function frameLabelRect(f: FrameNode): Rect | null {
-  if (!f.label) return null;
+  if (!f.label) {
+    return null;
+  }
   // 見出しは (12, 22) がベースライン、13px 太字
   const w = textWidth(f.label, FRAME_LABEL_FS) * 1.05;
   return {
@@ -121,12 +129,20 @@ export function rayBox(
   const b = nodeBox(n),
     dx = tx - n.x,
     dy = ty - n.y;
-  if (!dx && !dy) return { x: n.x, y: n.y };
+  if (!dx && !dy) {
+    return { x: n.x, y: n.y };
+  }
   let t = Infinity;
-  if (dx > 0) t = Math.min(t, b.r / dx);
-  else if (dx < 0) t = Math.min(t, b.l / dx);
-  if (dy > 0) t = Math.min(t, b.b / dy);
-  else if (dy < 0) t = Math.min(t, b.t / dy);
+  if (dx > 0) {
+    t = Math.min(t, b.r / dx);
+  } else if (dx < 0) {
+    t = Math.min(t, b.l / dx);
+  }
+  if (dy > 0) {
+    t = Math.min(t, b.b / dy);
+  } else if (dy < 0) {
+    t = Math.min(t, b.t / dy);
+  }
   return { x: n.x + dx * t, y: n.y + dy * t };
 }
 
@@ -149,7 +165,9 @@ export const nodeLookup = (doc: DiagramDoc): NodeLookup => {
 export function edgeGeom(e: DiagramEdge, nodeOf: NodeLookup): EdgeGeom | null {
   const a = nodeOf(e.from),
     b = nodeOf(e.to);
-  if (!a || !b || a.type === "frame" || b.type === "frame") return null;
+  if (!a || !b || a.type === "frame" || b.type === "frame") {
+    return null;
+  }
   if (e.route === "elbow") {
     const ba = nodeBox(a),
       bb = nodeBox(b),
@@ -186,9 +204,13 @@ export function edgeLabelSize(label: string): { w: number; h: number } {
 
 /** エッジのラベル板の絶対矩形。ラベルが無い・経路が引けないときは null */
 export function edgeLabelRect(e: DiagramEdge, nodeOf: NodeLookup): Rect | null {
-  if (!e.label) return null;
+  if (!e.label) {
+    return null;
+  }
   const g = edgeGeom(e, nodeOf);
-  if (!g) return null;
+  if (!g) {
+    return null;
+  }
   const { w, h } = edgeLabelSize(e.label);
   return {
     x0: g.mx - w / 2,
@@ -213,7 +235,9 @@ export function bounds(
     x1 = Math.max(x1, r.x1);
     y1 = Math.max(y1, r.y1);
   }
-  if (x0 === Infinity) return null;
+  if (x0 === Infinity) {
+    return null;
+  }
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
@@ -227,11 +251,14 @@ export function insideFrame(f: FrameNode, n: DiagramNode): boolean {
     : n.x >= f.x && n.x <= f.x + f.w && n.y >= f.y && n.y <= f.y + f.h;
 }
 
-export const nodesInFrame = (doc: DiagramDoc, f: FrameNode): DiagramNode[] =>
+export const nodesInFrame = (
+  doc: DiagramDoc,
+  f: FrameNode,
+): Array<DiagramNode> =>
   doc.nodes.filter((n) => n.id !== f.id && insideFrame(f, n));
 
 /** 枠を大きい順に（小さい枠が上に描かれる） */
-export const sortedFrames = (doc: DiagramDoc): FrameNode[] =>
+export const sortedFrames = (doc: DiagramDoc): Array<FrameNode> =>
   doc.nodes
     .filter((n): n is FrameNode => n.type === "frame")
     .sort((a, b) => b.w * b.h - a.w * a.h);

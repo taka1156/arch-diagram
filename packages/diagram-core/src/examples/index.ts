@@ -10,7 +10,7 @@ export interface Example {
   diagram: DiagramFile;
 }
 
-export const EXAMPLES: readonly Example[] = [
+export const EXAMPLES: ReadonlyArray<Example> = [
   {
     id: "cloudflare-basic",
     title: "Access で守った Workers と R2 / D1",

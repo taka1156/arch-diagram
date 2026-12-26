@@ -44,31 +44,37 @@ const remarkLintAdrDecision = lintRule(
     /** @type {string[]} */
     const names = [];
     if (listed) {
-      for (const node of listed.content)
-        if (node.type === "list")
-          for (const item of node.children)
+      for (const node of listed.content) {
+        if (node.type === "list") {
+          for (const item of node.children) {
             names.push(optionName(toString(item.children[0])));
-      if (names.length === 0)
+          }
+        }
+      }
+      if (names.length === 0) {
         file.message(
           `「${o.optionsSection}」に、案を箇条書きで並べてください`,
           listed.heading,
         );
-      else if (
+      } else if (
         names.length === 1 &&
         !listed.content.some(
           (n) =>
             n.type === "paragraph" && toString(n).includes(o.soleOptionNote),
         )
-      )
+      ) {
         file.message(
           `「${o.optionsSection}」の案が1つだけです。ほかの案を足すか、「${o.soleOptionNote}」と書いてください`,
           listed.heading,
         );
+      }
     }
 
     // 節が無い・空のときは adr-sections が知らせる
     const first = decision?.content[0];
-    if (!first) return;
+    if (!first) {
+      return;
+    }
     const m =
       first.type === "paragraph"
         ? o.statement.exec(toString(first).trim())
@@ -81,11 +87,12 @@ const remarkLintAdrDecision = lintRule(
       return;
     }
     const chosen = m.groups?.option?.trim() ?? "";
-    if (names.length > 0 && !names.includes(chosen))
+    if (names.length > 0 && !names.includes(chosen)) {
       file.message(
         `選んだ案「${chosen}」が「${o.optionsSection}」の一覧にありません`,
         first,
       );
+    }
   },
 );
 

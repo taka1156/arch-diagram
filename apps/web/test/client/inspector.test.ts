@@ -8,7 +8,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { $, boot, flush, type Booted } from "./fixtures/boot";
+import { $, boot, flush } from "./fixtures/boot";
+import type { Booted } from "./fixtures/boot";
 
 let m: Booted;
 const doc = {
@@ -75,7 +76,7 @@ afterEach(async () => {
 
 describe("Inspector: 題と開閉", () => {
   it("選んだものの種類で題が変わる（アイコンはカタログの名前）", async () => {
-    const seen: (string | null)[] = [];
+    const seen: Array<string | null> = [];
     for (const [k, id] of [
       ["node", "f"],
       ["node", "a"],
@@ -132,7 +133,7 @@ describe("Inspector: 枠", () => {
     const input = $<HTMLInputElement>("#fLabel");
     input.value = "B";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    expect(m.S.doc.nodes[0]!.label).toBe("B");
+    expect(m.S.doc.nodes[0].label).toBe("B");
   });
   it("削除ボタンで消す", async () => {
     await click("#bDel");

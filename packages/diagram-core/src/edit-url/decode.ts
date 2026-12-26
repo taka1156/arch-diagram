@@ -12,10 +12,11 @@ export function editPayloadFromHash(hash: string): string | null {
 /** ハッシュの値 → JSON の値。壊れていれば Error を投げる */
 export function decodeDiagram(payload: string): unknown {
   const json = decompressFromEncodedURIComponent(payload);
-  if (!json)
+  if (!json) {
     throw new Error(
       "編集URLの図を展開できませんでした（URL が途中で切れている可能性があります）",
     );
+  }
   try {
     return JSON.parse(json);
   } catch {

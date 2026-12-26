@@ -26,12 +26,13 @@ import {
 import { PROBES, applyPaletteColors } from "./icons";
 import { checkInput, dropNote, openFromHash, showIssues } from "./io";
 import { installPaletteDrag } from "./palette-drag";
-import { S, notify, type Tab, type Theme } from "./state";
+import { S, notify } from "./state";
+import type { Tab, Theme } from "./state";
 import { debounce, isNarrow, lsGet, lsSet, replaceUrl, toast } from "./util";
 
 /* ---------- テーマ（自動 / ライト / ダーク） ---------- */
 const THEME_KEY = "webtools:theme";
-const THEMES: Theme[] = ["auto", "light", "dark"];
+const THEMES: ReadonlySet<Theme> = new Set<Theme>(["auto", "light", "dark"]);
 const NEXT_THEME: Record<Theme, Theme> = {
   auto: "light",
   light: "dark",
@@ -44,8 +45,11 @@ export const THEME_LABEL: Record<Theme, string> = {
 };
 export function applyTheme(t: Theme): void {
   S.theme = t;
-  if (t === "auto") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", t);
+  if (t === "auto") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", t);
+  }
   lsSet(THEME_KEY, t);
   notify("theme");
   document.dispatchEvent(new Event("themechange"));
@@ -58,11 +62,13 @@ export function showTab(name: Tab): void {
   S.tab = name;
   notify("tab");
   replaceUrl(location.pathname + location.search + (about ? "#about" : ""));
-  if (!about) requestAnimationFrame(renderDefs);
+  if (!about) {
+    requestAnimationFrame(renderDefs);
+  }
 }
 
 /* ---------- 使い方ツアー（driver.js はツアーを開くときだけ読み込む） ---------- */
-const tourSteps = (): DriveStep[] => [
+const tourSteps = (): Array<DriveStep> => [
   {
     popover: {
       title: "Arch Diagram",
@@ -199,17 +205,25 @@ function onKeyDown(ev: KeyboardEvent): void {
       (target as HTMLElement).blur();
       return;
     }
-    if (S.connectMode) setConnectMode(false);
-    else select(null);
+    if (S.connectMode) {
+      setConnectMode(false);
+    } else {
+      select(null);
+    }
     return;
   }
-  if (typing) return;
+  if (typing) {
+    return;
+  }
   const mod = ev.ctrlKey || ev.metaKey;
   const key = ev.key.toLowerCase();
   if (mod && key === "z") {
     ev.preventDefault();
-    if (ev.shiftKey) redo();
-    else undo();
+    if (ev.shiftKey) {
+      redo();
+    } else {
+      undo();
+    }
     return;
   }
   if (mod && key === "y") {
@@ -263,14 +277,15 @@ export function start(): () => void {
   const ac = new AbortController();
   const signal = ac.signal;
   const t = lsGet(THEME_KEY, "auto") as Theme;
-  applyTheme(THEMES.includes(t) ? t : "auto");
+  applyTheme(THEMES.has(t) ? t : "auto");
 
   document.addEventListener("keydown", onKeyDown, { signal });
   document.addEventListener(
     "pointerdown",
     (ev) => {
-      if (!(ev.target as Element | null)?.closest?.("#exportMenu"))
+      if (!(ev.target as Element | null)?.closest?.("#exportMenu")) {
         closeExportMenu();
+      }
     },
     { signal },
   );
@@ -312,18 +327,20 @@ export function start(): () => void {
       doc: { nodes: [], edges: [] },
       settings: saved.settings,
     });
-    if (checked.doc)
+    if (checked.doc) {
       S.settings = { ...C.DEFAULT_SETTINGS, ...checked.settings };
+    }
   }
   applyPaletteColors();
   renderAll();
-  if (r && r.issues.length)
+  if (r && r.issues.length) {
     showIssues(
       r.doc
         ? dropNote(r.issues)
         : "保存されていた図を読み込めませんでした（初期図を表示しています）",
       r.issues,
     );
+  }
   // 編集URL（#d=...）で開いたとき。保存されている図が無ければ確認しない
   const fromUrl = openFromHash({ ask: !!(r && r.doc) });
   const v = saved?.view;
@@ -334,8 +351,12 @@ export function start(): () => void {
       k: clampK(Number(v.k)),
     };
     applyView();
-  } else if (!fromUrl) requestAnimationFrame(fitView);
-  if (location.hash === "#about") showTab("about");
+  } else if (!fromUrl) {
+    requestAnimationFrame(fitView);
+  }
+  if (location.hash === "#about") {
+    showTab("about");
+  }
 
   // アイコンの読み込み失敗を画面に出す（無言で壊れない）
   for (const src of PROBES) {
@@ -351,8 +372,11 @@ export function start(): () => void {
     params.delete("onBoarding");
     const qs = params.toString();
     replaceUrl(location.pathname + (qs ? "?" + qs : "") + location.hash);
-    if (document.readyState === "complete") void runTour();
-    else window.addEventListener("load", () => void runTour(), { signal });
+    if (document.readyState === "complete") {
+      void runTour();
+    } else {
+      window.addEventListener("load", () => void runTour(), { signal });
+    }
   }
   return () => ac.abort();
 }

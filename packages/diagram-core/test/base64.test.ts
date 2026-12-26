@@ -3,7 +3,7 @@ import { base64Utf8, svgDataUri } from "../src/index";
 
 describe("base64", () => {
   // 期待値は Node の Buffer.from(s).toString('base64') と同じ
-  const table: [string, string, string][] = [
+  const table: Array<[string, string, string]> = [
     ["空文字", "", ""],
     ["1バイト・詰め物 ==", "a", "YQ=="],
     ["1バイト・詰め物 =", "ab", "YWI="],

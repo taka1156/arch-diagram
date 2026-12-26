@@ -1,21 +1,24 @@
 // UTF-8 文字列 → base64（btoa / TextEncoder / Buffer を使わない。どの環境でも同じ結果）
 const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-function utf8Bytes(s: string): number[] {
-  const out: number[] = [];
+function utf8Bytes(s: string): Array<number> {
+  const out: Array<number> = [];
   for (const ch of s) {
     const c = ch.codePointAt(0)!;
-    if (c < 0x80) out.push(c);
-    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
-    else if (c < 0x10000)
+    if (c < 0x80) {
+      out.push(c);
+    } else if (c < 0x8_00) {
+      out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    } else if (c < 0x1_00_00) {
       out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
-    else
+    } else {
       out.push(
         0xf0 | (c >> 18),
         0x80 | ((c >> 12) & 63),
         0x80 | ((c >> 6) & 63),
         0x80 | (c & 63),
       );
+    }
   }
   return out;
 }

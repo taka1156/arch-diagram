@@ -1,10 +1,9 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import type { Plugin } from "vite-plus";
 
 // apps/web のディレクトリ（このファイルは apps/web/build/ にある）
-const appDir = join(dirname(fileURLToPath(import.meta.url)), "..");
+const appDir = join(import.meta.dirname, "..");
 const catalogPath = join(
   appDir,
   "../../packages/diagram-core/src/catalog/icons.json",
@@ -40,19 +39,22 @@ export function iconAssets(): Plugin {
     name: "icon-assets",
     resolveId: (id) => (id === VIRTUAL_ID ? RESOLVED_ID : undefined),
     load(id) {
-      if (id !== RESOLVED_ID) return undefined;
+      if (id !== RESOLVED_ID) {
+        return undefined;
+      }
       this.addWatchFile(catalogPath);
-      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
+      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as Array<{
         file?: string;
-      }[];
+      }>;
       const files = [
         ...new Set(catalog.flatMap((icon) => (icon.file ? [icon.file] : []))),
       ];
 
-      const imports: string[] = [];
+      const imports: Array<string> = [];
       const importUrl = (path: string): string => {
-        if (!existsSync(path))
+        if (!existsSync(path)) {
           throw new Error(`アイコンのファイルが無い: ${path}`);
+        }
         const name = `u${imports.length}`;
         imports.push(`import ${name} from ${JSON.stringify(path + "?url")};`);
         return name;
@@ -60,14 +62,17 @@ export function iconAssets(): Plugin {
       const dirs = new Map<string, string>();
       const dirOf = (family: string, pkg: string, version: string): string => {
         const key = `${family}/${version}`;
-        if (!dirs.has(key)) dirs.set(key, packageDir(pkg, version));
+        if (!dirs.has(key)) {
+          dirs.set(key, packageDir(pkg, version));
+        }
         return dirs.get(key)!;
       };
 
       const entries = files.map((file) => {
         const [family, version, name] = file.split("/");
-        if (!family || !version || !name)
+        if (!family || !version || !name) {
           throw new Error(`カタログの file の形が違う: ${file}`);
+        }
         if (family === "octicons") {
           return [
             file,
@@ -99,15 +104,16 @@ export function iconAssets(): Plugin {
 
       const octDir = [...dirs].find(([k]) => k.startsWith("octicons/"))?.[1];
       const siDir = [...dirs].find(([k]) => k.startsWith("simple-icons/"))?.[1];
-      if (!octDir || !siDir)
+      if (!octDir || !siDir) {
         throw new Error("カタログに Octicons または Simple Icons が無い");
+      }
       const licenses = [
         ["octicons-license", importUrl(join(octDir, "LICENSE"))],
         ["simple-icons-license", importUrl(join(siDir, "LICENSE.md"))],
         ["simple-icons-disclaimer", importUrl(join(siDir, "DISCLAIMER.md"))],
       ];
 
-      const obj = (pairs: string[][]) =>
+      const obj = (pairs: Array<Array<string>>) =>
         `{\n${pairs.map(([k, v]) => `  ${JSON.stringify(k)}: ${v},`).join("\n")}\n}`;
       return `${imports.join("\n")}\nexport const ICON_URLS = ${obj(entries)};\nexport const LICENSE_URLS = ${obj(licenses)};\n`;
     },

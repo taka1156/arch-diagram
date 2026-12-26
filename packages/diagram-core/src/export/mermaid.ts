@@ -10,8 +10,8 @@ export function toMermaid(doc: DiagramDoc): string {
   const q = (s: string | undefined) =>
     '"' +
     String(s || "")
-      .replace(/"/g, "#quot;")
-      .replace(/\n/g, "<br/>") +
+      .replaceAll('"', "#quot;")
+      .replaceAll("\n", "<br/>") +
     '"';
   const frames = sortedFrames(doc);
   // いちばん小さい親の枠
@@ -23,11 +23,13 @@ export function toMermaid(doc: DiagramDoc): string {
   const items = doc.nodes.filter(
     (n) => n.type === "frame" || n.type === "icon" || linked.has(n.id),
   );
-  const kids = new Map<string, DiagramNode[]>();
+  const kids = new Map<string, Array<DiagramNode>>();
   for (const n of items) {
     const p = parentOf(n);
     const k = p ? p.id : "";
-    if (!kids.has(k)) kids.set(k, []);
+    if (!kids.has(k)) {
+      kids.set(k, []);
+    }
     kids.get(k)!.push(n);
   }
   const out = ["flowchart LR"];

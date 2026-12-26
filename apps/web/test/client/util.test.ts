@@ -8,7 +8,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 beforeEach(async () => {
@@ -120,7 +121,7 @@ describe("util: ブラウザ", () => {
     const revoke = vi
       .spyOn(URL, "revokeObjectURL")
       .mockImplementation(() => {});
-    const clicked: { href: string; download: string }[] = [];
+    const clicked: Array<{ href: string; download: string }> = [];
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
       this: HTMLAnchorElement,
     ) {

@@ -11,17 +11,21 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
  * それ以外は手を付けずに返す（判定は validate に任せる）
  */
 export function migrate(input: unknown): unknown {
-  if (!isObj(input)) return input;
+  if (!isObj(input)) {
+    return input;
+  }
   if (
     !("doc" in input) &&
     Array.isArray(input.nodes) &&
     Array.isArray(input.edges)
-  )
+  ) {
     return {
       v: SCHEMA_VERSION,
       doc: { nodes: input.nodes, edges: input.edges },
     };
-  if ("doc" in input && input.v === undefined)
+  }
+  if ("doc" in input && input.v === undefined) {
     return { ...input, v: SCHEMA_VERSION };
+  }
   return input;
 }

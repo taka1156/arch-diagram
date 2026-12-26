@@ -8,7 +8,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { $, boot, flush, type Booted } from "./fixtures/boot";
+import { $, boot, flush } from "./fixtures/boot";
+import type { Booted } from "./fixtures/boot";
 
 let m: Booted;
 const icon = (id: string, x: number) => ({
@@ -92,7 +93,7 @@ describe("CanvasView", () => {
     await flush();
     const li = document.querySelectorAll("#issueList li");
     expect(li).toHaveLength(31);
-    expect(li[30]!.textContent).toBe("ほか 1 件");
+    expect(li[30].textContent).toBe("ほか 1 件");
   });
   it("接続モードの帯は接続モードのときだけ出す", async () => {
     expect($("#modeBanner").hidden).toBe(true);

@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
 // 読み込み（JSON・編集URL）と書き出し。編集URLを開く主な流れ（開く・キャンセル・壊れた URL）は editor.test.ts で見る
-import {
-  editHash,
-  encodeDiagram,
-  type DiagramDoc,
-  type DiagramFile,
-} from "@arch-diagram/diagram-core";
+import { editHash, encodeDiagram } from "@arch-diagram/diagram-core";
+import type { DiagramDoc, DiagramFile } from "@arch-diagram/diagram-core";
 import {
   afterEach,
   beforeEach,
@@ -14,7 +10,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 const icon = (id: string, x: number, y: number) => ({
@@ -35,9 +32,9 @@ const jsonFile = (data: unknown, name = "a.json", type = "") =>
     type,
   });
 /** ダウンロードしたファイル名と中身 */
-let saved: { name: string; blob: Blob }[] = [];
+let saved: Array<{ name: string; blob: Blob }> = [];
 /** 捨てた URL */
-let revoked: string[] = [];
+let revoked: Array<string> = [];
 
 beforeEach(async () => {
   m = await fresh();
@@ -54,7 +51,7 @@ beforeEach(async () => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
     this: HTMLAnchorElement,
   ) {
-    saved[saved.length - 1]!.name = this.download;
+    saved.at(-1)!.name = this.download;
   });
   vi.stubGlobal("fetch", () => Promise.resolve(new Response("<svg/>")));
 });
@@ -184,7 +181,7 @@ describe("io: JSON を開く", () => {
     expect(m.S.settings).toEqual(before);
     expect(m.S.issues?.list.map((i) => i.code)).toEqual(["NODE_TYPE_INVALID"]);
   });
-  const dropped: [string, File, string][] = [
+  const dropped: Array<[string, File, string]> = [
     ["拡張子 .JSON（大文字）", jsonFile(pair(), "A.JSON"), "読み込みました"],
     [
       "種類が application/json",
@@ -279,7 +276,7 @@ describe("io: 書き出しメニュー", () => {
     await run("svg");
     vi.useRealTimers();
     expect(saved.map((s) => s.name)).toEqual(["cf-diagram-2026-12-17.svg"]);
-    expect(await saved[0]!.blob.text()).toContain(
+    expect(await saved[0].blob.text()).toContain(
       'href="data:image/svg+xml;base64,PHN2Zy8+"',
     );
     expect(m.S.toast.msg).toBe("SVG を保存しました");
@@ -295,14 +292,14 @@ describe("io: 書き出しメニュー", () => {
   it("drawio：draw.io ファイルを保存する", async () => {
     m.S.doc = pair();
     await run("drawio");
-    expect(saved[0]!.name).toMatch(/^cf-diagram-\d{4}-\d{2}-\d{2}\.drawio$/);
-    expect(await saved[0]!.blob.text()).toMatch(/^<mxfile /);
+    expect(saved[0].name).toMatch(/^cf-diagram-\d{4}-\d{2}-\d{2}\.drawio$/);
+    expect(await saved[0].blob.text()).toMatch(/^<mxfile /);
     expect(m.S.toast.msg).toBe("draw.io ファイルを保存しました");
   });
   it("library：全アイコンのライブラリを保存する", async () => {
     await run("library");
-    expect(saved[0]!.name).toBe("cloudflare-icons.drawio-library.xml");
-    expect(await saved[0]!.blob.text()).toMatch(/^<mxlibrary>/);
+    expect(saved[0].name).toBe("cloudflare-icons.drawio-library.xml");
+    expect(await saved[0].blob.text()).toMatch(/^<mxlibrary>/);
   });
   it("mermaid / iconlist：文字列をコピーして知らせる", async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>(() =>
@@ -313,12 +310,12 @@ describe("io: 書き出しメニュー", () => {
     } as unknown as Clipboard);
     m.S.doc = pair();
     await run("mermaid");
-    expect(writeText.mock.calls[0]![0]).toMatch(/^flowchart LR\n/);
+    expect(writeText.mock.calls[0][0]).toMatch(/^flowchart LR\n/);
     expect(m.S.toast.msg).toBe(
       "Mermaid をコピーしました（アイコンは含まれません）",
     );
     await run("iconlist");
-    const md = writeText.mock.calls[1]![0];
+    const md = writeText.mock.calls[1][0];
     // 汎用と Octicons 全件は表に入れない
     expect(md).toContain("| Workers | ");
     expect(md).not.toContain("| ユーザー | ");
@@ -355,7 +352,7 @@ describe("io: 書き出しメニュー", () => {
         "",
         expect.stringMatching(/\.png$/),
       ]);
-      expect(await saved[1]!.blob.text()).toBe("png");
+      expect(await saved[1].blob.text()).toBe("png");
       expect(ctx2d.fillStyle).toBe("#fff");
       expect(ctx2d.drawImage).toHaveBeenCalledTimes(2);
       expect(revoked).toContain("blob:x");

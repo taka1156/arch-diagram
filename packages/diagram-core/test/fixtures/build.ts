@@ -6,23 +6,21 @@ export const icon = (
   x: number,
   y: number,
   extra: Record<string, unknown> = {},
-): DiagramNode =>
-  ({
-    id,
-    type: "icon",
-    icon: "workers",
-    label: "",
-    x,
-    y,
-    ...extra,
-  }) as DiagramNode;
+): DiagramNode => ({
+  id,
+  type: "icon",
+  icon: "workers",
+  label: "",
+  x,
+  y,
+  ...extra,
+});
 export const text = (
   id: string,
   x: number,
   y: number,
   extra: Record<string, unknown> = {},
-): DiagramNode =>
-  ({ id, type: "text", label: "T", x, y, ...extra }) as DiagramNode;
+): DiagramNode => ({ id, type: "text", label: "T", x, y, ...extra });
 export const frame = (
   id: string,
   x: number,
@@ -30,17 +28,18 @@ export const frame = (
   w: number,
   h: number,
   extra: Record<string, unknown> = {},
-): DiagramNode =>
-  ({ id, type: "frame", label: "", x, y, w, h, ...extra }) as DiagramNode;
+): DiagramNode => ({ id, type: "frame", label: "", x, y, w, h, ...extra });
 export const edge = (
   id: string,
   from: string,
   to: string,
   extra: Record<string, unknown> = {},
-): DiagramEdge => ({ id, from, to, ...extra }) as DiagramEdge;
+): DiagramEdge => ({ id, from, to, ...extra });
 
-export const file = (nodes: unknown[], edges: unknown[] = []): DiagramFile =>
-  ({ v: 1, doc: { nodes, edges } }) as DiagramFile;
+export const file = (
+  nodes: Array<unknown>,
+  edges: Array<unknown> = [],
+): DiagramFile => ({ v: 1, doc: { nodes, edges } }) as DiagramFile;
 
 /** 互いに十分離れた2つのアイコンと、それを繋ぐエッジ（全ルールを通る） */
 export const okPair = (): DiagramFile =>

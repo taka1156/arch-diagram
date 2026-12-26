@@ -21,11 +21,12 @@ export function registerGetExamples(server: McpServer): void {
     async (args) => {
       if (args.id !== undefined) {
         const ex = getExample(args.id);
-        if (!ex)
+        if (!ex) {
           return errorResult(
             "EXAMPLE_NOT_FOUND",
             `作例 "${args.id}" はありません。使えるID: ${EXAMPLES.map((x) => x.id).join(", ")}（id を省略すると全件）。`,
           );
+        }
         return jsonResult({ format: FORMAT_GUIDE, examples: [ex] });
       }
       return jsonResult({ format: FORMAT_GUIDE, examples: EXAMPLES });

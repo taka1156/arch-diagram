@@ -20,7 +20,9 @@ export interface EditorIcon {
 /** カタログの file → 配信 URL（virtual:icon-assets が作る） */
 const fileUrl = (file: string | undefined): string => {
   const u = file ? ICON_URLS[file] : undefined;
-  if (!u) throw new Error("アイコンの URL がありません: " + file);
+  if (!u) {
+    throw new Error("アイコンの URL がありません: " + file);
+  }
   return u;
 };
 const fileOf = (id: string): string | undefined => C.getIcon(id)?.file;
@@ -41,8 +43,8 @@ const GROUP_OF: Record<C.IconFamily, IconGroup> = {
 };
 export const ICONS: Record<string, EditorIcon> = {};
 /** [カテゴリ, [[id, label], ...]]（カタログの並び順のまま。Octicons のすべては OCT_IDS） */
-export const PAL_GROUPS: [string, [string, string][]][] = [];
-export const OCT_IDS: string[] = [];
+export const PAL_GROUPS: Array<[string, Array<[string, string]>]> = [];
+export const OCT_IDS: Array<string> = [];
 for (const ic of C.ICONS) {
   const generic = ic.family === "generic";
   ICONS[ic.id] = {
@@ -61,15 +63,19 @@ for (const ic of C.ICONS) {
     OCT_IDS.push(ic.id);
     continue;
   }
-  let g = PAL_GROUPS[PAL_GROUPS.length - 1];
-  if (!g || g[0] !== ic.category) PAL_GROUPS.push((g = [ic.category, []]));
+  let g = PAL_GROUPS.at(-1);
+  if (!g || g[0] !== ic.category) {
+    PAL_GROUPS.push((g = [ic.category, []]));
+  }
   g[1].push([ic.id, ic.label]);
 }
 
 export const iconOf = (id: string): EditorIcon | undefined => ICONS[id];
 export const iconUrl = (id: string): string => {
   const ic = ICONS[id];
-  if (!ic) return "";
+  if (!ic) {
+    return "";
+  }
   return ic.generic ? C.svgDataUri(ic.svg ?? "") : (ic.url ?? "");
 };
 
@@ -77,23 +83,33 @@ export const iconUrl = (id: string): string => {
 const dataCache: Record<string, string> = {};
 async function iconData(id: string): Promise<string> {
   const cached = dataCache[id];
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
   const ic = ICONS[id];
-  if (!ic) throw new Error("不明なアイコン: " + id);
-  if (ic.generic) return (dataCache[id] = iconUrl(id));
+  if (!ic) {
+    throw new Error("不明なアイコン: " + id);
+  }
+  if (ic.generic) {
+    return (dataCache[id] = iconUrl(id));
+  }
   const r = await fetch(ic.url ?? "");
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  if (!r.ok) {
+    throw new Error("HTTP " + r.status);
+  }
   return (dataCache[id] = C.svgDataUri(await r.text()));
 }
-export async function loadAllIcons(ids: string[]): Promise<void> {
+export async function loadAllIcons(ids: Array<string>): Promise<void> {
   try {
     await Promise.all([...new Set(ids)].map(iconData));
-  } catch (e) {
+  } catch (error) {
     throw new Error(
       location.protocol === "file:"
         ? "アイコンを読み込めません。ファイルを直接開いている場合は、Web サーバー経由（公開ページなど）で開いてください"
-        : "アイコンの読み込みに失敗しました（" + (e as Error).message + "）",
-      { cause: e },
+        : "アイコンの読み込みに失敗しました（" +
+            (error as Error).message +
+            "）",
+      { cause: error },
     );
   }
 }

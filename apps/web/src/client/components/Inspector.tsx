@@ -27,7 +27,7 @@ import { S, useVersion } from "../state";
 function Seg<T extends string>(props: {
   name: string;
   cur: string;
-  opts: readonly (readonly [T, string])[];
+  opts: ReadonlyArray<readonly [T, string]>;
   onPick: (v: T) => void;
 }) {
   return (
@@ -56,7 +56,9 @@ const labelTarget = (): DiagramNode | DiagramEdge | undefined =>
   selectedNode() ?? selectedEdge();
 const onLabelInput = (ev: Event) => {
   const t = labelTarget();
-  if (!t) return;
+  if (!t) {
+    return;
+  }
   t.label = valueOf(ev);
   renderScene();
   save();
@@ -68,16 +70,22 @@ const DelButton = () => (
 );
 function editNode(fn: (n: DiagramNode) => void, inspector = true): void {
   const n = selectedNode();
-  if (!n) return;
+  if (!n) {
+    return;
+  }
   snapshot();
   fn(n);
   renderScene();
-  if (inspector) renderInspector();
+  if (inspector) {
+    renderInspector();
+  }
   save();
 }
 function editEdge(fn: (e: DiagramEdge) => void): void {
   const e = selectedEdge();
-  if (!e) return;
+  if (!e) {
+    return;
+  }
   snapshot();
   fn(e);
   renderScene();
@@ -111,7 +119,9 @@ function FrameForm({ n }: { n: FrameNode }) {
               aria-label={`色 ${c}`}
               onClick={() =>
                 editNode((m) => {
-                  if (m.type === "frame") m.color = c;
+                  if (m.type === "frame") {
+                    m.color = c;
+                  }
                 })
               }
             ></button>
@@ -126,7 +136,9 @@ function FrameForm({ n }: { n: FrameNode }) {
           onInput={(ev: Event) => {
             const on = checkedOf(ev);
             editNode((m) => {
-              if (m.type === "frame") m.fill = on;
+              if (m.type === "frame") {
+                m.fill = on;
+              }
             }, false);
           }}
         />{" "}
@@ -171,7 +183,9 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
             ]}
             onPick={(v) =>
               editNode((m) => {
-                if (m.type === "text") m.size = v as C.TextSize;
+                if (m.type === "text") {
+                  m.size = v;
+                }
               })
             }
           />
@@ -182,7 +196,9 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
             opts={ICON_SIZE_OPTS}
             onPick={(v) =>
               editNode((m) => {
-                if (m.type === "icon") m.size = v;
+                if (m.type === "icon") {
+                  m.size = v;
+                }
               })
             }
           />
@@ -293,7 +309,7 @@ function Swatches({
   input,
 }: {
   k: ColorKey;
-  colors: string[];
+  colors: Array<string>;
   input: { id: string; value: string };
 }) {
   const cur = S.settings[k];

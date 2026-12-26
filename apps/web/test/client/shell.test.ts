@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 // 画面全体：テーマ・タブ・ツアー・キーボード・起動。エディター全体を描いた主な操作は editor.test.ts で見る
-import type { DiagramDoc } from "@arch-diagram/diagram-core";
 import {
   afterEach,
   beforeEach,
@@ -10,7 +9,8 @@ import {
   vi,
 } from "vite-plus/test";
 import { canvasEls } from "./fixtures/canvas";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 let stop: (() => void) | null = null;
@@ -35,12 +35,15 @@ const STORAGE_KEY = "webtools:cf_diagram";
 const flush = () => new Promise((r) => setTimeout(r, 0));
 /** 保存してから読み直して起動する */
 async function boot(saved?: unknown, theme?: string): Promise<void> {
-  if (saved !== undefined)
+  if (saved !== undefined) {
     localStorage.setItem(
       STORAGE_KEY,
       typeof saved === "string" ? saved : JSON.stringify(saved),
     );
-  if (theme !== undefined) localStorage.setItem("webtools:theme", theme);
+  }
+  if (theme !== undefined) {
+    localStorage.setItem("webtools:theme", theme);
+  }
   stop = m.shell.start();
   await flush();
 }
@@ -95,18 +98,18 @@ describe("shell: テーマとタブ", () => {
 describe("shell: ツアー", () => {
   it("driver.js を読み込んでツアーを始める", async () => {
     const drive = vi.fn();
-    const driver = vi.fn<(o: { steps: unknown[] }) => { drive: () => void }>(
-      () => ({ drive }),
-    );
+    const driver = vi.fn<
+      (o: { steps: Array<unknown> }) => { drive: () => void }
+    >(() => ({ drive }));
     vi.doMock("driver.js", () => ({ driver }));
     vi.doMock("driver.js/dist/driver.css", () => ({}));
     await m.shell.runTour();
     expect(drive).toHaveBeenCalledOnce();
-    expect(driver.mock.calls[0]![0].steps.length).toBeGreaterThan(5);
+    expect(driver.mock.calls[0][0].steps.length).toBeGreaterThan(5);
   });
   it("狭い画面では吹き出しの向きと、② 設定の指す先（設定ボタン）を変える", async () => {
     type Step = { element?: string; popover: { title: string; side?: string } };
-    const driver = vi.fn<(o: { steps: Step[] }) => { drive: () => void }>(
+    const driver = vi.fn<(o: { steps: Array<Step> }) => { drive: () => void }>(
       () => ({
         drive: () => {},
       }),
@@ -202,7 +205,7 @@ describe("shell: 起動", () => {
     expect(m.S.tab).toBe("about");
   });
   it("アイコンの読み込み確認に失敗したら知らせる", async () => {
-    const probes: { onerror: (() => void) | null; src: string }[] = [];
+    const probes: Array<{ onerror: (() => void) | null; src: string }> = [];
     vi.stubGlobal(
       "Image",
       class {
@@ -215,9 +218,9 @@ describe("shell: 起動", () => {
     );
     await boot();
     expect(probes).toHaveLength(3);
-    probes[1]!.onerror!();
+    probes[1].onerror!();
     expect(m.S.toast.msg).toBe(
-      `アイコンの読み込みに失敗しました（${probes[1]!.src}）`,
+      `アイコンの読み込みに失敗しました（${probes[1].src}）`,
     );
   });
   it("?onBoarding=1 で開いたら、その引数だけ消してツアーを始める", async () => {
@@ -264,7 +267,7 @@ describe("shell: 起動後のイベント", () => {
       "/" +
         editHash({
           v: 1,
-          doc: { nodes: [icon("z", 0, 0)], edges: [] } as DiagramDoc,
+          doc: { nodes: [icon("z", 0, 0)], edges: [] },
         }),
     );
     window.dispatchEvent(new Event("hashchange"));
@@ -331,7 +334,7 @@ describe("shell: キーボード", () => {
         icon("c", 400, 400),
       ],
       edges: [{ id: "e", from: "a", to: "b" }],
-    } as DiagramDoc;
+    };
   });
 
   it("Escape：入力中なら入力欄から抜けるだけ", () => {
@@ -391,7 +394,7 @@ describe("shell: キーボード", () => {
     key("c");
     expect(m.S.connectMode).toBe(false);
   });
-  const arrows: [string, KeyboardEventInit, string, [number, number]][] = [
+  const arrows: Array<[string, KeyboardEventInit, string, [number, number]]> = [
     ["→ で 16px", {}, "ArrowRight", [16, 0]],
     ["← で 16px", {}, "ArrowLeft", [-16, 0]],
     ["↑ で 16px", {}, "ArrowUp", [0, -16]],

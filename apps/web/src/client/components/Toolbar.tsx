@@ -8,11 +8,12 @@ import {
   setInspectorClosed,
   undo,
 } from "../actions";
-import { openJSON, runExportAction, type ExportAction } from "../io";
+import { openJSON, runExportAction } from "../io";
+import type { ExportAction } from "../io";
 import { S, useVersion } from "../state";
 import { toast } from "../util";
 
-const MENU: (readonly [ExportAction, string] | "hr")[] = [
+const MENU: Array<readonly [ExportAction, string] | "hr"> = [
   ["svg", "SVG で保存"],
   ["png", "PNG で保存（2 倍）"],
   ["drawio", "draw.io ファイル（.drawio）で保存"],
@@ -130,7 +131,9 @@ export function Toolbar() {
         onChange={(ev: Event) => {
           const input = ev.currentTarget as HTMLInputElement;
           const f = input.files?.[0];
-          if (f) void openJSON(f);
+          if (f) {
+            void openJSON(f);
+          }
           input.value = "";
         }}
       />

@@ -65,7 +65,9 @@ describe("MCP: 初期化とツール一覧", () => {
       expect(tools[n].inputSchema.required).toEqual(["diagram"]);
       expect(tools[n].inputSchema.properties.diagram.type).toBe("object");
     }
-    for (const t of result.tools) expect(t.annotations.readOnlyHint).toBe(true);
+    for (const t of result.tools) {
+      expect(t.annotations.readOnlyHint).toBe(true);
+    }
   });
   it("GET /healthz", async () => {
     expect(await (await app.request("/healthz")).json()).toEqual({ ok: true });
@@ -85,14 +87,15 @@ describe("MCP: get_icon_catalog / get_examples", () => {
     expect(body.total).toBe(body.icons.length);
   });
   // 引数（snake_case）が core の searchCatalog の条件（camelCase）にそのまま渡ること
-  const args: [Record<string, unknown>, Parameters<typeof searchCatalog>[0]][] =
-    [
-      [{}, {}],
-      [{ query: "queue" }, { query: "queue" }],
-      [{ category: "AI" }, { category: "AI" }],
-      [{ family: "generic" }, { family: "generic" }],
-      [{ include_all_octicons: true }, { includeAllOcticons: true }],
-    ];
+  const args: Array<
+    [Record<string, unknown>, Parameters<typeof searchCatalog>[0]]
+  > = [
+    [{}, {}],
+    [{ query: "queue" }, { query: "queue" }],
+    [{ category: "AI" }, { category: "AI" }],
+    [{ family: "generic" }, { family: "generic" }],
+    [{ include_all_octicons: true }, { includeAllOcticons: true }],
+  ];
   it.each(args)(
     "get_icon_catalog %j は searchCatalog と同じ結果",
     async (a, q) => {

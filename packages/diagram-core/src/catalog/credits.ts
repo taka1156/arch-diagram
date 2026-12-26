@@ -37,22 +37,32 @@ export const CREDITS: Record<CreditKey, Credit> = {
   },
 };
 
-const ORDER: CreditKey[] = ["cf", "gh", "brand", "yarn", "vue"];
+const ORDER: Array<CreditKey> = ["cf", "gh", "brand", "yarn", "vue"];
 
 /** 図で使っているアイコンの出典（使っていない素材は書かない） */
-export function creditsFor(iconIds: readonly string[]): Credit[] {
+export function creditsFor(iconIds: ReadonlyArray<string>): Array<Credit> {
   const keys = new Set<CreditKey>();
   for (const id of iconIds) {
     const ic = getIcon(id);
-    if (!ic) continue;
-    if (ic.family === "cloudflare") keys.add("cf");
-    else if (ic.family === "octicons") keys.add("gh");
-    else if (ic.family === "simple-icons") keys.add("brand");
+    if (!ic) {
+      continue;
+    }
+    if (ic.family === "cloudflare") {
+      keys.add("cf");
+    } else if (ic.family === "octicons") {
+      keys.add("gh");
+    } else if (ic.family === "simple-icons") {
+      keys.add("brand");
+    }
   }
-  if (iconIds.includes("si-vuedotjs")) keys.add("vue");
-  if (iconIds.includes("si-yarn")) keys.add("yarn");
+  if (iconIds.includes("si-vuedotjs")) {
+    keys.add("vue");
+  }
+  if (iconIds.includes("si-yarn")) {
+    keys.add("yarn");
+  }
   return ORDER.filter((k) => keys.has(k)).map((k) => CREDITS[k]);
 }
 
-export const creditLine = (cs: readonly Credit[]): string =>
+export const creditLine = (cs: ReadonlyArray<Credit>): string =>
   cs.length ? "Icons: " + cs.map((c) => c.short).join(" / ") : "";

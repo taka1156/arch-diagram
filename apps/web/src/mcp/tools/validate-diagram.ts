@@ -1,4 +1,5 @@
-import { validate, type ValidationResult } from "@arch-diagram/diagram-core";
+import { validate } from "@arch-diagram/diagram-core";
+import type { ValidationResult } from "@arch-diagram/diagram-core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { jsonResult, toToolIssue } from "../errors";
 import { validateDiagramInput } from "../schemas";

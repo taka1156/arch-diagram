@@ -19,7 +19,7 @@ export const lsSet = (k: string, v: string): void => {
     // 容量超過・プライベートモードなどでは保存しない
   }
 };
-export const debounce = <A extends unknown[]>(
+export const debounce = <A extends Array<unknown>>(
   fn: (...a: A) => void,
   ms = 150,
 ): ((...a: A) => void) => {
@@ -54,7 +54,7 @@ export async function copyText(
     ta.value = text;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
-    document.body.appendChild(ta);
+    document.body.append(ta);
     ta.select();
     try {
       document.execCommand("copy");
@@ -70,7 +70,7 @@ export function download(blob: Blob, name: string): void {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
-  document.body.appendChild(a);
+  document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);

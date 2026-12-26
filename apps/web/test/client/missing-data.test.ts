@@ -2,7 +2,8 @@
 // ビルドが揃えるデータ（アイコンの配信 URL・カタログ・作例）が欠けたとき。そのモジュールをモックして再現する
 import type * as Core from "@arch-diagram/diagram-core";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { $, boot, flush, type Booted } from "./fixtures/boot";
+import { $, boot, flush } from "./fixtures/boot";
+import type { Booted } from "./fixtures/boot";
 import { fresh } from "./fixtures/fresh";
 
 type Icons = typeof import("../../src/client/icons");
@@ -66,7 +67,7 @@ describe("ビルドが揃えるデータが欠けたとき", () => {
   it("パレットの並び・Octicons 全件にカタログに無い id があれば、その項目は出さない", async () => {
     vi.doMock(ICONS_MOD, async (orig) => {
       const o = await orig<Icons>();
-      const extra: [string, [string, string][]] = [
+      const extra: [string, Array<[string, string]>] = [
         "テスト",
         [["missing", "無い"]],
       ];

@@ -28,7 +28,9 @@ const OCT_ITEMS = OCT_IDS.map((id) =>
 
 function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
   const ic = ICONS[item.id];
-  if (!ic) return null;
+  if (!ic) {
+    return null;
+  }
   const cls =
     ic.group === "cf"
       ? ""
@@ -57,12 +59,18 @@ function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
 
 // キーボードで押したとき（ポインター操作は palette-drag.ts が受ける）
 const onKeyboardClick = (ev: MouseEvent) => {
-  if (ev.detail !== 0) return;
+  if (ev.detail !== 0) {
+    return;
+  }
   const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
-  if (it?.dataset.icon) addIconNode(it.dataset.icon);
+  if (it?.dataset.icon) {
+    addIconNode(it.dataset.icon);
+  }
 };
 const onContextMenu = (ev: MouseEvent) => {
-  if ((ev.target as Element).closest(".pal-item")) ev.preventDefault();
+  if ((ev.target as Element).closest(".pal-item")) {
+    ev.preventDefault();
+  }
 };
 
 /** ① アイコン。Octicons のすべては数が多いので、開いたときか検索したときだけ出す（画像も表示されるまで読み込まない） */

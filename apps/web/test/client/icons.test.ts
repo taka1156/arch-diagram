@@ -12,7 +12,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 const happyDOM = () =>

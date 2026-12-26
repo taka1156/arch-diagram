@@ -1,5 +1,6 @@
 import { memo } from "hono/jsx";
-import { attachCanvas, fitView, zoomAt, type CanvasEls } from "../canvas";
+import { attachCanvas, fitView, zoomAt } from "../canvas";
+import type { CanvasEls } from "../canvas";
 import { closeIssues, openDroppedFile } from "../io";
 import { S, useVersion } from "../state";
 
@@ -46,7 +47,7 @@ function IssueBox() {
 // レイヤーの中身は canvas.ts が core の SVG 文字列で書き換える。要素がそろったら渡す
 const found: Partial<CanvasEls> = {};
 let detach: (() => void) | null = null;
-const KEYS: (keyof CanvasEls)[] = [
+const KEYS: Array<keyof CanvasEls> = [
   "svg",
   "defs",
   "gridRect",
@@ -70,12 +71,15 @@ const refOf = (key: keyof CanvasEls) => (el: Element | null) => {
 };
 
 const onDragOver = (ev: DragEvent) => {
-  if ([...(ev.dataTransfer?.types ?? [])].includes("Files"))
+  if ([...(ev.dataTransfer?.types ?? [])].includes("Files")) {
     ev.preventDefault();
+  }
 };
 const onDrop = (ev: DragEvent) => {
   const f = ev.dataTransfer?.files?.[0];
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   ev.preventDefault();
   openDroppedFile(f);
 };

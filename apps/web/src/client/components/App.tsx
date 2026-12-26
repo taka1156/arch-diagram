@@ -36,7 +36,9 @@ function Tabs() {
   useVersion("tab");
   const about = S.tab === "about";
   const onKeyDown = (ev: KeyboardEvent) => {
-    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") {
+      return;
+    }
     const next = about ? "editor" : "about";
     showTab(next);
     document
@@ -95,7 +97,9 @@ function EditorPanel() {
 
 function Toast() {
   useVersion("toast");
-  if (!S.toast.msg) return null;
+  if (!S.toast.msg) {
+    return null;
+  }
   return (
     <div
       id="toast"

@@ -1,10 +1,7 @@
 // @vitest-environment happy-dom
 // 図の編集（追加・削除・複製・接続）と、元に戻す・保存
-import {
-  FRAME_COLORS,
-  type DiagramNode,
-  type IconNode,
-} from "@arch-diagram/diagram-core";
+import { FRAME_COLORS } from "@arch-diagram/diagram-core";
+import type { DiagramNode, IconNode } from "@arch-diagram/diagram-core";
 import {
   afterEach,
   beforeEach,
@@ -13,7 +10,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 const icon = (
@@ -211,7 +209,7 @@ describe("actions: 追加", () => {
       x: 16,
       y: 48,
     });
-    expect(m.S.sel).toEqual({ kind: "node", id: m.S.doc.nodes[0]!.id });
+    expect(m.S.sel).toEqual({ kind: "node", id: m.S.doc.nodes[0].id });
     expect(m.S.toast.show).toBe(false);
   });
   it("位置が無ければ中央から空いている場所を探し（枠は無視）、知らせる", () => {
@@ -221,9 +219,10 @@ describe("actions: 追加", () => {
     expect(m.S.toast.msg).toBe("Workers を追加しました");
   });
   it("空いている場所が無ければ中央に置く", () => {
-    const nodes: DiagramNode[] = [];
-    for (let i = 0; i < 600; i++)
+    const nodes: Array<DiagramNode> = [];
+    for (let i = 0; i < 600; i++) {
       nodes.push(icon(`n${i}`, (i % 6) * 96, Math.floor(i / 6) * 112));
+    }
     m.S.doc = { nodes, edges: [] };
     m.actions.addIconNode("workers");
     expect(m.S.doc.nodes[600]).toMatchObject({ x: 0, y: 0 });
@@ -288,7 +287,7 @@ describe("actions: 線", () => {
       arrow: "end",
       route: "straight",
     });
-    expect(m.S.sel).toEqual({ kind: "edge", id: m.S.doc.edges[1]!.id });
+    expect(m.S.sel).toEqual({ kind: "edge", id: m.S.doc.edges[1].id });
   });
   it("setConnectMode は接続の始点を外す。connectFrom は始点を決めて知らせる", () => {
     m.S.pending = "a";
@@ -338,7 +337,7 @@ describe("actions: 削除・複製・全消し", () => {
 
     m.S.sel = { kind: "node", id: "b" };
     m.actions.duplicateSelection();
-    const c = m.S.doc.nodes[3]!;
+    const c = m.S.doc.nodes[3];
     expect(c).toMatchObject({ type: "icon", icon: "workers", x: 192, y: 32 });
     expect(c.id).not.toBe("b");
     expect(m.S.sel).toEqual({ kind: "node", id: c.id });
@@ -369,7 +368,7 @@ describe("actions: 設定", () => {
     expect(m.S.undoStack).toEqual([]);
     expect(m.S.toast.msg).toBe("アイコンがありません");
   });
-  const sizes: [string, string, Record<string, unknown>, string][] = [
+  const sizes: Array<[string, string, Record<string, unknown>, string]> = [
     ["「中」は size を消す", "m", {}, "中"],
     ["「特大」は size を付ける", "xl", { size: "xl" }, "特大"],
     ["未設定は「中」", "", {}, "中"],
