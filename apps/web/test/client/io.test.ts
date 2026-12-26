@@ -14,6 +14,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { FakeClipboard, FakeContext2D } from "./fixtures/fakes";
 import { fresh } from "./fixtures/fresh";
 import type { Mods } from "./fixtures/fresh";
 
@@ -216,11 +217,10 @@ describe("io: 編集URLを開く", () => {
     expect(location.hash).toBe("#about");
   });
   it("展開できても使える要素が無ければ、知らせて一覧に出す", () => {
-    history.replaceState(
-      null,
-      "",
-      `/#d=${encodeDiagram({ v: 2, doc: { nodes: [], edges: [] } } as never)}`,
-    );
+    // 対応していない版の図（型に無い値なので後から入れる）
+    const v2: DiagramFile = { v: 1, doc: { nodes: [], edges: [] } };
+    Reflect.set(v2, "v", 2);
+    history.replaceState(null, "", `/#d=${encodeDiagram(v2)}`);
     expect(m.io.openFromHash({ ask: true })).toBe(false);
     expect(location.hash).toBe("");
     expect(m.S.toast.msg).toContain("編集URLの図を開けませんでした：");
@@ -310,9 +310,9 @@ describe("io: 書き出しメニュー", () => {
     const writeText = vi.fn<(text: string) => Promise<void>>(() =>
       Promise.resolve(),
     );
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
-      writeText,
-    } as unknown as Clipboard);
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue(
+      new FakeClipboard(writeText),
+    );
     m.S.doc = pair();
     await run("mermaid");
     expect(writeText.mock.calls[0][0]).toMatch(/^flowchart LR\n/);
@@ -334,7 +334,7 @@ describe("io: 書き出しメニュー", () => {
   });
 
   describe("png", () => {
-    const ctx2d = { fillStyle: "", fillRect: vi.fn(), drawImage: vi.fn() };
+    const ctx2d = new FakeContext2D(document.createElement("canvas"));
     beforeEach(() => {
       m.S.doc = pair();
       vi.stubGlobal(
@@ -345,7 +345,7 @@ describe("io: 書き出しメニュー", () => {
         },
       );
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-        ctx2d as never,
+        ctx2d,
       );
       vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) =>
         cb(new Blob(["png"])),
@@ -368,7 +368,7 @@ describe("io: 書き出しメニュー", () => {
       await run("png");
       expect(m.S.toast.msg).toBe("PNG を作れませんでした");
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-        ctx2d as never,
+        ctx2d,
       );
       vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) =>
         cb(null),

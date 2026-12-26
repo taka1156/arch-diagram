@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { FakeClipboard } from "./fixtures/fakes";
 import { fresh } from "./fixtures/fresh";
 import type { Mods } from "./fixtures/fresh";
 
@@ -81,17 +82,17 @@ describe("util: ブラウザ", () => {
   });
   it("copyText：クリップボードに書けたら知らせる（文言は省略時「コピーしました」）", async () => {
     const writeText = vi.fn(() => Promise.resolve());
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
-      writeText,
-    } as unknown as Clipboard);
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue(
+      new FakeClipboard(writeText),
+    );
     await m.util.copyText("x");
     expect(writeText).toHaveBeenCalledWith("x");
     expect(m.S.toast.msg).toBe("コピーしました");
   });
   it("copyText：クリップボードが使えなければ textarea と execCommand で写し、textarea は消す", async () => {
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
-      writeText: () => Promise.reject(new Error("denied")),
-    } as unknown as Clipboard);
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue(
+      new FakeClipboard(() => Promise.reject(new Error("denied"))),
+    );
     const exec = vi.fn(() => {
       expect(document.querySelector("textarea")?.value).toBe("x");
       return true;
@@ -103,9 +104,9 @@ describe("util: ブラウザ", () => {
     expect(m.S.toast.msg).toBe("写しました");
   });
   it("copyText：execCommand も失敗したら写さずに知らせる", async () => {
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
-      writeText: () => Promise.reject(new Error("denied")),
-    } as unknown as Clipboard);
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue(
+      new FakeClipboard(() => Promise.reject(new Error("denied"))),
+    );
     Object.assign(document, {
       execCommand: () => {
         throw new Error("nope");

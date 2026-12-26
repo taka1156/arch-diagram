@@ -380,7 +380,8 @@ describe("actions: 設定", () => {
       nodes: [icon("a", 0, 0, { size: "l" }), frame("f", 0, 0)],
       edges: [],
     };
-    m.S.settings.iconSize = v as never;
+    // 型に無い値も入れて確かめる
+    Reflect.set(m.S.settings, "iconSize", v);
     m.actions.applyIconSizeToAll();
     const n = m.S.doc.nodes[0];
     assert(n?.type === "icon");

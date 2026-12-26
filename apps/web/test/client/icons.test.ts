@@ -16,8 +16,19 @@ import { fresh } from "./fixtures/fresh";
 import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
-const happyDOM = () =>
-  (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM;
+/** happy-dom の窓の操作（URL を変える） */
+const setURL = (url: string): void => {
+  const api = "happyDOM" in window ? window.happyDOM : undefined;
+  if (
+    typeof api !== "object" ||
+    api === null ||
+    !("setURL" in api) ||
+    typeof api.setURL !== "function"
+  ) {
+    throw new Error("happy-dom の環境で動かしてください");
+  }
+  api.setURL.call(api, url);
+};
 const href0 = location.href;
 const svgResponse = () => Promise.resolve(new Response("<svg/>"));
 
@@ -25,7 +36,7 @@ beforeEach(async () => {
   m = await fresh();
 });
 afterEach(() => {
-  happyDOM().setURL(href0);
+  setURL(href0);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -94,7 +105,7 @@ describe("icons: 書き出し用の読み込み", () => {
   });
   it("ファイルを直接開いているときは、Web サーバー経由で開くよう伝える", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("failed")));
-    happyDOM().setURL("file:///x/index.html");
+    setURL("file:///x/index.html");
     await expect(m.icons.loadAllIcons(["workers"])).rejects.toThrow(
       "Web サーバー経由",
     );

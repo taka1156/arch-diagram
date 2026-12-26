@@ -24,7 +24,15 @@ async function rpc(
     body: JSON.stringify({ jsonrpc: "2.0", id: ++seq, method, params }),
   });
   expect(res.status).toBe(200);
-  return (await res.json()) as { result?: any; error?: any };
+  const json: unknown = await res.json();
+  if (typeof json !== "object" || json === null) {
+    throw new Error("JSON-RPC の応答がオブジェクトではない");
+  }
+  const out: { result?: any; error?: any } = {
+    result: "result" in json ? json.result : undefined,
+    error: "error" in json ? json.error : undefined,
+  };
+  return out;
 }
 async function call(
   name: string,
