@@ -65,7 +65,9 @@ export function About() {
               <tr>
                 <td>GitHub のアイコン（Octicons 408 個）</td>
                 <td>
-                  <Ext href="https://github.com/primer/octicons">primer/octicons</Ext>
+                  <Ext href="https://github.com/primer/octicons">
+                    primer/octicons
+                  </Ext>
                   （@primer/octicons 19.43.0）
                 </td>
                 <td>
@@ -84,28 +86,32 @@ export function About() {
                   <br />
                   <span class="muted">
                     Next.js / Nuxt / Astro / React / Svelte / Solid / Lit / Web
-                    Components（webcomponents.org）/ Vite / Vitest / Storybook / Hono / Claude /
-                    Claude Code / Anthropic / Model Context Protocol / Gemini / TypeScript /
-                    JavaScript / Node.js / Deno / Bun / npm / pnpm / Renovate / Markdown / Mermaid /
+                    Components（webcomponents.org）/ Vite / Vitest / Storybook /
+                    Hono / Claude / Claude Code / Anthropic / Model Context
+                    Protocol / Gemini / TypeScript / JavaScript / Node.js / Deno
+                    / Bun / npm / pnpm / Renovate / Markdown / Mermaid /
                     draw.io（diagrams.net）/ HTML5 / CSS / PWA / WebAssembly
                   </span>
                 </td>
                 <td>
-                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>（simple-icons 16.39.0）
+                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>（simple-icons
+                  16.39.0）
                 </td>
                 <td>
                   CC0 1.0
                   <br />
                   （Storybook・JavaScript・Deno のアイコンは MIT）
                 </td>
-                <td>各ブランドの色のまま表示し、色は変えません（黒のロゴだけダーク表示で白）。</td>
+                <td>
+                  各ブランドの色のまま表示し、色は変えません（黒のロゴだけダーク表示で白）。
+                </td>
               </tr>
               <tr>
                 <td>Yarn のロゴ</td>
                 <td>
                   <Ext href={YARN_ASSETS}>yarnpkg/assets</Ext> のロゴを{" "}
-                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext> が単色にしたもの（simple-icons
-                  16.39.0）
+                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>{" "}
+                  が単色にしたもの（simple-icons 16.39.0）
                 </td>
                 <td>
                   <Ext href={CC_BY}>
@@ -122,9 +128,9 @@ export function About() {
               <tr>
                 <td>Vue.js のロゴ</td>
                 <td>
-                  <Ext href="https://github.com/vuejs/art">vuejs/art</Ext> のロゴを{" "}
-                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext> が単色にしたもの（simple-icons
-                  16.39.0）
+                  <Ext href="https://github.com/vuejs/art">vuejs/art</Ext>{" "}
+                  のロゴを <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>{" "}
+                  が単色にしたもの（simple-icons 16.39.0）
                 </td>
                 <td>
                   <Ext href={CC_BY_NC_SA}>
@@ -136,8 +142,9 @@ export function About() {
                 <td>
                   ブランドの色のまま表示し、色は変えません。
                   <strong>
-                    Vue.js のロゴを含む図は、営利目的では使えず、配布するときは同じ CC BY-NC-SA 4.0
-                    になります。
+                    Vue.js
+                    のロゴを含む図は、営利目的では使えず、配布するときは同じ CC
+                    BY-NC-SA 4.0 になります。
                   </strong>
                 </td>
               </tr>
@@ -163,12 +170,15 @@ export function About() {
           の名称とロゴは、それぞれの所有者の商標または登録商標です。上のライセンスは、名称・ロゴ・商標を使う権利までは与えません。
         </p>
         <p>
-          このツールでは、構成図の中でその製品・サービスを<strong>指し示すためだけに</strong>
+          このツールでは、構成図の中でその製品・サービスを
+          <strong>指し示すためだけに</strong>
           アイコンを使っています。このツールは、これらの企業・プロジェクトとは関係がなく、承認・後援を受けたものではありません。
         </p>
         <ul>
           <li>
-            <Ext href="https://www.cloudflare.com/trademark/">Cloudflare の商標ガイドライン</Ext>
+            <Ext href="https://www.cloudflare.com/trademark/">
+              Cloudflare の商標ガイドライン
+            </Ext>
           </li>
           <li>
             <Ext href="https://github.com/logos">GitHub Logos and Usage</Ext>
@@ -185,13 +195,20 @@ export function About() {
             </Ext>
           </li>
           <li>
-            <Ext href="https://www.typescriptlang.org/branding">TypeScript</Ext> /{" "}
-            <Ext href="https://nodejs.org/en/about/branding">Node.js</Ext> /{" "}
+            <Ext href="https://www.typescriptlang.org/branding">TypeScript</Ext>{" "}
+            / <Ext href="https://nodejs.org/en/about/branding">Node.js</Ext> /{" "}
             <Ext href="https://deno.com/brand">Deno</Ext> /{" "}
-            <Ext href="https://docs.npmjs.com/policies/logos-and-usage">npm</Ext> /{" "}
-            <Ext href="https://docs.renovatebot.com/logo-brand-guidelines">Renovate</Ext> /{" "}
-            <Ext href={YARN_ASSETS}>Yarn</Ext> /{" "}
-            <Ext href="https://github.com/webmaxru/progressive-web-apps-logo#readme">PWA</Ext>{" "}
+            <Ext href="https://docs.npmjs.com/policies/logos-and-usage">
+              npm
+            </Ext>{" "}
+            /{" "}
+            <Ext href="https://docs.renovatebot.com/logo-brand-guidelines">
+              Renovate
+            </Ext>{" "}
+            / <Ext href={YARN_ASSETS}>Yarn</Ext> /{" "}
+            <Ext href="https://github.com/webmaxru/progressive-web-apps-logo#readme">
+              PWA
+            </Ext>{" "}
             のブランドガイドライン
           </li>
           <li>
@@ -206,8 +223,9 @@ export function About() {
         <ul>
           <li>
             設定の「書き出す図にアイコンの出典を入れる」がオン（既定）なら、使ったアイコンの出典が図の右下に入ります（SVG
-            は説明文 <code>&lt;desc&gt;</code> にも、draw.io はテキストとして入ります）。Cloudflare
-            のアイコン（CC BY 4.0）、Yarn のロゴ（CC BY 4.0）、Vue.js のロゴ（CC BY-NC-SA
+            は説明文 <code>&lt;desc&gt;</code> にも、draw.io
+            はテキストとして入ります）。Cloudflare のアイコン（CC BY 4.0）、Yarn
+            のロゴ（CC BY 4.0）、Vue.js のロゴ（CC BY-NC-SA
             4.0）は出典の表示が必要なので、図を公開するときはオンのままにしてください。
           </li>
           <li>
@@ -215,21 +233,28 @@ export function About() {
             の条件（営利目的で使わない・配布するときは同じライセンスにする）に従ってください。業務の資料などで使うときは、Vue.js
             のロゴを外すか汎用アイコンに置き換えてください。
           </li>
-          <li>ロゴの色や形を変えたり、自分のサービスのロゴのように使ったりしないでください。</li>
+          <li>
+            ロゴの色や形を変えたり、自分のサービスのロゴのように使ったりしないでください。
+          </li>
           <li>Mermaid の書き出しにはアイコンは入りません（名前と線だけ）。</li>
         </ul>
 
         <h3>ライセンス文</h3>
         <ul>
           <li>
-            <a href={`${CF_DIR}/LICENSE`}>Cloudflare アイコン: CC BY 4.0 の全文</a> /{" "}
-            <a href={`${CF_DIR}/NOTICE.md`}>出典と注意書き（NOTICE.md）</a>
+            <a href={`${CF_DIR}/LICENSE`}>
+              Cloudflare アイコン: CC BY 4.0 の全文
+            </a>{" "}
+            / <a href={`${CF_DIR}/NOTICE.md`}>出典と注意書き（NOTICE.md）</a>
           </li>
           <li>
             <a href={LICENSE_URLS["octicons-license"]}>Octicons: MIT License</a>
           </li>
           <li>
-            <a href={LICENSE_URLS["simple-icons-license"]}>Simple Icons: CC0 1.0</a> /{" "}
+            <a href={LICENSE_URLS["simple-icons-license"]}>
+              Simple Icons: CC0 1.0
+            </a>{" "}
+            /{" "}
             <a href="icons/simple-icons/16.39.0/NOTICE.md">
               アイコンごとのライセンス（Vue.js: CC BY-NC-SA 4.0、Yarn: CC BY
               4.0、Storybook・JavaScript・Deno: MIT）
@@ -240,7 +265,11 @@ export function About() {
           </li>
         </ul>
         <p>
-          <button type="button" id="btnBackEditor" onClick={() => showTab("editor")}>
+          <button
+            type="button"
+            id="btnBackEditor"
+            onClick={() => showTab("editor")}
+          >
             ← エディターに戻る
           </button>
         </p>

@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 // ① アイコン：項目の見た目・絞り込み・Octicons 全件の開閉・キーボードでの追加。ドラッグは palette-drag.test.ts で見る
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { $, boot, flush, type Booted } from "./fixtures/boot";
 
 let m: Booted;
@@ -12,9 +19,11 @@ const search = async (q: string) => {
 };
 const item = (id: string) => $(`.pal-item[data-icon="${id}"]`);
 const visibleCats = () =>
-  [...document.querySelectorAll<HTMLElement>("#palList > .pal-cat:not(.pal-more-toggle)")].filter(
-    (c) => !c.hidden,
-  ).length;
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      "#palList > .pal-cat:not(.pal-more-toggle)",
+    ),
+  ].filter((c) => !c.hidden).length;
 
 beforeEach(async () => {
   m = await boot({ v: 1, doc: { nodes: [], edges: [] } });
@@ -38,10 +47,12 @@ describe("Palette: 項目の見た目", () => {
     expect(item(id).querySelector(".pi")!.className).toBe(expected);
   });
   it("ロゴだけ背景にブランドの色を入れる", () => {
-    expect(item("si-react").querySelector<HTMLElement>(".pi")!.style.backgroundColor).toBe(
-      "#61DAFB",
-    );
-    expect(item("workers").querySelector<HTMLElement>(".pi")!.style.backgroundColor).toBe("");
+    expect(
+      item("si-react").querySelector<HTMLElement>(".pi")!.style.backgroundColor,
+    ).toBe("#61DAFB");
+    expect(
+      item("workers").querySelector<HTMLElement>(".pi")!.style.backgroundColor,
+    ).toBe("");
   });
 });
 
@@ -76,7 +87,9 @@ describe("Palette: 絞り込みと Octicons 全件", () => {
 
 describe("Palette: 操作", () => {
   it("キーボードで押したら（detail 0）中央に追加し、マウスのクリックでは追加しない", async () => {
-    item("workers").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    item("workers").dispatchEvent(
+      new MouseEvent("click", { bubbles: true, detail: 1 }),
+    );
     expect(m.S.doc.nodes).toEqual([]);
     item("workers")
       .querySelector("span")!
@@ -84,14 +97,22 @@ describe("Palette: 操作", () => {
     expect(m.S.doc.nodes).toMatchObject([{ icon: "workers" }]);
   });
   it("項目の外をキーボードで押しても何もしない", () => {
-    $("#palList .pal-cat").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+    $("#palList .pal-cat").dispatchEvent(
+      new MouseEvent("click", { bubbles: true, detail: 0 }),
+    );
     expect(m.S.doc.nodes).toEqual([]);
   });
   it("項目の上では長押しのメニューを出さない", () => {
-    const onItem = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    const onItem = new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+    });
     item("workers").dispatchEvent(onItem);
     expect(onItem.defaultPrevented).toBe(true);
-    const outside = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    const outside = new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+    });
     $("#palList .pal-cat").dispatchEvent(outside);
     expect(outside.defaultPrevented).toBe(false);
   });

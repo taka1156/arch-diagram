@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 // ツールバー：接続・追加・削除・設定の開閉・書き出しメニュー・ファイルを開く
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { $, boot, flush, type Booted } from "./fixtures/boot";
 
 let m: Booted;
@@ -12,7 +19,12 @@ const click = async (s: string) => {
 beforeEach(async () => {
   m = await boot({
     v: 1,
-    doc: { nodes: [{ id: "a", type: "icon", icon: "workers", label: "", x: 0, y: 0 }], edges: [] },
+    doc: {
+      nodes: [
+        { id: "a", type: "icon", icon: "workers", label: "", x: 0, y: 0 },
+      ],
+      edges: [],
+    },
   });
 });
 afterEach(async () => {
@@ -53,7 +65,9 @@ describe("Toolbar", () => {
   it("書き出しメニューは区切り線をはさんで項目を並べる", () => {
     const body = $("#exportMenu .menu-body");
     expect(body.querySelectorAll("hr")).toHaveLength(3);
-    expect([...body.querySelectorAll("button")].map((b) => b.dataset.act)).toEqual([
+    expect(
+      [...body.querySelectorAll("button")].map((b) => b.dataset.act),
+    ).toEqual([
       "svg",
       "png",
       "drawio",
@@ -72,8 +86,14 @@ describe("Toolbar", () => {
     await click('#exportMenu button[data-act="open"]');
     expect(pick).toHaveBeenCalledOnce();
 
-    const file = new File([JSON.stringify({ v: 1, doc: { nodes: [], edges: [] } })], "a.json");
-    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    const file = new File(
+      [JSON.stringify({ v: 1, doc: { nodes: [], edges: [] } })],
+      "a.json",
+    );
+    Object.defineProperty(input, "files", {
+      value: [file],
+      configurable: true,
+    });
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await vi.waitFor(() => expect(m.S.toast.msg).toBe("読み込みました"));
     expect(m.S.doc.nodes).toEqual([]);

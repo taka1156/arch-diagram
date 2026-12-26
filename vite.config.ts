@@ -8,6 +8,8 @@ export default defineConfig({
   // テストがエディターの部品を読み込むとき virtual:icon-assets を解決する
   plugins: [iconAssets()],
   fmt: {
+    printWidth: 80,
+    sortImports: { newlinesBetween: false },
     ignorePatterns: [
       "**/dist/**",
       "apps/web/public/**",

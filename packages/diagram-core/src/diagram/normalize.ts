@@ -15,7 +15,10 @@ export interface NormalizeOptions {
   snap?: boolean;
 }
 
-export function normalizeNode(n: DiagramNode, opts: NormalizeOptions = {}): DiagramNode {
+export function normalizeNode(
+  n: DiagramNode,
+  opts: NormalizeOptions = {},
+): DiagramNode {
   const snap = opts.snap !== false;
   const r = (v: number) => (snap ? Math.round(v / GRID) * GRID : Math.round(v));
   const label = n.label ?? "";
@@ -34,7 +37,14 @@ export function normalizeNode(n: DiagramNode, opts: NormalizeOptions = {}): Diag
       return out;
     }
     case "text":
-      return { id: n.id, type: "text", label, size: n.size ?? "m", x: r(n.x), y: r(n.y) };
+      return {
+        id: n.id,
+        type: "text",
+        label,
+        size: n.size ?? "m",
+        x: r(n.x),
+        y: r(n.y),
+      };
     case "frame": {
       const out: DiagramNode = {
         id: n.id,
@@ -62,14 +72,23 @@ export const normalizeEdge = (e: DiagramEdge): DiagramEdge => ({
   route: e.route ?? "straight",
 });
 
-export const normalizeDoc = (doc: DiagramDoc, opts: NormalizeOptions = {}): DiagramDoc => ({
+export const normalizeDoc = (
+  doc: DiagramDoc,
+  opts: NormalizeOptions = {},
+): DiagramDoc => ({
   nodes: doc.nodes.map((n) => normalizeNode(n, opts)),
   edges: doc.edges.map(normalizeEdge),
 });
 
 /** 図ファイルの正規化。app・settings はそのまま引き継ぐ（view などエディター内部の項目は落とす） */
-export function normalizeFile(file: DiagramFile, opts: NormalizeOptions = {}): DiagramFile {
-  const out: DiagramFile = { v: SCHEMA_VERSION, doc: normalizeDoc(file.doc, opts) };
+export function normalizeFile(
+  file: DiagramFile,
+  opts: NormalizeOptions = {},
+): DiagramFile {
+  const out: DiagramFile = {
+    v: SCHEMA_VERSION,
+    doc: normalizeDoc(file.doc, opts),
+  };
   if (file.app) out.app = file.app;
   if (file.settings) out.settings = file.settings;
   return out;

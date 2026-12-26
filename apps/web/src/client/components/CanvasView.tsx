@@ -20,7 +20,12 @@ function IssueBox() {
     <div id="issueBox" role="alert" hidden={!box}>
       <div class="ib-head">
         <strong id="issueTitle">{box?.title ?? ""}</strong>
-        <button type="button" id="btnIssueClose" title="閉じる" onClick={closeIssues}>
+        <button
+          type="button"
+          id="btnIssueClose"
+          title="閉じる"
+          onClick={closeIssues}
+        >
           ✕
         </button>
       </div>
@@ -30,7 +35,9 @@ function IssueBox() {
             {i.message} <code>{i.code}</code>
           </li>
         ))}
-        {box && box.list.length > max ? <li>ほか {box.list.length - max} 件</li> : null}
+        {box && box.list.length > max ? (
+          <li>ほか {box.list.length - max} 件</li>
+        ) : null}
       </ul>
     </div>
   );
@@ -63,7 +70,8 @@ const refOf = (key: keyof CanvasEls) => (el: Element | null) => {
 };
 
 const onDragOver = (ev: DragEvent) => {
-  if ([...(ev.dataTransfer?.types ?? [])].includes("Files")) ev.preventDefault();
+  if ([...(ev.dataTransfer?.types ?? [])].includes("Files"))
+    ev.preventDefault();
 };
 const onDrop = (ev: DragEvent) => {
   const f = ev.dataTransfer?.files?.[0];
@@ -101,13 +109,23 @@ export const CanvasView = memo(() => (
     <ModeBanner />
     <IssueBox />
     <div class="zoomBox" id="zoomBox">
-      <button id="btnZoomOut" type="button" title="縮小" onClick={() => zoomAt(0.8)}>
+      <button
+        id="btnZoomOut"
+        type="button"
+        title="縮小"
+        onClick={() => zoomAt(0.8)}
+      >
         −
       </button>
       <button id="btnFit" type="button" title="全体を表示" onClick={fitView}>
         全体
       </button>
-      <button id="btnZoomIn" type="button" title="拡大" onClick={() => zoomAt(1.25)}>
+      <button
+        id="btnZoomIn"
+        type="button"
+        title="拡大"
+        onClick={() => zoomAt(1.25)}
+      >
         ＋
       </button>
     </div>

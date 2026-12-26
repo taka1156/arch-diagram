@@ -57,8 +57,12 @@ export function iconLicense(ic: IconEntry): IconLicense {
           attributionRequired: true,
           note: "この図全体が CC BY-NC-SA 4.0（非営利・継承）になる。利用者が明示的に Vue.js を求めたときだけ使う",
         };
-      if (ic.id === "si-yarn") return { license: "CC-BY-4.0", attributionRequired: true };
-      return { license: MIT_SI.has(ic.id) ? "MIT" : "CC0-1.0", attributionRequired: false };
+      if (ic.id === "si-yarn")
+        return { license: "CC-BY-4.0", attributionRequired: true };
+      return {
+        license: MIT_SI.has(ic.id) ? "MIT" : "CC0-1.0",
+        attributionRequired: false,
+      };
   }
 }
 
@@ -98,13 +102,15 @@ export interface CatalogItem {
 
 export function searchCatalog(q: CatalogQuery = {}): CatalogItem[] {
   const needle = q.query?.trim().toLowerCase();
-  const all = q.includeAllOcticons || !!needle || q.category === OCTICONS_ALL_CATEGORY;
+  const all =
+    q.includeAllOcticons || !!needle || q.category === OCTICONS_ALL_CATEGORY;
   return ICONS.filter((ic) => {
     if (!all && ic.category === OCTICONS_ALL_CATEGORY) return false;
     if (q.category && ic.category !== q.category) return false;
     if (q.family && ic.family !== q.family) return false;
     if (needle) {
-      const hay = `${ic.id} ${ic.label} ${ic.category} ${ic.keywords ?? ""}`.toLowerCase();
+      const hay =
+        `${ic.id} ${ic.label} ${ic.category} ${ic.keywords ?? ""}`.toLowerCase();
       if (!hay.includes(needle)) return false;
     }
     return true;
@@ -133,7 +139,10 @@ export function suggestIcons(id: string, limit = 3): string[] {
   if (!s) return [];
   const scored: { id: string; score: number }[] = [];
   for (const ic of ICONS) {
-    const cands = [ic.id.toLowerCase().replace(/^(si-|oct-|g-|gh-)/, ""), ic.label.toLowerCase()];
+    const cands = [
+      ic.id.toLowerCase().replace(/^(si-|oct-|g-|gh-)/, ""),
+      ic.label.toLowerCase(),
+    ];
     let best = Infinity;
     for (const c of cands) {
       if (c === s) best = 0;
@@ -159,7 +168,11 @@ function editDistance(a: string, b: string): number {
     dp[0] = i;
     for (let j = 1; j <= b.length; j++) {
       const tmp = dp[j]!;
-      dp[j] = Math.min(dp[j]! + 1, dp[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      dp[j] = Math.min(
+        dp[j]! + 1,
+        dp[j - 1]! + 1,
+        prev + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
       prev = tmp;
     }
   }

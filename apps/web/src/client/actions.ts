@@ -58,7 +58,11 @@ function restore(from: string[], to: string[]): void {
   if (prev === undefined) return;
   to.push(JSON.stringify(S.doc));
   S.doc = JSON.parse(prev);
-  if (S.sel && !(S.sel.kind === "node" ? nodeById(S.sel.id) : edgeById(S.sel.id))) S.sel = null;
+  if (
+    S.sel &&
+    !(S.sel.kind === "node" ? nodeById(S.sel.id) : edgeById(S.sel.id))
+  )
+    S.sel = null;
   S.pending = null;
   renderAll();
   save();
@@ -68,7 +72,10 @@ export const redo = (): void => restore(S.redoStack, S.undoStack);
 
 export const save = debounce(
   () =>
-    lsSet(STORAGE_KEY, JSON.stringify({ v: 1, doc: S.doc, settings: S.settings, view: S.view })),
+    lsSet(
+      STORAGE_KEY,
+      JSON.stringify({ v: 1, doc: S.doc, settings: S.settings, view: S.view }),
+    ),
   300,
 );
 
@@ -93,7 +100,10 @@ export function setInspectorClosed(closed: boolean): void {
 export function focusLabel(): void {
   openInspector();
   setTimeout(() => {
-    const el = document.getElementById("fLabel") as HTMLInputElement | HTMLTextAreaElement | null;
+    const el = document.getElementById("fLabel") as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | null;
     if (el) {
       el.focus();
       el.select();
@@ -114,7 +124,10 @@ export function closeExportMenu(): void {
 // 中央付近から、空いている場所を格子状に探す（横 6 個 → 次の行）
 function freeSpot(p: { x: number; y: number }): { x: number; y: number } {
   const busy = (x: number, y: number) =>
-    S.doc.nodes.some((n) => n.type !== "frame" && Math.abs(n.x - x) < 88 && Math.abs(n.y - y) < 88);
+    S.doc.nodes.some(
+      (n) =>
+        n.type !== "frame" && Math.abs(n.x - x) < 88 && Math.abs(n.y - y) < 88,
+    );
   const sx = GRID * 6,
     sy = GRID * 7;
   for (let i = 0; i < 600; i++) {
@@ -129,8 +142,16 @@ export function addIconNode(icon: string, at?: { x: number; y: number }): void {
   if (!ic) return;
   snapshot();
   const p = at ? { x: snapV(at.x), y: snapV(at.y) } : freeSpot(centerWorld());
-  const n: IconNode = { id: uid(), type: "icon", icon, label: ic.label, x: p.x, y: p.y };
-  if (S.settings.iconSize && S.settings.iconSize !== "m") n.size = S.settings.iconSize;
+  const n: IconNode = {
+    id: uid(),
+    type: "icon",
+    icon,
+    label: ic.label,
+    x: p.x,
+    y: p.y,
+  };
+  if (S.settings.iconSize && S.settings.iconSize !== "m")
+    n.size = S.settings.iconSize;
   S.doc.nodes.push(n);
   select({ kind: "node", id: n.id });
   save();
@@ -139,7 +160,14 @@ export function addIconNode(icon: string, at?: { x: number; y: number }): void {
 export function addText(): void {
   snapshot();
   const p = freeSpot(centerWorld());
-  const n: TextNode = { id: uid(), type: "text", label: "テキスト", size: "m", x: p.x, y: p.y };
+  const n: TextNode = {
+    id: uid(),
+    type: "text",
+    label: "テキスト",
+    size: "m",
+    x: p.x,
+    y: p.y,
+  };
   S.doc.nodes.push(n);
   select({ kind: "node", id: n.id });
   save();
@@ -189,7 +217,9 @@ export function deleteSelection(): void {
   snapshot();
   if (sel.kind === "node") {
     S.doc.nodes = S.doc.nodes.filter((n) => n.id !== sel.id);
-    S.doc.edges = S.doc.edges.filter((e) => e.from !== sel.id && e.to !== sel.id);
+    S.doc.edges = S.doc.edges.filter(
+      (e) => e.from !== sel.id && e.to !== sel.id,
+    );
   } else S.doc.edges = S.doc.edges.filter((e) => e.id !== sel.id);
   if (S.pending === sel.id) S.pending = null;
   S.sel = null;
@@ -247,7 +277,9 @@ export function applyIconSizeToAll(): void {
   renderScene();
   save();
   toast(
-    "すべてのアイコンを「" + (ICON_SIZE_OPTS.find((o) => o[0] === v)?.[1] ?? v) + "」にしました",
+    "すべてのアイコンを「" +
+      (ICON_SIZE_OPTS.find((o) => o[0] === v)?.[1] ?? v) +
+      "」にしました",
   );
 }
 

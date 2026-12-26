@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vite-plus/test";
 import { compressToEncodedURIComponent } from "lz-string";
+import { describe, expect, it } from "vite-plus/test";
 import {
   EXAMPLES,
   decodeDiagram,
@@ -12,7 +12,10 @@ describe("edit-url", () => {
   const f = EXAMPLES[1]!.diagram;
   it("encode → decode で元に戻る（v と doc だけを入れる）", () => {
     const withExtra = { ...f, settings: { credit: false } };
-    expect(decodeDiagram(encodeDiagram(withExtra))).toEqual({ v: 1, doc: f.doc });
+    expect(decodeDiagram(encodeDiagram(withExtra))).toEqual({
+      v: 1,
+      doc: f.doc,
+    });
   });
   it("URL にそのまま入る文字だけ", () => {
     expect(encodeDiagram(f)).toMatch(/^[A-Za-z0-9+\-$]+$/);

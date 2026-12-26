@@ -8,7 +8,10 @@ describe("schema: ノードの種類", () => {
     ["text", text("t", 0, 0), [false, false, true]],
     ["frame", frame("f", 0, 0, 96, 64), [true, false, false]],
   ];
-  it.each(table)("%s は isFrame / isIcon / isText のどれか1つだけが true", (_, n, expected) => {
-    expect([isFrame(n), isIcon(n), isText(n)]).toEqual(expected);
-  });
+  it.each(table)(
+    "%s は isFrame / isIcon / isText のどれか1つだけが true",
+    (_, n, expected) => {
+      expect([isFrame(n), isIcon(n), isText(n)]).toEqual(expected);
+    },
+  );
 });

@@ -29,10 +29,14 @@ const remarkLintAdrSections = lintRule(
 
     const first = all[0];
     if (!first || first.heading.depth !== 1)
-      file.message("最初の見出しは、タイトル（`# `）にしてください", first?.heading);
+      file.message(
+        "最初の見出しは、タイトル（`# `）にしてください",
+        first?.heading,
+      );
 
     for (const s of all)
-      if (s.content.length === 0) file.message(`「${s.title}」の中身がありません`, s.heading);
+      if (s.content.length === 0)
+        file.message(`「${s.title}」の中身がありません`, s.heading);
 
     const level2 = all.filter((s) => s.heading.depth === 2);
     /** ここまでに出た節の、決めた順での最大の位置 */
@@ -48,9 +52,13 @@ const remarkLintAdrSections = lintRule(
         );
         continue;
       }
-      if (seen.has(s.title)) file.message(`「${s.title}」が2回以上あります`, s.heading);
+      if (seen.has(s.title))
+        file.message(`「${s.title}」が2回以上あります`, s.heading);
       else if (at < last)
-        file.message(`「${s.title}」は「${specs[last]?.title}」より前に置いてください`, s.heading);
+        file.message(
+          `「${s.title}」は「${specs[last]?.title}」より前に置いてください`,
+          s.heading,
+        );
       seen.add(s.title);
       last = Math.max(last, at);
     }

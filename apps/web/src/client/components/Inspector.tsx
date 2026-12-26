@@ -46,11 +46,14 @@ function Seg<T extends string>(props: {
   );
 }
 
-const valueOf = (ev: Event): string => (ev.currentTarget as HTMLInputElement).value;
-const checkedOf = (ev: Event): boolean => (ev.currentTarget as HTMLInputElement).checked;
+const valueOf = (ev: Event): string =>
+  (ev.currentTarget as HTMLInputElement).value;
+const checkedOf = (ev: Event): boolean =>
+  (ev.currentTarget as HTMLInputElement).checked;
 
 /* ---------- 選んだものを変える（いま選んでいるものを、押した時点で引き直す） ---------- */
-const labelTarget = (): DiagramNode | DiagramEdge | undefined => selectedNode() ?? selectedEdge();
+const labelTarget = (): DiagramNode | DiagramEdge | undefined =>
+  selectedNode() ?? selectedEdge();
 const onLabelInput = (ev: Event) => {
   const t = labelTarget();
   if (!t) return;
@@ -144,7 +147,9 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
   return (
     <>
       <div class="field">
-        <label for="fLabel">{isText ? "テキスト" : "ラベル"}（改行できます）</label>
+        <label for="fLabel">
+          {isText ? "テキスト" : "ラベル"}（改行できます）
+        </label>
         <textarea
           id="fLabel"
           rows={2}
@@ -192,14 +197,22 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
         </button>
         <DelButton />
       </div>
-      <p class="hint">右側の ＋ をドラッグして別のアイコンに重ねても繋げられます。</p>
+      <p class="hint">
+        右側の ＋ をドラッグして別のアイコンに重ねても繋げられます。
+      </p>
     </>
   );
 }
 
 function EdgeForm({ e }: { e: DiagramEdge }) {
   const nm = (x: DiagramNode | undefined) =>
-    x ? (x.label || (x.type === "icon" ? iconOf(x.icon)?.label : "") || "?").split("\n")[0] : "?";
+    x
+      ? (
+          x.label ||
+          (x.type === "icon" ? iconOf(x.icon)?.label : "") ||
+          "?"
+        ).split("\n")[0]
+      : "?";
   return (
     <>
       <p class="hint" style="margin:0 0 8px">
@@ -306,7 +319,10 @@ function Swatches({
     </>
   );
 }
-function setFlag(k: keyof Pick<DiagramSettings, "snap" | "credit">, v: boolean): void {
+function setFlag(
+  k: keyof Pick<DiagramSettings, "snap" | "credit">,
+  v: boolean,
+): void {
   S.settings[k] = v;
   save();
 }
@@ -349,7 +365,10 @@ function SettingsForm() {
           <Swatches
             k="ghColor"
             colors={["#57606a", "#2563eb", "#8250df"]}
-            input={{ id: "fGhColor", value: st.ghColor === "auto" ? C.GH_AUTO_EXPORT : st.ghColor }}
+            input={{
+              id: "fGhColor",
+              value: st.ghColor === "auto" ? C.GH_AUTO_EXPORT : st.ghColor,
+            }}
           />
         </div>
         <span class="hint">
@@ -402,14 +421,20 @@ function SettingsForm() {
       <div class="field" style="margin-top:12px">
         <span class="lbl">操作</span>
         <ul class="ops">
-          <li>アイコンは左（スマホは下）からドラッグで置く。タップや上へのフリックで中央に追加</li>
           <li>
-            選んだアイコンの ＋ をドラッグして別のアイコンに重ねると線で繋がる。「🔗 接続」なら 2
+            アイコンは左（スマホは下）からドラッグで置く。タップや上へのフリックで中央に追加
+          </li>
+          <li>
+            選んだアイコンの ＋
+            をドラッグして別のアイコンに重ねると線で繋がる。「🔗 接続」なら 2
             つを順にタップ
           </li>
-          <li>何もないところをドラッグで移動、2 本指・Ctrl+ホイールで拡大縮小</li>
           <li>
-            選んだものをもう一度タップ（PC はダブルクリック）で名前などを編集。Delete で削除、Ctrl+Z
+            何もないところをドラッグで移動、2 本指・Ctrl+ホイールで拡大縮小
+          </li>
+          <li>
+            選んだものをもう一度タップ（PC
+            はダブルクリック）で名前などを編集。Delete で削除、Ctrl+Z
             で元に戻す、Ctrl+D で複製、矢印キーで少しずつ移動
           </li>
         </ul>
@@ -429,7 +454,10 @@ export function Inspector() {
     title = "② 枠";
     body = <FrameForm n={n} />;
   } else if (n) {
-    title = n.type === "text" ? "② テキスト" : "② " + (iconOf(n.icon)?.label ?? "アイコン");
+    title =
+      n.type === "text"
+        ? "② テキスト"
+        : "② " + (iconOf(n.icon)?.label ?? "アイコン");
     body = <NodeForm n={n} />;
   } else if (e) {
     title = "② 線";
@@ -439,7 +467,11 @@ export function Inspector() {
     body = <SettingsForm />;
   }
   return (
-    <aside id="inspector" aria-label="プロパティ" class={S.inspectorClosed ? "closed" : undefined}>
+    <aside
+      id="inspector"
+      aria-label="プロパティ"
+      class={S.inspectorClosed ? "closed" : undefined}
+    >
       <div class="insp-head">
         <h2 id="inspTitle">{title}</h2>
         <button

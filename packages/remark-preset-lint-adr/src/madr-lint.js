@@ -7,10 +7,16 @@ export const madrLintConfig = {
     "madr/metadata-format": "error",
     "madr/status-enum": [
       "error",
-      { values: ["提案中", "採用", "却下", "廃止", "置き換え済み"], prefixValues: [] },
+      {
+        values: ["提案中", "採用", "却下", "廃止", "置き換え済み"],
+        prefixValues: [],
+      },
     ],
     "madr/date-iso8601": "error",
-    "madr/filename-format": ["error", { pattern: "^[0-9]{4}-[a-z0-9-]+\\.md$" }],
+    "madr/filename-format": [
+      "error",
+      { pattern: "^[0-9]{4}-[a-z0-9-]+\\.md$" },
+    ],
     "madr/no-duplicate-numbering": "error",
     "madr/no-numbering-gap": "error",
     "madr/no-broken-links": "error",

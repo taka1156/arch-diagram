@@ -43,7 +43,10 @@ export function toast(msg: string): void {
   }, 2400);
 }
 
-export async function copyText(text: string, msg = "コピーしました"): Promise<void> {
+export async function copyText(
+  text: string,
+  msg = "コピーしました",
+): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
   } catch {

@@ -13,7 +13,10 @@ import {
 } from "../src/index";
 import { edge, frame, icon, text } from "./fixtures/build";
 
-const doc = (nodes: DiagramDoc["nodes"], edges: DiagramDoc["edges"] = []): DiagramDoc => ({
+const doc = (
+  nodes: DiagramDoc["nodes"],
+  edges: DiagramDoc["edges"] = [],
+): DiagramDoc => ({
   nodes,
   edges,
 });
@@ -47,18 +50,31 @@ describe("draw.io", () => {
       { dataOf },
     );
     expect(styleOf(xml, "cf")).toContain("strokeColor=#8c959f;fillColor=none;");
-    expect(styleOf(xml, "cg")).toContain("strokeColor=#2563eb;fillColor=#2563eb;");
-    expect(xml).toContain('<mxGeometry x="320" y="0" width="160" height="96" as="geometry"/>');
+    expect(styleOf(xml, "cg")).toContain(
+      "strokeColor=#2563eb;fillColor=#2563eb;",
+    );
+    expect(xml).toContain(
+      '<mxGeometry x="320" y="0" width="160" height="96" as="geometry"/>',
+    );
   });
   it("テキスト：文字の箱の大きさと文字サイズのセル", () => {
-    const xml = buildDrawio(doc([text("t", 0, 0, { label: "abcd", size: "l" })]), { dataOf });
+    const xml = buildDrawio(
+      doc([text("t", 0, 0, { label: "abcd", size: "l" })]),
+      { dataOf },
+    );
     expect(styleOf(xml, "ct")).toMatch(/^text;.*fontSize=20;/);
-    expect(xml).toContain('<mxGeometry x="-32" y="-19.5" width="64" height="39" as="geometry"/>');
+    expect(xml).toContain(
+      '<mxGeometry x="-32" y="-19.5" width="64" height="39" as="geometry"/>',
+    );
   });
   it("アイコン：48px × 倍率の画像セル", () => {
     const xml = buildDrawio(doc([icon("a", 0, 0, { size: "l" })]), { dataOf });
-    expect(styleOf(xml, "ca")).toMatch(/^shape=image;.*image=data:image\/svg\+xml,/);
-    expect(xml).toContain('<mxGeometry x="-36" y="-36" width="72" height="72" as="geometry"/>');
+    expect(styleOf(xml, "ca")).toMatch(
+      /^shape=image;.*image=data:image\/svg\+xml,/,
+    );
+    expect(xml).toContain(
+      '<mxGeometry x="-36" y="-36" width="72" height="72" as="geometry"/>',
+    );
   });
 
   const edges: [string, Record<string, unknown>, string[], string[]][] = [
@@ -69,7 +85,12 @@ describe("draw.io", () => {
       ["edgeStyle"],
     ],
     ["矢印なし", { arrow: "none" }, ["endArrow=none;startArrow=none;"], []],
-    ["両方の矢印", { arrow: "both" }, ["endArrow=classic;startArrow=classic;"], []],
+    [
+      "両方の矢印",
+      { arrow: "both" },
+      ["endArrow=classic;startArrow=classic;"],
+      [],
+    ],
     ["破線", { style: "dashed" }, ["dashed=1;"], []],
     ["カギ線", { route: "elbow" }, ["edgeStyle=orthogonalEdgeStyle;"], []],
   ];
@@ -80,7 +101,9 @@ describe("draw.io", () => {
   });
 
   it("ラベルは HTML にしてから XML の属性にエスケープする（改行は <br>）", () => {
-    const xml = buildDrawio(doc([icon("a", 0, 0, { label: "a&b\nc" })]), { dataOf });
+    const xml = buildDrawio(doc([icon("a", 0, 0, { label: "a&b\nc" })]), {
+      dataOf,
+    });
     expect(xml).toContain('value="a&amp;amp;b&lt;br&gt;c"');
   });
   it("出典：使った素材があれば右下にセル、credit: false や汎用アイコンだけなら出さない", () => {
@@ -93,23 +116,31 @@ describe("draw.io", () => {
     expect(xml).toContain(
       `<mxGeometry x="${b.x + b.w - 420}" y="${b.y + b.h + 12}" width="420" height="20"`,
     );
-    expect(buildDrawio(d, { dataOf, settings: { credit: false } })).not.toContain('id="credit"');
-    expect(buildDrawio(doc([icon("a", 0, 0, { icon: "g-user" })]), { dataOf })).not.toContain(
-      'id="credit"',
-    );
+    expect(
+      buildDrawio(d, { dataOf, settings: { credit: false } }),
+    ).not.toContain('id="credit"');
+    expect(
+      buildDrawio(doc([icon("a", 0, 0, { icon: "g-user" })]), { dataOf }),
+    ).not.toContain('id="credit"');
   });
 
   it("ライブラリは Cloudflare → GitHub → ロゴ → Octicons 全件 → 汎用の順（系統の中はカタログ順）", () => {
     const lib = buildDrawioLibrary({ dataOf });
     const body = lib.slice("<mxlibrary>".length, -"</mxlibrary>".length);
     expect(body).not.toContain("<");
-    const items = JSON.parse(body.replace(/&lt;/g, "<").replace(/&amp;/g, "&")) as {
+    const items = JSON.parse(
+      body.replace(/&lt;/g, "<").replace(/&amp;/g, "&"),
+    ) as {
       title: string;
     }[];
-    const labels = (pred: (ic: IconEntry) => boolean) => ICONS.filter(pred).map((ic) => ic.label);
+    const labels = (pred: (ic: IconEntry) => boolean) =>
+      ICONS.filter(pred).map((ic) => ic.label);
     expect(items.map((x) => x.title)).toEqual([
       ...labels((ic) => ic.family === "cloudflare"),
-      ...labels((ic) => ic.family === "octicons" && ic.category !== OCTICONS_ALL_CATEGORY),
+      ...labels(
+        (ic) =>
+          ic.family === "octicons" && ic.category !== OCTICONS_ALL_CATEGORY,
+      ),
       ...labels((ic) => ic.family === "simple-icons"),
       ...labels((ic) => ic.category === OCTICONS_ALL_CATEGORY),
       ...labels((ic) => ic.family === "generic"),
@@ -152,11 +183,17 @@ describe("Mermaid", () => {
   });
 
   it('ラベルの " は #quot;、改行は <br/>', () => {
-    expect(toMermaid(pair({ label: 'x"y\nz' }))).toContain('    n1 -->|"x#quot;y<br/>z"| n2');
+    expect(toMermaid(pair({ label: 'x"y\nz' }))).toContain(
+      '    n1 -->|"x#quot;y<br/>z"| n2',
+    );
   });
   it("ラベルが無ければ、アイコンはカタログの名前、無いアイコンは代わりのアイコンの名前、枠は「グループ」", () => {
     const out = toMermaid(
-      doc([icon("a", 0, 0), icon("b", 160, 0, { icon: "nope" }), frame("f", 320, 0, 160, 96)]),
+      doc([
+        icon("a", 0, 0),
+        icon("b", 160, 0, { icon: "nope" }),
+        frame("f", 320, 0, 160, 96),
+      ]),
     );
     expect(out).toContain('n1["Workers"]');
     expect(out).toContain(`n2["${getIcon("g-cloud")!.label}"]`);
@@ -178,7 +215,10 @@ describe("Mermaid", () => {
   });
   it("ラベルの無いテキストノードは空の文字列", () => {
     const out = toMermaid(
-      doc([text("t", 0, 0, { label: "" }), icon("a", 160, 0)], [edge("e", "t", "a")]),
+      doc(
+        [text("t", 0, 0, { label: "" }), icon("a", 160, 0)],
+        [edge("e", "t", "a")],
+      ),
     );
     expect(out).toContain('    n1[""]');
   });
@@ -206,8 +246,13 @@ describe("Mermaid", () => {
   });
   it("同じ親の中は x の小さい順、x が同じなら y の小さい順", () => {
     const out = toMermaid(
-      doc([icon("d", 0, 160, { label: "Down" }), icon("u", 0, 0, { label: "Up" })]),
+      doc([
+        icon("d", 0, 160, { label: "Down" }),
+        icon("u", 0, 0, { label: "Up" }),
+      ]),
     );
-    expect(out).toBe(["flowchart LR", '    n1["Up"]', '    n2["Down"]', ""].join("\n"));
+    expect(out).toBe(
+      ["flowchart LR", '    n1["Up"]', '    n2["Down"]', ""].join("\n"),
+    );
   });
 });

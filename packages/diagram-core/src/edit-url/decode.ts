@@ -13,7 +13,9 @@ export function editPayloadFromHash(hash: string): string | null {
 export function decodeDiagram(payload: string): unknown {
   const json = decompressFromEncodedURIComponent(payload);
   if (!json)
-    throw new Error("編集URLの図を展開できませんでした（URL が途中で切れている可能性があります）");
+    throw new Error(
+      "編集URLの図を展開できませんでした（URL が途中で切れている可能性があります）",
+    );
   try {
     return JSON.parse(json);
   } catch {

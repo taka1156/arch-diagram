@@ -11,7 +11,8 @@ export async function boot(saved?: unknown): Promise<Booted> {
   const m = await fresh();
   const { mount } = await import("../../../src/client/main");
   // await のあとに書く（前のテストが予約した保存に上書きされないように）
-  if (saved !== undefined) localStorage.setItem("webtools:cf_diagram", JSON.stringify(saved));
+  if (saved !== undefined)
+    localStorage.setItem("webtools:cf_diagram", JSON.stringify(saved));
   vi.stubGlobal("confirm", () => true);
   const root = document.createElement("div");
   root.id = "app";

@@ -6,13 +6,23 @@ export const icon = (
   x: number,
   y: number,
   extra: Record<string, unknown> = {},
-): DiagramNode => ({ id, type: "icon", icon: "workers", label: "", x, y, ...extra }) as DiagramNode;
+): DiagramNode =>
+  ({
+    id,
+    type: "icon",
+    icon: "workers",
+    label: "",
+    x,
+    y,
+    ...extra,
+  }) as DiagramNode;
 export const text = (
   id: string,
   x: number,
   y: number,
   extra: Record<string, unknown> = {},
-): DiagramNode => ({ id, type: "text", label: "T", x, y, ...extra }) as DiagramNode;
+): DiagramNode =>
+  ({ id, type: "text", label: "T", x, y, ...extra }) as DiagramNode;
 export const frame = (
   id: string,
   x: number,
@@ -20,7 +30,8 @@ export const frame = (
   w: number,
   h: number,
   extra: Record<string, unknown> = {},
-): DiagramNode => ({ id, type: "frame", label: "", x, y, w, h, ...extra }) as DiagramNode;
+): DiagramNode =>
+  ({ id, type: "frame", label: "", x, y, w, h, ...extra }) as DiagramNode;
 export const edge = (
   id: string,
   from: string,

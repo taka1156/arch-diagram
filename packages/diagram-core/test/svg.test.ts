@@ -29,7 +29,10 @@ import {
 } from "../src/index";
 import { edge, frame, icon, text } from "./fixtures/build";
 
-const doc = (nodes: DiagramDoc["nodes"], edges: DiagramDoc["edges"] = []): DiagramDoc => ({
+const doc = (
+  nodes: DiagramDoc["nodes"],
+  edges: DiagramDoc["edges"] = [],
+): DiagramDoc => ({
   nodes,
   edges,
 });
@@ -68,7 +71,9 @@ describe("svg: 色と部品", () => {
     expect(tintFilter("t", "#123456")).toContain('flood-color="#123456"');
     expect(tintFilter("t", '"x')).toContain('flood-color="&quot;x"');
     // var( で始まっていても、後ろに HTML が続く値はエスケープする
-    expect(tintFilter("t", 'var(--x)"/><image onerror="alert(1)"/>')).not.toContain("<image");
+    expect(
+      tintFilter("t", 'var(--x)"/><image onerror="alert(1)"/>'),
+    ).not.toContain("<image");
     expect(tintFilter("t", "#123456")).toMatch(/^<filter id="t"/);
   });
 
@@ -95,18 +100,31 @@ describe("svg: 色と部品", () => {
   });
 
   it("ghColorExport：auto は固定色、それ以外は指定色", () => {
-    expect(ghColorExport({ iconColor: "", genericColor: "", ghColor: "auto" })).toBe("#1f2328");
-    expect(ghColorExport({ iconColor: "", genericColor: "", ghColor: "#333333" })).toBe("#333333");
+    expect(
+      ghColorExport({ iconColor: "", genericColor: "", ghColor: "auto" }),
+    ).toBe("#1f2328");
+    expect(
+      ghColorExport({ iconColor: "", genericColor: "", ghColor: "#333333" }),
+    ).toBe("#333333");
   });
 
-  const s = { iconColor: "#111111", genericColor: "#222222", ghColor: "#333333" };
+  const s = {
+    iconColor: "#111111",
+    genericColor: "#222222",
+    ghColor: "#333333",
+  };
   const colors: [string, string, typeof s, string][] = [
     ["Cloudflare は iconColor", "workers", s, "#111111"],
     ["汎用は genericColor", "g-user", s, "#222222"],
     ["ロゴはブランド色", "si-react", s, "#61DAFB"],
     ["GitHub のロゴは黒", "gh-github", s, "#000000"],
     ["GitHub のアイコンは ghColor", "gh-actions", s, "#333333"],
-    ["GitHub のアイコンで ghColor が auto", "gh-actions", { ...s, ghColor: "auto" }, "#1f2328"],
+    [
+      "GitHub のアイコンで ghColor が auto",
+      "gh-actions",
+      { ...s, ghColor: "auto" },
+      "#1f2328",
+    ],
   ];
   it.each(colors)("exportColorOf：%s", (_, id, st, expected) => {
     expect(exportColorOf(getIcon(id)!, st)).toBe(expected);
@@ -117,7 +135,9 @@ describe("svg: 色と部品", () => {
     const screen = tintDefs(auto, "screen");
     expect(floodOf(screen, "tint-cf")).toBe('flood-color="#111111"');
     expect(floodOf(screen, "tint-gen")).toBe('flood-color="#222222"');
-    expect(floodOf(screen, "tint-gh")).toBe('flood-color="currentColor" style="color:var(--text)"');
+    expect(floodOf(screen, "tint-gh")).toBe(
+      'flood-color="currentColor" style="color:var(--text)"',
+    );
     expect(floodOf(screen, "tint-logo")).toBe(
       'flood-color="currentColor" style="color:var(--logo)"',
     );
@@ -133,13 +153,18 @@ describe("svg: 色と部品", () => {
     expect(floodOf(exp, "tint-si-nextdotjs")).toBe('flood-color="#000000"');
   });
   it("tintDefs：ghColor を指定すれば画面でもその色", () => {
-    expect(floodOf(tintDefs(s, "screen"), "tint-gh")).toBe('flood-color="#333333"');
+    expect(floodOf(tintDefs(s, "screen"), "tint-gh")).toBe(
+      'flood-color="#333333"',
+    );
   });
 });
 
 describe("svg: 枠", () => {
   it("画面・未選択：当たり判定あり、リサイズなし。色・見出しが無ければ既定の色で見出しなし", () => {
-    const svg = drawFrame(frame("f", 0, 0, 160, 96) as FrameNode, ctx({ selectedId: "x" }));
+    const svg = drawFrame(
+      frame("f", 0, 0, 160, 96) as FrameNode,
+      ctx({ selectedId: "x" }),
+    );
     expect(svg).toContain('class="frame"');
     expect(svg).toContain('class="f-hit"');
     expect(svg).not.toContain("f-resize");
@@ -148,12 +173,18 @@ describe("svg: 枠", () => {
     expect(svg).toContain('fill="none"');
   });
   it("画面・選択中：リサイズのつまみ。色・塗り・見出しを使う", () => {
-    const f = frame("f", 0, 0, 160, 96, { label: "L", color: "#2563eb", fill: true }) as FrameNode;
+    const f = frame("f", 0, 0, 160, 96, {
+      label: "L",
+      color: "#2563eb",
+      fill: true,
+    }) as FrameNode;
     const svg = drawFrame(f, ctx({ selectedId: "f" }));
     expect(svg).toContain('class="frame sel"');
     expect(svg).toContain('class="f-resize"');
     expect(svg).toContain('fill="#2563eb"');
-    expect(svg).toMatch(/<text class="f-label" x="12" y="22" fill="#2563eb">L<\/text>/);
+    expect(svg).toMatch(
+      /<text class="f-label" x="12" y="22" fill="#2563eb">L<\/text>/,
+    );
   });
   it("書き出し：選択・当たり判定・リサイズを出さず、見出しに文字の大きさを入れる", () => {
     const f = frame("f", 0, 0, 160, 96, { label: "L" }) as FrameNode;
@@ -170,7 +201,9 @@ describe("svg: ノード", () => {
     const svg = drawNode(text("t", 0, 0, { label: "a\nb" }) as TextNode, ctx());
     expect(svg).toContain('class="node text"');
     expect(svg).toContain('class="t-box"');
-    expect(svg).toContain('<tspan x="0" dy="0">a</tspan><tspan x="0" dy="20.25">b</tspan>');
+    expect(svg).toContain(
+      '<tspan x="0" dy="0">a</tspan><tspan x="0" dy="20.25">b</tspan>',
+    );
   });
   it("テキスト・書き出し：背景の箱なし、文字色と大きさを入れる", () => {
     const svg = drawNode(text("t", 0, 0) as TextNode, ctx({ export: true }));
@@ -180,11 +213,19 @@ describe("svg: ノード", () => {
 
   const classes: [string, Partial<DrawContext>, string][] = [
     ["状態なし", {}, "node icon"],
-    ["ほかのノードを選択中", { selectedId: "b", pendingId: "b", hoverId: "b" }, "node icon"],
+    [
+      "ほかのノードを選択中",
+      { selectedId: "b", pendingId: "b", hoverId: "b" },
+      "node icon",
+    ],
     ["選択中", { selectedId: "a" }, "node icon sel"],
     ["接続の始点", { pendingId: "a" }, "node icon pending"],
     ["ホバー中", { hoverId: "a" }, "node icon hover"],
-    ["すべて", { selectedId: "a", pendingId: "a", hoverId: "a" }, "node icon sel pending hover"],
+    [
+      "すべて",
+      { selectedId: "a", pendingId: "a", hoverId: "a" },
+      "node icon sel pending hover",
+    ],
     [
       "書き出しは状態を出さない",
       { export: true, selectedId: "a", pendingId: "a", hoverId: "a" },
@@ -192,31 +233,42 @@ describe("svg: ノード", () => {
     ],
   ];
   it.each(classes)("アイコンの class：%s", (_, o, expected) => {
-    expect(drawNode(icon("a", 0, 0) as IconNode, ctx(o))).toContain(`class="${expected}"`);
+    expect(drawNode(icon("a", 0, 0) as IconNode, ctx(o))).toContain(
+      `class="${expected}"`,
+    );
   });
 
   it("アイコンの画像は hrefOf の URL と系統の色付け。無いアイコンは代わりのアイコン", () => {
     expect(drawNode(icon("a", 0, 0) as IconNode, ctx())).toContain(
       'href="/i/workers.svg" x="-20" y="-20" width="40" height="40" filter="url(#tint-cf)"',
     );
-    expect(drawNode(icon("a", 0, 0, { icon: "nope" }) as IconNode, ctx())).toContain(
+    expect(
+      drawNode(icon("a", 0, 0, { icon: "nope" }) as IconNode, ctx()),
+    ).toContain(
       'href="/i/g-cloud.svg" x="-20" y="-20" width="40" height="40" filter="url(#tint-gen)"',
     );
   });
   it("アイコンのカードは大きさで変わり、角丸は 1.5 倍で頭打ち", () => {
-    expect(drawNode(icon("a", 0, 0, { size: "s" }) as IconNode, ctx())).toContain(
-      'x="-24" y="-24" width="48" height="48" rx="9"',
-    );
-    expect(drawNode(icon("a", 0, 0, { size: "xl" }) as IconNode, ctx())).toContain(
-      'x="-64" y="-64" width="128" height="128" rx="18"',
-    );
+    expect(
+      drawNode(icon("a", 0, 0, { size: "s" }) as IconNode, ctx()),
+    ).toContain('x="-24" y="-24" width="48" height="48" rx="9"');
+    expect(
+      drawNode(icon("a", 0, 0, { size: "xl" }) as IconNode, ctx()),
+    ).toContain('x="-64" y="-64" width="128" height="128" rx="18"');
   });
   it("アイコンのラベル：無ければ出さない。書き出しは文字色と大きさを入れる", () => {
-    expect(drawNode(icon("a", 0, 0) as IconNode, ctx())).not.toContain("n-label");
-    expect(drawNode(icon("a", 0, 0, { label: "W" }) as IconNode, ctx())).toContain(
+    expect(drawNode(icon("a", 0, 0) as IconNode, ctx())).not.toContain(
+      "n-label",
+    );
+    expect(
+      drawNode(icon("a", 0, 0, { label: "W" }) as IconNode, ctx()),
+    ).toContain(
       '<text class="n-label" text-anchor="middle" y="50"><tspan x="0" dy="0">W</tspan></text>',
     );
-    const svg = drawNode(icon("a", 0, 0, { label: "W" }) as IconNode, ctx({ export: true }));
+    const svg = drawNode(
+      icon("a", 0, 0, { label: "W" }) as IconNode,
+      ctx({ export: true }),
+    );
     expect(svg).toContain(
       '<text class="n-label" text-anchor="middle" y="50" fill="#1f2328" font-size="12">',
     );
@@ -235,7 +287,12 @@ describe("svg: 線", () => {
   });
   it("ラベル：無ければ出さない。中点に置き、書き出しは板を白で塗る", () => {
     expect(drawEdge(edge("e", "a", "b"), nodeOf, ctx(), "label")).toBe("");
-    const screen = drawEdge(edge("e", "a", "b", { label: "L" }), nodeOf, ctx(), "label");
+    const screen = drawEdge(
+      edge("e", "a", "b", { label: "L" }),
+      nodeOf,
+      ctx(),
+      "label",
+    );
     expect(screen).toMatch(
       /^<g transform="translate\(100 0\)"><rect class="e-plate"[^>]*rx="4"\/>/,
     );
@@ -249,7 +306,13 @@ describe("svg: 線", () => {
     expect(exp).toContain('fill="#1f2328" font-size="11"');
   });
 
-  const lines: [string, Record<string, unknown>, Partial<DrawContext>, string[], string[]][] = [
+  const lines: [
+    string,
+    Record<string, unknown>,
+    Partial<DrawContext>,
+    string[],
+    string[],
+  ][] = [
     [
       "矢印の省略は終点だけ",
       {},
@@ -270,7 +333,11 @@ describe("svg: 線", () => {
       "選択中は選択色の矢印",
       { arrow: "both" },
       { selectedId: "e" },
-      ['class="edge sel"', 'marker-end="url(#arrowSel)"', 'marker-start="url(#arrowSel)"'],
+      [
+        'class="edge sel"',
+        'marker-end="url(#arrowSel)"',
+        'marker-start="url(#arrowSel)"',
+      ],
       [],
     ],
     [
@@ -301,17 +368,36 @@ describe("svg: 線", () => {
 describe("svg: 図全体", () => {
   it("drawLayers：枠は大きい順、線はすべての線のあとにラベル、ノードは枠を含めない", () => {
     const d = doc(
-      [frame("s", 0, 0, 96, 64), icon("a", 0, 0), frame("B", 0, 0, 320, 192), icon("b", 200, 0)],
-      [edge("e1", "a", "b", { label: "x" }), edge("e2", "b", "a", { label: "y" })],
+      [
+        frame("s", 0, 0, 96, 64),
+        icon("a", 0, 0),
+        frame("B", 0, 0, 320, 192),
+        icon("b", 200, 0),
+      ],
+      [
+        edge("e1", "a", "b", { label: "x" }),
+        edge("e2", "b", "a", { label: "y" }),
+      ],
     );
     const l = drawLayers(d, ctx());
-    expect([...l.frames.matchAll(/data-id="(\w+)"/g)].map((m) => m[1])).toEqual(["B", "s"]);
-    expect(l.edges.lastIndexOf('class="e-line"')).toBeLessThan(l.edges.indexOf('class="e-plate"'));
+    expect([...l.frames.matchAll(/data-id="(\w+)"/g)].map((m) => m[1])).toEqual(
+      ["B", "s"],
+    );
+    expect(l.edges.lastIndexOf('class="e-line"')).toBeLessThan(
+      l.edges.indexOf('class="e-plate"'),
+    );
     expect(l.edges.match(/class="e-plate"/g)).toHaveLength(2);
-    expect([...l.nodes.matchAll(/data-id="(\w+)"/g)].map((m) => m[1])).toEqual(["a", "b"]);
+    expect([...l.nodes.matchAll(/data-id="(\w+)"/g)].map((m) => m[1])).toEqual([
+      "a",
+      "b",
+    ]);
   });
   it("usedIconIds：アイコンノードだけ、無いアイコンは代わりのアイコン", () => {
-    const d = doc([icon("a", 0, 0), icon("b", 160, 0, { icon: "nope" }), text("t", 0, 160)]);
+    const d = doc([
+      icon("a", 0, 0),
+      icon("b", 160, 0, { icon: "nope" }),
+      text("t", 0, 160),
+    ]);
     expect(usedIconIds(d)).toEqual(["workers", "g-cloud"]);
   });
   it("coloredIconSvg：書き出し色で塗り、大きさは既定 48", () => {
@@ -346,7 +432,9 @@ describe("svg: 書き出し", () => {
     expect(svg.match(/class="node icon"/g)).toHaveLength(5);
   });
   it("credit: false なら出典を入れない", () => {
-    expect(buildExportSvg(ex, { dataOf, settings: { credit: false } }).svg).not.toContain("<desc>");
+    expect(
+      buildExportSvg(ex, { dataOf, settings: { credit: false } }).svg,
+    ).not.toContain("<desc>");
   });
   it("空の図は書き出せない", () => {
     expect(() => buildExportSvg(doc([]), { dataOf })).toThrow("図が空です");

@@ -15,7 +15,14 @@ import {
   closeExportMenu,
   undo,
 } from "./actions";
-import { applyView, clampK, fitView, moveGroup, renderDefs, renderScene } from "./canvas";
+import {
+  applyView,
+  clampK,
+  fitView,
+  moveGroup,
+  renderDefs,
+  renderScene,
+} from "./canvas";
 import { PROBES, applyPaletteColors } from "./icons";
 import { checkInput, dropNote, openFromHash, showIssues } from "./io";
 import { installPaletteDrag } from "./palette-drag";
@@ -25,7 +32,11 @@ import { debounce, isNarrow, lsGet, lsSet, replaceUrl, toast } from "./util";
 /* ---------- テーマ（自動 / ライト / ダーク） ---------- */
 const THEME_KEY = "webtools:theme";
 const THEMES: Theme[] = ["auto", "light", "dark"];
-const NEXT_THEME: Record<Theme, Theme> = { auto: "light", light: "dark", dark: "auto" };
+const NEXT_THEME: Record<Theme, Theme> = {
+  auto: "light",
+  light: "dark",
+  dark: "auto",
+};
 export const THEME_LABEL: Record<Theme, string> = {
   auto: "🌓 自動",
   light: "☀️ ライト",
@@ -83,7 +94,8 @@ const tourSteps = (): DriveStep[] => [
     element: "#btnConnect",
     popover: {
       title: "🔗 接続モード",
-      description: "スマホ向け。オンにして 2 つのアイコンを順にタップすると線で繋がります。",
+      description:
+        "スマホ向け。オンにして 2 つのアイコンを順にタップすると線で繋がります。",
       side: "bottom",
       align: "start",
     },
@@ -151,7 +163,10 @@ const tourSteps = (): DriveStep[] => [
 export async function runTour(): Promise<void> {
   let driver: typeof import("driver.js").driver;
   try {
-    [{ driver }] = await Promise.all([import("driver.js"), import("driver.js/dist/driver.css")]);
+    [{ driver }] = await Promise.all([
+      import("driver.js"),
+      import("driver.js/dist/driver.css"),
+    ]);
   } catch {
     toast("ツアーの読み込みに失敗しました");
     return;
@@ -176,7 +191,9 @@ const ARROWS: Record<string, [number, number]> = {
 };
 function onKeyDown(ev: KeyboardEvent): void {
   const target = ev.target as Element | null;
-  const typing = target?.closest?.("input, textarea, select, [contenteditable]");
+  const typing = target?.closest?.(
+    "input, textarea, select, [contenteditable]",
+  );
   if (ev.key === "Escape") {
     if (typing) {
       (target as HTMLElement).blur();
@@ -217,7 +234,8 @@ function onKeyDown(ev: KeyboardEvent): void {
     return;
   }
   const dir = ARROWS[ev.key];
-  const n = dir && S.sel && S.sel.kind === "node" ? nodeById(S.sel.id) : undefined;
+  const n =
+    dir && S.sel && S.sel.kind === "node" ? nodeById(S.sel.id) : undefined;
   if (dir && n) {
     ev.preventDefault();
     const st = ev.shiftKey ? C.GRID * 4 : C.GRID;
@@ -235,7 +253,9 @@ function onKeyDown(ev: KeyboardEvent): void {
 // 初期図は core の作例の1件目（既存エディターの初期図と同じ）
 const sampleDoc = () => {
   const ex = C.getExample("cloudflare-basic");
-  return ex ? C.normalizeDoc(ex.diagram.doc, { snap: false }) : { nodes: [], edges: [] };
+  return ex
+    ? C.normalizeDoc(ex.diagram.doc, { snap: false })
+    : { nodes: [], edges: [] };
 };
 
 /** App を描いたあとに1回呼ぶ。戻り値で document・window に付けたリスナーを外す（テスト・HMR 用） */
@@ -249,7 +269,8 @@ export function start(): () => void {
   document.addEventListener(
     "pointerdown",
     (ev) => {
-      if (!(ev.target as Element | null)?.closest?.("#exportMenu")) closeExportMenu();
+      if (!(ev.target as Element | null)?.closest?.("#exportMenu"))
+        closeExportMenu();
     },
     { signal },
   );
@@ -273,7 +294,10 @@ export function start(): () => void {
   );
   installPaletteDrag(signal);
 
-  let saved: { settings?: Partial<typeof S.settings>; view?: Partial<typeof S.view> } | null = null;
+  let saved: {
+    settings?: Partial<typeof S.settings>;
+    view?: Partial<typeof S.view>;
+  } | null = null;
   try {
     saved = JSON.parse(lsGet(STORAGE_KEY, "null"));
   } catch {
@@ -283,8 +307,13 @@ export function start(): () => void {
   S.doc = r && r.doc ? r.doc : sampleDoc();
   // 図が壊れていても設定は引き継ぐので、空の図に載せて設定だけを検査する
   if (saved && saved.settings) {
-    const checked = checkInput({ v: 1, doc: { nodes: [], edges: [] }, settings: saved.settings });
-    if (checked.doc) S.settings = { ...C.DEFAULT_SETTINGS, ...checked.settings };
+    const checked = checkInput({
+      v: 1,
+      doc: { nodes: [], edges: [] },
+      settings: saved.settings,
+    });
+    if (checked.doc)
+      S.settings = { ...C.DEFAULT_SETTINGS, ...checked.settings };
   }
   applyPaletteColors();
   renderAll();
@@ -299,7 +328,11 @@ export function start(): () => void {
   const fromUrl = openFromHash({ ask: !!(r && r.doc) });
   const v = saved?.view;
   if (!fromUrl && v && Number.isFinite(Number(v.k))) {
-    S.view = { x: Number(v.x) || 0, y: Number(v.y) || 0, k: clampK(Number(v.k)) };
+    S.view = {
+      x: Number(v.x) || 0,
+      y: Number(v.y) || 0,
+      k: clampK(Number(v.k)),
+    };
     applyView();
   } else if (!fromUrl) requestAnimationFrame(fitView);
   if (location.hash === "#about") showTab("about");
@@ -307,7 +340,8 @@ export function start(): () => void {
   // アイコンの読み込み失敗を画面に出す（無言で壊れない）
   for (const src of PROBES) {
     const probe = new Image();
-    probe.onerror = () => toast("アイコンの読み込みに失敗しました（" + src + "）");
+    probe.onerror = () =>
+      toast("アイコンの読み込みに失敗しました（" + src + "）");
     probe.src = src;
   }
 

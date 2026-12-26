@@ -1,6 +1,9 @@
 import { remark } from "remark";
 import { describe, expect, it } from "vite-plus/test";
-import preset, { remarkLintAdrDecision, remarkLintAdrSections } from "../src/index.js";
+import preset, {
+  remarkLintAdrDecision,
+  remarkLintAdrSections,
+} from "../src/index.js";
 
 const lint = async (md: string): Promise<string[]> =>
   (await remark().use(preset).process(md)).messages.map((m) => m.reason);
@@ -10,7 +13,8 @@ const parts = {
   title: "# 図はD1に保存する",
   context: "## 状況\n\n保存先を決める必要がある。",
   options: "## 検討した案\n\n* D1：Cloudflare 内で完結する\n* Neon",
-  decision: "## 決定\n\n選んだ案: 「D1」。理由: Cloudflare 内で完結するため。\n\n* 1枚を1行にする",
+  decision:
+    "## 決定\n\n選んだ案: 「D1」。理由: Cloudflare 内で完結するため。\n\n* 1枚を1行にする",
   result: "## 結果\n\n* 依存が増える",
 };
 /** 正しい ADR の一部を差し替える。空文字にすると、その部分を除く */
@@ -25,16 +29,24 @@ describe("プリセット", () => {
     expect(await lint(adr({ meta: "" }))).toEqual([]);
   });
   it("箇条書きが * でない・タイトルが2つあると指摘する", async () => {
-    expect(await lint(adr({ result: "## 結果\n\n- 依存が増える" }))).toHaveLength(1);
     expect(
-      await lint(adr({ result: "## 結果\n\n* 依存が増える\n\n# もう1つ\n\n本文" })),
+      await lint(adr({ result: "## 結果\n\n- 依存が増える" })),
+    ).toHaveLength(1);
+    expect(
+      await lint(
+        adr({ result: "## 結果\n\n* 依存が増える\n\n# もう1つ\n\n本文" }),
+      ),
     ).toHaveLength(1);
   });
 });
 
 describe("adr-sections", () => {
   const table: [string, Partial<typeof parts>, string[]][] = [
-    ["タイトルが無い", { title: "" }, ["最初の見出しは、タイトル（`# `）にしてください"]],
+    [
+      "タイトルが無い",
+      { title: "" },
+      ["最初の見出しは、タイトル（`# `）にしてください"],
+    ],
     ["節が無い", { result: "" }, ["「結果」の節がありません"]],
     ["節が空", { result: "## 結果" }, ["「結果」の中身がありません"]],
     [
@@ -45,7 +57,9 @@ describe("adr-sections", () => {
     [
       "決めていない節",
       { result: `${parts.result}\n\n## 補足\n\n本文` },
-      ["「補足」は決められた節ではありません（使えるのは 状況・検討した案・決定・結果）"],
+      [
+        "「補足」は決められた節ではありません（使えるのは 状況・検討した案・決定・結果）",
+      ],
     ],
     [
       "同じ節が2つ",
@@ -67,7 +81,9 @@ describe("adr-sections", () => {
     expect(await lint(adr(over))).toEqual(expected);
   });
   it("下の階層の見出しだけでも、中身があるとみなす。その見出しが空なら指摘する", async () => {
-    expect(await lint(adr({ result: "## 結果\n\n### 良い点\n\n* 速い" }))).toEqual([]);
+    expect(
+      await lint(adr({ result: "## 結果\n\n### 良い点\n\n* 速い" })),
+    ).toEqual([]);
     expect(await lint(adr({ result: "## 結果\n\n### 良い点" }))).toEqual([
       "「良い点」の中身がありません",
     ]);
@@ -78,11 +94,13 @@ describe("adr-sections", () => {
   it("節の名前と、省略できる節を設定で変えられる", async () => {
     const sections = [{ title: "Context" }, { title: "More", required: false }];
     const run = async (md: string) =>
-      (await remark().use(remarkLintAdrSections, { sections }).process(md)).messages.map(
-        (m) => m.reason,
-      );
+      (
+        await remark().use(remarkLintAdrSections, { sections }).process(md)
+      ).messages.map((m) => m.reason);
     expect(await run("# T\n\n## Context\n\nx\n")).toEqual([]);
-    expect(await run("# T\n\n## More\n\nx\n")).toEqual(["「Context」の節がありません"]);
+    expect(await run("# T\n\n## More\n\nx\n")).toEqual([
+      "「Context」の節がありません",
+    ]);
   });
 });
 
@@ -97,7 +115,11 @@ describe("adr-decision", () => {
       { decision: "## 決定\n\n話し合った。\n\n選んだ案: 「D1」。理由: 速い。" },
       [start],
     ],
-    ["箇条書きで始まる", { decision: "## 決定\n\n* 選んだ案: 「D1」。理由: 速い。" }, [start]],
+    [
+      "箇条書きで始まる",
+      { decision: "## 決定\n\n* 選んだ案: 「D1」。理由: 速い。" },
+      [start],
+    ],
     [
       "選んだ案が一覧に無い",
       { decision: "## 決定\n\n選んだ案: 「KV」。理由: 速い。" },
@@ -121,7 +143,9 @@ describe("adr-decision", () => {
   });
   it("案が1つでも、断り書きがあればよい", async () => {
     expect(
-      await lint(adr({ options: "## 検討した案\n\n* D1\n\nほかの案は比較していない。" })),
+      await lint(
+        adr({ options: "## 検討した案\n\n* D1\n\nほかの案は比較していない。" }),
+      ),
     ).toEqual([]);
   });
   it("全角のコロンと、装飾の付いた案の名前も読める", async () => {
@@ -141,9 +165,9 @@ describe("adr-decision", () => {
       statement: /^Chosen option: "(?<option>.+?)", because (?<reason>.+)$/s,
     };
     const run = async (md: string) =>
-      (await remark().use(remarkLintAdrDecision, options).process(md)).messages.map(
-        (m) => m.reason,
-      );
+      (
+        await remark().use(remarkLintAdrDecision, options).process(md)
+      ).messages.map((m) => m.reason);
     const md = (chosen: string) =>
       `## Considered Options\n\n* A\n* B\n\n## Decision Outcome\n\nChosen option: "${chosen}", because x.\n`;
     expect(await run(md("A"))).toEqual([]);
