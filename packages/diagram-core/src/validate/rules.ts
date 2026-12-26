@@ -297,7 +297,20 @@ export function checkNode(
 
   // FIELD_UNKNOWN だけなら描画はできるので、ノードとして扱う
   const fatal = out.slice(before).some((x) => x.code !== "FIELD_UNKNOWN");
-  return fatal ? null : (raw as unknown as DiagramNode);
+  // 検査を通った値で型の付いたノードを作る（余分な項目もそのまま残す）
+  const { x, y } = raw;
+  if (fatal || id === undefined || !isNum(x) || !isNum(y)) {
+    return null;
+  }
+  if (type === "frame") {
+    const { w, h } = raw;
+    return isNum(w) && isNum(h) ? { ...raw, id, type, x, y, w, h } : null;
+  }
+  if (type === "icon") {
+    const { icon } = raw;
+    return typeof icon === "string" ? { ...raw, id, type, icon, x, y } : null;
+  }
+  return { ...raw, id, type, x, y };
 }
 
 /** エッジ1件の構造検査（接続先の存在は別に見る） */
@@ -399,7 +412,17 @@ export function checkEdge(
     }
   }
   const fatal = out.slice(before).some((x) => x.code !== "FIELD_UNKNOWN");
-  return fatal ? null : (raw as unknown as DiagramEdge);
+  // 検査を通った値で型の付いたエッジを作る（余分な項目もそのまま残す）
+  const { from, to } = raw;
+  if (
+    fatal ||
+    id === undefined ||
+    typeof from !== "string" ||
+    typeof to !== "string"
+  ) {
+    return null;
+  }
+  return { ...raw, id, from, to };
 }
 
 /** IDの重複を調べ、最初に出てきたものだけを残す */

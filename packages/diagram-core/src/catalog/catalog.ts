@@ -3,23 +3,32 @@ import iconsJson from "./icons.json" with { type: "json" };
 
 export type IconFamily = "cloudflare" | "octicons" | "simple-icons" | "generic";
 
-/** icons.json の1件 */
-export interface IconEntry {
+interface IconBase {
   id: string;
   label: string;
   category: string;
-  family: IconFamily;
   /** icons ディレクトリからの相対パス（generic 以外） */
   file?: string;
   /** 色を変えないロゴ（GitHub ロゴ・Simple Icons） */
   logo?: boolean;
-  /** ブランド色（Simple Icons） */
-  hex?: string;
   /** 検索用キーワード（Octicons） */
   keywords?: string;
   /** 汎用アイコンの SVG 本体（viewBox 0 0 48 48 の中身） */
   svg?: string;
 }
+/** Simple Icons の1件。ブランド色が必ずある */
+export interface BrandIconEntry extends IconBase {
+  family: "simple-icons";
+  /** ブランド色 */
+  hex: string;
+}
+/** Simple Icons 以外の1件 */
+export interface OtherIconEntry extends IconBase {
+  family: Exclude<IconFamily, "simple-icons">;
+  hex?: undefined;
+}
+/** icons.json の1件 */
+export type IconEntry = BrandIconEntry | OtherIconEntry;
 
 export interface IconLicense {
   /** SPDX 風の識別子 */
@@ -30,7 +39,43 @@ export interface IconLicense {
   note?: string;
 }
 
-export const ICONS: ReadonlyArray<IconEntry> = iconsJson as Array<IconEntry>;
+const FAMILIES: ReadonlySet<string> = new Set<IconFamily>([
+  "cloudflare",
+  "octicons",
+  "simple-icons",
+  "generic",
+]);
+const isIconEntry = (v: unknown): v is IconEntry => {
+  if (typeof v !== "object" || v === null) {
+    return false;
+  }
+  const o = new Map<string, unknown>(Object.entries(v));
+  const isStr = (k: string): boolean => typeof o.get(k) === "string";
+  const isOpt = (k: string, type: "string" | "boolean"): boolean =>
+    o.get(k) === undefined || typeof o.get(k) === type;
+  const family = o.get("family");
+  if (
+    !isStr("id") ||
+    !isStr("label") ||
+    !isStr("category") ||
+    typeof family !== "string" ||
+    !FAMILIES.has(family) ||
+    !isOpt("file", "string") ||
+    !isOpt("logo", "boolean") ||
+    !isOpt("keywords", "string") ||
+    !isOpt("svg", "string")
+  ) {
+    return false;
+  }
+  return family === "simple-icons" ? isStr("hex") : o.get("hex") === undefined;
+};
+const catalogJson: ReadonlyArray<unknown> = iconsJson;
+export const ICONS: ReadonlyArray<IconEntry> = catalogJson.map((v, i) => {
+  if (!isIconEntry(v)) {
+    throw new Error(`icons.json の ${i} 件目の形が違う`);
+  }
+  return v;
+});
 const BY_ID = new Map(ICONS.map((ic) => [ic.id, ic]));
 
 export const OCTICONS_ALL_CATEGORY = "Octicons（すべて）";

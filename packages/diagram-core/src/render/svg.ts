@@ -1,7 +1,7 @@
 // SVG 文字列の組み立て（DOM に依存しない）。画面表示と書き出しで共通
 // 既存エディターの drawFrame / drawNode / drawEdge / markerDefs / tintFilter / buildSVG を移植
 import { FALLBACK_ICON, ICONS, getIcon, tintGroup } from "../catalog/catalog";
-import type { IconEntry } from "../catalog/catalog";
+import type { BrandIconEntry, IconEntry } from "../catalog/catalog";
 import { creditsFor } from "../catalog/credits";
 import type { Credit } from "../catalog/credits";
 import { DEFAULT_SETTINGS, FRAME_COLORS } from "../diagram/schema";
@@ -93,8 +93,8 @@ export const isDarkHex = (hex: string): boolean => {
   );
 };
 
-export const brandIcons = (): Array<IconEntry> =>
-  ICONS.filter((ic) => ic.family === "simple-icons");
+export const brandIcons = (): Array<BrandIconEntry> =>
+  ICONS.filter((ic): ic is BrandIconEntry => ic.family === "simple-icons");
 
 type ColorSettings = Pick<
   DiagramSettings,
@@ -122,7 +122,7 @@ export function tintDefs(s: ColorSettings, mode: "screen" | "export"): string {
       .map((ic) =>
         tintFilter(
           "tint-" + ic.id,
-          screen && isDarkHex(ic.hex!) ? "var(--logo)" : ic.hex!,
+          screen && isDarkHex(ic.hex) ? "var(--logo)" : ic.hex,
         ),
       )
       .join("")
@@ -131,16 +131,17 @@ export function tintDefs(s: ColorSettings, mode: "screen" | "export"): string {
 
 /** 1アイコン分の書き出し色 */
 export function exportColorOf(ic: IconEntry, s: ColorSettings): string {
+  if (ic.family === "simple-icons") {
+    return ic.hex;
+  }
   const g = tintGroup(ic);
   return g === "gen"
     ? s.genericColor
-    : g === "brand"
-      ? ic.hex!
-      : g === "gh"
-        ? ic.logo
-          ? LOGO_EXPORT
-          : ghColorExport(s)
-        : s.iconColor;
+    : g === "gh"
+      ? ic.logo
+        ? LOGO_EXPORT
+        : ghColorExport(s)
+      : s.iconColor;
 }
 
 /** 描画の状態。export: true なら書き出し用（固定色・操作用の要素なし） */

@@ -40,6 +40,7 @@ export {
   suggestIcons,
   tintGroup,
   type CatalogItem,
+  type BrandIconEntry,
   type CatalogQuery,
   type IconEntry,
   type IconFamily,
