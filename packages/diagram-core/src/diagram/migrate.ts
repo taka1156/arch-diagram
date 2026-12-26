@@ -1,8 +1,8 @@
 // スキーマ版の移行（今は v1 のみ）。エディターが古い・ゆるい形を読み込むときに使う
-import { SCHEMA_VERSION } from './schema';
+import { SCHEMA_VERSION } from "./schema";
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+  typeof v === "object" && v !== null && !Array.isArray(v);
 
 /**
  * 読み込んだ JSON を v1 の図ファイルの形 `{ v: 1, doc, ... }` に寄せる。
@@ -12,8 +12,8 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
  */
 export function migrate(input: unknown): unknown {
   if (!isObj(input)) return input;
-  if (!('doc' in input) && Array.isArray(input.nodes) && Array.isArray(input.edges))
+  if (!("doc" in input) && Array.isArray(input.nodes) && Array.isArray(input.edges))
     return { v: SCHEMA_VERSION, doc: { nodes: input.nodes, edges: input.edges } };
-  if ('doc' in input && input.v === undefined) return { ...input, v: SCHEMA_VERSION };
+  if ("doc" in input && input.v === undefined) return { ...input, v: SCHEMA_VERSION };
   return input;
 }

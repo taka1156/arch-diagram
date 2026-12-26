@@ -1,9 +1,9 @@
 // キャンバス：core が組み立てた SVG 文字列を各レイヤーに差し込む。ドラッグ中に部品全体を描き直さないよう、
 // ここだけは要素を直接書き換える（CanvasView が要素を渡す）
-import * as C from '@arch-diagram/diagram-core';
-import type { DiagramNode } from '@arch-diagram/diagram-core';
-import { iconUrl } from './icons';
-import { S } from './state';
+import * as C from "@arch-diagram/diagram-core";
+import type { DiagramNode } from "@arch-diagram/diagram-core";
+import { iconUrl } from "./icons";
+import { S } from "./state";
 import {
   addEdge,
   edgeById,
@@ -16,8 +16,8 @@ import {
   snapshot,
   focusLabel,
   closeExportMenu,
-} from './actions';
-import { toast } from './util';
+} from "./actions";
+import { toast } from "./util";
 
 const GRID = C.GRID;
 
@@ -61,13 +61,13 @@ export function renderDefs(): void {
     oy = ((view.y % gs) + gs) % gs;
   els.defs.innerHTML =
     `<pattern id="gridPat" width="${gs}" height="${gs}" patternUnits="userSpaceOnUse" x="${ox}" y="${oy}"><circle class="grid-dot" cx="1" cy="1" r="${view.k > 0.6 ? 1 : 0.7}"/></pattern>` +
-    C.tintDefs(S.settings, 'screen') +
+    C.tintDefs(S.settings, "screen") +
     C.markerDefs(false);
-  els.gridRect.style.display = view.k < 0.35 ? 'none' : '';
+  els.gridRect.style.display = view.k < 0.35 ? "none" : "";
 }
 export function applyView(): void {
   if (!els) return;
-  els.viewport.setAttribute('transform', `translate(${S.view.x} ${S.view.y}) scale(${S.view.k})`);
+  els.viewport.setAttribute("transform", `translate(${S.view.x} ${S.view.y}) scale(${S.view.k})`);
   renderDefs();
   save();
 }
@@ -81,9 +81,9 @@ export function renderScene(): void {
 }
 export function renderOverlay(): void {
   if (!els) return;
-  let s = '';
-  const n = S.sel && S.sel.kind === 'node' ? nodeById(S.sel.id) : undefined;
-  if (n && n.type !== 'frame' && !S.connectMode) {
+  let s = "";
+  const n = S.sel && S.sel.kind === "node" ? nodeById(S.sel.id) : undefined;
+  if (n && n.type !== "frame" && !S.connectMode) {
     const b = C.nodeBox(n),
       hx = n.x + b.r + 4,
       hy = n.y;
@@ -126,12 +126,12 @@ export function fitView(): void {
 /* ---------- ポインター操作 ---------- */
 type Point = { x: number; y: number };
 type Act =
-  | { type: 'pinch'; d0: number; k0: number; w: Point }
-  | { type: 'pan'; sx: number; sy: number; ox: number; oy: number; moved: boolean }
-  | { type: 'connect'; from: string }
-  | { type: 'resize'; id: string; start: Point; ow: number; oh: number; moved: boolean }
+  | { type: "pinch"; d0: number; k0: number; w: Point }
+  | { type: "pan"; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | { type: "connect"; from: string }
+  | { type: "resize"; id: string; start: Point; ow: number; oh: number; moved: boolean }
   | {
-      type: 'move';
+      type: "move";
       id: string;
       start: Point;
       orig: { m: DiagramNode; x: number; y: number }[];
@@ -139,18 +139,18 @@ type Act =
       tapConnect: boolean;
       wasSel: boolean;
     }
-  | { type: 'tap'; wasSel: boolean };
+  | { type: "tap"; wasSel: boolean };
 
 const pointers = new Map<number, Point>();
 let act: Act | null = null;
 const nodesInFrame = (f: C.FrameNode): DiagramNode[] => C.nodesInFrame(S.doc, f);
 /** 枠なら中のノードも一緒に動かす */
 export const moveGroup = (n: DiagramNode): DiagramNode[] =>
-  n.type === 'frame' ? [n, ...nodesInFrame(n)] : [n];
+  n.type === "frame" ? [n, ...nodesInFrame(n)] : [n];
 
 function nodeIdAt(cx: number, cy: number): string | null {
   const el = document.elementFromPoint(cx, cy);
-  const g = el && el.closest<SVGGElement>('#layerNodes .node');
+  const g = el && el.closest<SVGGElement>("#layerNodes .node");
   return g ? (g.dataset.id ?? null) : null;
 }
 const twoPointers = (): [Point, Point] => {
@@ -160,7 +160,7 @@ const twoPointers = (): [Point, Point] => {
 
 function onPointerDown(ev: PointerEvent): void {
   if (!els) return;
-  if (ev.pointerType === 'mouse' && ev.button !== 0 && ev.button !== 1) return;
+  if (ev.pointerType === "mouse" && ev.button !== 0 && ev.button !== 1) return;
   closeExportMenu();
   try {
     els.svg.setPointerCapture(ev.pointerId);
@@ -169,10 +169,15 @@ function onPointerDown(ev: PointerEvent): void {
   }
   pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   if (pointers.size === 2) {
-    if (act && act.type === 'move' && act.moved) save();
+    if (act && act.type === "move" && act.moved) save();
     const [p1, p2] = twoPointers();
     const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-    act = { type: 'pinch', d0: Math.hypot(p1.x - p2.x, p1.y - p2.y), k0: S.view.k, w: toWorld(mid.x, mid.y) };
+    act = {
+      type: "pinch",
+      d0: Math.hypot(p1.x - p2.x, p1.y - p2.y),
+      k0: S.view.k,
+      w: toWorld(mid.x, mid.y),
+    };
     S.tmpLine = null;
     renderOverlay();
     return;
@@ -181,30 +186,30 @@ function onPointerDown(ev: PointerEvent): void {
   const t = ev.target as Element,
     w = toWorld(ev.clientX, ev.clientY);
   if (ev.button === 1) {
-    act = { type: 'pan', sx: ev.clientX, sy: ev.clientY, ox: S.view.x, oy: S.view.y, moved: true };
+    act = { type: "pan", sx: ev.clientX, sy: ev.clientY, ox: S.view.x, oy: S.view.y, moved: true };
     return;
   }
-  const handleNode = S.sel && t.closest('[data-handle]') ? nodeById(S.sel.id) : undefined;
+  const handleNode = S.sel && t.closest("[data-handle]") ? nodeById(S.sel.id) : undefined;
   if (handleNode) {
-    act = { type: 'connect', from: handleNode.id };
+    act = { type: "connect", from: handleNode.id };
     S.tmpLine = { x1: handleNode.x, y1: handleNode.y, x2: w.x, y2: w.y };
     renderOverlay();
     return;
   }
-  const rz = t.closest('[data-resize]');
-  const rzNode = rz ? nodeById(rz.closest<SVGGElement>('.frame')?.dataset.id ?? '') : undefined;
-  if (rzNode && rzNode.type === 'frame') {
-    act = { type: 'resize', id: rzNode.id, start: w, ow: rzNode.w, oh: rzNode.h, moved: false };
+  const rz = t.closest("[data-resize]");
+  const rzNode = rz ? nodeById(rz.closest<SVGGElement>(".frame")?.dataset.id ?? "") : undefined;
+  if (rzNode && rzNode.type === "frame") {
+    act = { type: "resize", id: rzNode.id, start: w, ow: rzNode.w, oh: rzNode.h, moved: false };
     return;
   }
-  const ng = t.closest<SVGGElement>('.node, .frame');
-  const n = ng ? nodeById(ng.dataset.id ?? '') : undefined;
+  const ng = t.closest<SVGGElement>(".node, .frame");
+  const n = ng ? nodeById(ng.dataset.id ?? "") : undefined;
   if (n) {
-    const tapConnect = S.connectMode && n.type !== 'frame';
+    const tapConnect = S.connectMode && n.type !== "frame";
     const wasSel = !!(S.sel && S.sel.id === n.id);
-    if (!tapConnect && !wasSel) select({ kind: 'node', id: n.id });
+    if (!tapConnect && !wasSel) select({ kind: "node", id: n.id });
     act = {
-      type: 'move',
+      type: "move",
       id: n.id,
       start: w,
       orig: moveGroup(n).map((m) => ({ m, x: m.x, y: m.y })),
@@ -214,21 +219,21 @@ function onPointerDown(ev: PointerEvent): void {
     };
     return;
   }
-  const eg = t.closest<SVGGElement>('.edge');
+  const eg = t.closest<SVGGElement>(".edge");
   if (eg && eg.dataset.id && edgeById(eg.dataset.id)) {
     const wasSel = !!(S.sel && S.sel.id === eg.dataset.id);
-    select({ kind: 'edge', id: eg.dataset.id });
-    act = { type: 'tap', wasSel };
+    select({ kind: "edge", id: eg.dataset.id });
+    act = { type: "tap", wasSel };
     return;
   }
-  act = { type: 'pan', sx: ev.clientX, sy: ev.clientY, ox: S.view.x, oy: S.view.y, moved: false };
+  act = { type: "pan", sx: ev.clientX, sy: ev.clientY, ox: S.view.x, oy: S.view.y, moved: false };
 }
 
 function onPointerMove(ev: PointerEvent): void {
   if (!els || !pointers.has(ev.pointerId)) return;
   pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   if (!act) return;
-  if (act.type === 'pinch' && pointers.size >= 2) {
+  if (act.type === "pinch" && pointers.size >= 2) {
     const [p1, p2] = twoPointers();
     const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
     const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
@@ -240,16 +245,16 @@ function onPointerMove(ev: PointerEvent): void {
     return;
   }
   const w = toWorld(ev.clientX, ev.clientY);
-  if (act.type === 'pan') {
+  if (act.type === "pan") {
     const dx = ev.clientX - act.sx,
       dy = ev.clientY - act.sy;
     if (!act.moved && Math.hypot(dx, dy) < 4) return;
     act.moved = true;
-    els.svg.classList.add('panning');
+    els.svg.classList.add("panning");
     S.view.x = act.ox + dx;
     S.view.y = act.oy + dy;
     applyView();
-  } else if (act.type === 'move') {
+  } else if (act.type === "move") {
     const dx = w.x - act.start.x,
       dy = w.y - act.start.y;
     if (!act.moved && Math.hypot(dx, dy) * S.view.k < 5) return;
@@ -266,9 +271,9 @@ function onPointerMove(ev: PointerEvent): void {
       o.m.y = o.y + sy;
     }
     renderScene();
-  } else if (act.type === 'resize') {
+  } else if (act.type === "resize") {
     const n = nodeById(act.id);
-    if (!n || n.type !== 'frame') return;
+    if (!n || n.type !== "frame") return;
     if (!act.moved) {
       act.moved = true;
       snapshot();
@@ -276,7 +281,7 @@ function onPointerMove(ev: PointerEvent): void {
     n.w = Math.max(C.FRAME_MIN_W, snapV(act.ow + w.x - act.start.x));
     n.h = Math.max(C.FRAME_MIN_H, snapV(act.oh + w.y - act.start.y));
     renderScene();
-  } else if (act.type === 'connect') {
+  } else if (act.type === "connect") {
     const n = nodeById(act.from);
     if (!n) return;
     S.tmpLine = { x1: n.x, y1: n.y, x2: w.x, y2: w.y };
@@ -292,15 +297,15 @@ function onPointerMove(ev: PointerEvent): void {
 function onPointerEnd(ev: PointerEvent): void {
   if (!els || !pointers.has(ev.pointerId)) return;
   pointers.delete(ev.pointerId);
-  els.svg.classList.remove('panning');
+  els.svg.classList.remove("panning");
   if (!act) return;
-  if (act.type === 'pinch') {
+  if (act.type === "pinch") {
     if (pointers.size < 2) act = null;
     return;
   }
   const a = act;
   act = null;
-  if (a.type === 'move') {
+  if (a.type === "move") {
     if (a.moved) {
       save();
       renderInspector();
@@ -311,7 +316,7 @@ function onPointerEnd(ev: PointerEvent): void {
       if (!S.pending) {
         S.pending = a.id;
         renderScene();
-        toast('繋ぎ先をタップ');
+        toast("繋ぎ先をタップ");
       } else if (S.pending !== a.id) {
         const f = S.pending;
         S.pending = null;
@@ -321,11 +326,11 @@ function onPointerEnd(ev: PointerEvent): void {
         renderScene();
       }
     }
-  } else if (a.type === 'tap') {
+  } else if (a.type === "tap") {
     if (a.wasSel) openInspector();
-  } else if (a.type === 'resize') {
+  } else if (a.type === "resize") {
     if (a.moved) save();
-  } else if (a.type === 'pan') {
+  } else if (a.type === "pan") {
     if (!a.moved) {
       S.pending = null;
       select(null);
@@ -341,9 +346,9 @@ function onPointerEnd(ev: PointerEvent): void {
 }
 
 function onDblClick(ev: MouseEvent): void {
-  const g = (ev.target as Element).closest<SVGGElement>('.node, .frame, .edge');
+  const g = (ev.target as Element).closest<SVGGElement>(".node, .frame, .edge");
   if (!g || !g.dataset.id) return;
-  select({ kind: g.classList.contains('edge') ? 'edge' : 'node', id: g.dataset.id });
+  select({ kind: g.classList.contains("edge") ? "edge" : "node", id: g.dataset.id });
   focusLabel();
 }
 
@@ -363,19 +368,19 @@ function onWheel(ev: WheelEvent): void {
 export function attachCanvas(next: CanvasEls): () => void {
   els = next;
   const svg = next.svg;
-  svg.addEventListener('pointerdown', onPointerDown);
-  svg.addEventListener('pointermove', onPointerMove);
-  svg.addEventListener('pointerup', onPointerEnd);
-  svg.addEventListener('pointercancel', onPointerEnd);
-  svg.addEventListener('dblclick', onDblClick);
-  svg.addEventListener('wheel', onWheel, { passive: false });
+  svg.addEventListener("pointerdown", onPointerDown);
+  svg.addEventListener("pointermove", onPointerMove);
+  svg.addEventListener("pointerup", onPointerEnd);
+  svg.addEventListener("pointercancel", onPointerEnd);
+  svg.addEventListener("dblclick", onDblClick);
+  svg.addEventListener("wheel", onWheel, { passive: false });
   return () => {
-    svg.removeEventListener('pointerdown', onPointerDown);
-    svg.removeEventListener('pointermove', onPointerMove);
-    svg.removeEventListener('pointerup', onPointerEnd);
-    svg.removeEventListener('pointercancel', onPointerEnd);
-    svg.removeEventListener('dblclick', onDblClick);
-    svg.removeEventListener('wheel', onWheel);
+    svg.removeEventListener("pointerdown", onPointerDown);
+    svg.removeEventListener("pointermove", onPointerMove);
+    svg.removeEventListener("pointerup", onPointerEnd);
+    svg.removeEventListener("pointercancel", onPointerEnd);
+    svg.removeEventListener("dblclick", onDblClick);
+    svg.removeEventListener("wheel", onWheel);
     if (els === next) els = null;
   };
 }
