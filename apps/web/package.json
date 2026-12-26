@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev --port 5173",
+    "dev": "vp dev",
     "dev:worker": "vp build && wrangler dev",
     "build": "vp build && wrangler deploy --dry-run --outdir dist/worker",
+    "preview": "vp preview",
     "deploy": "vp build && wrangler deploy"
   },
   "dependencies": {
