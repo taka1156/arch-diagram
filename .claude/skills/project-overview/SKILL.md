@@ -49,6 +49,7 @@ packages/diagram-core/   # Pure TS, runs in browser and Worker. Public entry: sr
   src/catalog/           #   icon metadata (icons.json), credits
   src/examples/          #   example diagrams (all must pass validate)
   src/edit-url/          #   lz-string encode/decode
+packages/remark-preset-lint-adr/  # ADR lint rules. Independent of this project (to be extracted later)
 apps/web/                # One Cloudflare Worker
   src/index.ts           #   Hono routes: /mcp, /healthz (other paths served as assets)
   src/mcp/               #   MCP server and tools (call diagram-core directly)

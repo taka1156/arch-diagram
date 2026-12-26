@@ -1,20 +1,29 @@
-# 0006. MCPは認証なしのステートレスなStreamable HTTPで提供する
+---
+status: 採用
+date: 2026-12-17
+---
 
-- ステータス: 採用
-- 日付: 2026-12-17
+# 0006. MCPは認証なしのステートレスなStreamable HTTPで提供する
 
 ## 状況
 
 `/mcp` の接続方式と認証の要否を決める必要があった。Ph1のツール（カタログ、作例、検証、編集URLの発行）は、どれも読み取りだけで、サーバー側に図を保存しない（ADR-0005）。認証は保存した図の所有者を判定するためのもので、MCP自体には要らない。
 
+## 検討した案
+
+* 認証なしで提供する
+* 認証を付ける：保存した図の所有者を判定するときに要る
+
 ## 決定
 
-- `/mcp` は認証なしの、ステートレスなStreamable HTTPで提供する
-- `@hono/mcp` の `StreamableHTTPTransport` を `sessionIdGenerator: undefined`、`enableJsonResponse: true` で使い、MCPサーバーとトランスポートはリクエストごとに作る
-- 編集URLのオリジンは、リクエストのURLから取る
+選んだ案: 「認証なしで提供する」。理由: Ph1のツールは読み取りだけで、所有者を判定する図も保存しないため。
+
+* `/mcp` は認証なしの、ステートレスなStreamable HTTPで提供する
+* `@hono/mcp` の `StreamableHTTPTransport` を `sessionIdGenerator: undefined`、`enableJsonResponse: true` で使い、MCPサーバーとトランスポートはリクエストごとに作る
+* 編集URLのオリジンは、リクエストのURLから取る
 
 ## 結果
 
-- セッションの状態を持たないので、Workerのどのインスタンスで受けても同じに動く
-- 誰でも接続できる。公開する場合のレート制限は、未決定事項として残る
-- Ph3で保存系のツールを足すときは、OAuthの権限（`diagrams:read` / `diagrams:write`）と合わせて認証を入れる
+* セッションの状態を持たないので、Workerのどのインスタンスで受けても同じに動く
+* 誰でも接続できる。公開する場合のレート制限は、未決定事項として残る
+* Ph3で保存系のツールを足すときは、OAuthの権限（`diagrams:read` / `diagrams:write`）と合わせて認証を入れる
