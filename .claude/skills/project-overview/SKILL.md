@@ -33,11 +33,10 @@ changing behavior, and do not copy their details here.
 | --- | --- |
 | Ph1 | Port the existing editor to a Worker (Hono) and add `/mcp` |
 | Ph1.5 | Editor rewritten in hono/jsx TSX, bundled by Vite; icons and driver.js from npm |
-| Ph2 | Frontend in React (whether to move is decided at Ph2 start) |
-| Ph3 | Git-based history, auth (GitHub login), multiple projects, save/list MCP tools |
+| Ph2 | Web-only GitHub login, server-side storage (D1), multiple diagrams, git-based history (undecided). Editor stays in hono/jsx; MCP stays public without save/list tools. See `docs/adr/ph2/` |
 
-Check `git log --oneline` for what is actually done. Out of scope until Ph3: auth,
-server-side storage of diagrams, server-side SVG/PNG/XML generation.
+Check `git log --oneline` for what is actually done. Auth and server-side storage of
+diagrams belong to Ph2. Out of scope: server-side SVG/PNG/XML generation.
 
 ## Layout
 
