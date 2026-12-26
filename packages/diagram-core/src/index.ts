@@ -3,6 +3,7 @@
 // diagram
 export * from "./diagram/schema";
 export { migrate } from "./diagram/migrate";
+export type { WrappedDoc } from "./diagram/migrate";
 export {
   normalizeDoc,
   normalizeEdge,
@@ -83,3 +84,5 @@ export { decodeDiagram, editPayloadFromHash } from "./edit-url/decode";
 
 // util
 export { base64Utf8, svgDataUri } from "./util/base64";
+export { parseJson } from "./util/json";
+export type { JsonObject, JsonValue } from "./util/json";

@@ -25,6 +25,7 @@ import {
   checkIds,
   checkNode,
   checkSettings,
+  fieldsOf,
   checkSpacing,
   placedOf,
 } from "./rules";
@@ -48,8 +49,6 @@ export interface ValidationResult {
 }
 
 const ROOT_KEYS = new Set(["app", "v", "doc", "settings", "view"]);
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
 
 const SHAPE_HINT =
   '{ "v": 1, "doc": { "nodes": [...], "edges": [...] } } の形にしてください（get_examples の作例を参照）。';
@@ -78,7 +77,8 @@ export function validate(
       );
     }
   }
-  if (!isObj(input)) {
+  const root = fieldsOf(input);
+  if (!root) {
     return fail(
       issue(
         "ROOT_INVALID",
@@ -87,8 +87,9 @@ export function validate(
       ),
     );
   }
-  if (!("doc" in input)) {
-    const bare = Array.isArray(input.nodes) || Array.isArray(input.edges);
+  if (!root.has("doc")) {
+    const bare =
+      Array.isArray(root.get("nodes")) || Array.isArray(root.get("edges"));
     return fail(
       issue(
         "ROOT_INVALID",
@@ -99,25 +100,28 @@ export function validate(
       ),
     );
   }
-  if (input.v !== SCHEMA_VERSION) {
+  if (root.get("v") !== SCHEMA_VERSION) {
     return fail(
       issue(
         "VERSION_UNSUPPORTED",
         "$.v",
-        `スキーマ版 v が ${show(input.v)} です。対応しているのは v: ${SCHEMA_VERSION} だけです。"v": ${SCHEMA_VERSION} にしてください。`,
+        `スキーマ版 v が ${show(root.get("v"))} です。対応しているのは v: ${SCHEMA_VERSION} だけです。"v": ${SCHEMA_VERSION} にしてください。`,
       ),
     );
   }
-  if (input.app !== undefined && input.app !== APP_ID) {
+  const app = root.get("app");
+  if (app !== undefined && app !== APP_ID) {
     issues.push(
       issue(
         "FIELD_INVALID",
         "$.app",
-        `app は "${APP_ID}" にするか、省略してください（値: ${show(input.app)}）。`,
+        `app は "${APP_ID}" にするか、省略してください（値: ${show(app)}）。`,
       ),
     );
   }
-  if (input.settings !== undefined && !isObj(input.settings)) {
+  const settingsIn = root.get("settings");
+  const settings = fieldsOf(settingsIn);
+  if (settingsIn !== undefined && !settings) {
     issues.push(
       issue(
         "FIELD_INVALID",
@@ -126,7 +130,7 @@ export function validate(
       ),
     );
   }
-  for (const k of Object.keys(input)) {
+  for (const k of root.keys()) {
     if (!ROOT_KEYS.has(k)) {
       issues.push(
         issue(
@@ -138,8 +142,8 @@ export function validate(
     }
   }
 
-  const doc = input.doc;
-  if (!isObj(doc)) {
+  const doc = fieldsOf(root.get("doc"));
+  if (!doc) {
     return fail(
       issue(
         "ROOT_INVALID",
@@ -148,25 +152,27 @@ export function validate(
       ),
     );
   }
-  if (!Array.isArray(doc.nodes)) {
+  const nodesIn: unknown = doc.get("nodes");
+  if (!Array.isArray(nodesIn)) {
     return fail(
       issue(
-        doc.nodes === undefined ? "FIELD_MISSING" : "FIELD_INVALID",
+        nodesIn === undefined ? "FIELD_MISSING" : "FIELD_INVALID",
         "doc.nodes",
         `doc.nodes はノードの配列にしてください。${SHAPE_HINT}`,
       ),
     );
   }
-  if (!Array.isArray(doc.edges)) {
+  const edgesIn: unknown = doc.get("edges");
+  if (!Array.isArray(edgesIn)) {
     return fail(
       issue(
-        doc.edges === undefined ? "FIELD_MISSING" : "FIELD_INVALID",
+        edgesIn === undefined ? "FIELD_MISSING" : "FIELD_INVALID",
         "doc.edges",
         `doc.edges はエッジの配列にしてください（線が無ければ []）。${SHAPE_HINT}`,
       ),
     );
   }
-  for (const k of Object.keys(doc)) {
+  for (const k of doc.keys()) {
     if (k !== "nodes" && k !== "edges") {
       issues.push(
         issue(
@@ -180,14 +186,16 @@ export function validate(
 
   // --- 構造：1件ずつ → ID → 接続先
   const nodes0: Array<{ n: DiagramNode; i: number }> = [];
-  (doc.nodes as Array<unknown>).forEach((raw, i) => {
+  const rawNodes: ReadonlyArray<unknown> = nodesIn;
+  const rawEdges: ReadonlyArray<unknown> = edgesIn;
+  rawNodes.forEach((raw, i) => {
     const n = checkNode(raw, i, issues);
     if (n) {
       nodes0.push({ n, i });
     }
   });
   const edges0: Array<{ e: DiagramEdge; i: number }> = [];
-  (doc.edges as Array<unknown>).forEach((raw, i) => {
+  rawEdges.forEach((raw, i) => {
     const e = checkEdge(raw, i, issues);
     if (e) {
       edges0.push({ e, i });
@@ -197,9 +205,10 @@ export function validate(
   const nodes = ided.nodes;
   const kept = new Set(nodes.map((x) => x.n.id));
   const brokenIds = new Set(
-    (doc.nodes as Array<unknown>)
-      .map((raw) => (isObj(raw) && typeof raw.id === "string" ? raw.id : ""))
-      .filter((id) => id && !kept.has(id)),
+    rawNodes.flatMap((raw) => {
+      const id = fieldsOf(raw)?.get("id");
+      return typeof id === "string" && id && !kept.has(id) ? [id] : [];
+    }),
   );
   const edges = checkEndpoints(
     nodes.map((x) => x.n),
@@ -211,11 +220,11 @@ export function validate(
     v: SCHEMA_VERSION,
     doc: { nodes: nodes.map((x) => x.n), edges: edges.map((x) => x.e) },
   };
-  if (input.app === APP_ID) {
+  if (app === APP_ID) {
     usable.app = APP_ID;
   }
-  if (isObj(input.settings)) {
-    usable.settings = checkSettings(input.settings, issues);
+  if (settings) {
+    usable.settings = checkSettings(settings, issues);
   }
 
   // --- レイアウト（構造が正しい要素だけ）

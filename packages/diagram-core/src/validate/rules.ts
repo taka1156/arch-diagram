@@ -41,8 +41,11 @@ export const MIN_NODE_GAP = GRID;
 /** エッジのラベル板とノードの接触として許す幅（px） */
 export const EDGE_LABEL_TOUCH_TOLERANCE = 1;
 
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+/** オブジェクトなら、その項目を Map にして返す（配列・null・ほかの値は null） */
+export const fieldsOf = (v: unknown): Map<string, unknown> | null =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+    ? new Map<string, unknown>(Object.entries(v))
+    : null;
 const isNodeType = (v: unknown): v is NodeType =>
   typeof v === "string" && (NODE_TYPES as ReadonlyArray<string>).includes(v);
 const isNum = (v: unknown): v is number =>
@@ -61,19 +64,19 @@ const COLOR_KEYS = ["iconColor", "genericColor", "ghColor"] as const;
 
 /** 表示設定の色の検査。色はそのまま描画に使うので、正しくない色は除いて返す */
 export function checkSettings(
-  raw: Record<string, unknown>,
+  raw: Map<string, unknown>,
   out: Array<Issue>,
 ): Partial<DiagramSettings> {
-  const settings = { ...raw };
+  const settings = new Map(raw);
   for (const k of COLOR_KEYS) {
-    const v = raw[k];
+    const v = raw.get(k);
     if (v === undefined || (typeof v === "string" && HEX_COLOR.test(v))) {
       continue;
     }
     if (k === "ghColor" && v === "auto") {
       continue;
     }
-    delete settings[k];
+    settings.delete(k);
     out.push(
       issue(
         "FIELD_INVALID",
@@ -82,30 +85,34 @@ export function checkSettings(
       ),
     );
   }
-  return settings;
+  return Object.fromEntries(settings);
 }
 
 /** ノード1件の構造検査。問題が無ければ型付きのノードを返す */
 export function checkNode(
-  raw: unknown,
+  input: unknown,
   i: number,
   out: Array<Issue>,
 ): DiagramNode | null {
   const p = `doc.nodes[${i}]`;
-  if (!isObj(raw)) {
+  const raw = fieldsOf(input);
+  if (!raw) {
     out.push(
       issue(
         "FIELD_INVALID",
         p,
-        `${p} がオブジェクトではありません（値: ${show(raw)}）。{ "id", "type", "x", "y", ... } の形にしてください。`,
+        `${p} がオブジェクトではありません（値: ${show(input)}）。{ "id", "type", "x", "y", ... } の形にしてください。`,
       ),
     );
     return null;
   }
-  const id = typeof raw.id === "string" && raw.id ? raw.id : undefined;
+  const rawId = raw.get("id"),
+    rawIcon = raw.get("icon"),
+    rawColor = raw.get("color");
+  const id = typeof rawId === "string" && rawId ? rawId : undefined;
   const t = { nodeId: id };
   const before = out.length;
-  if (raw.id === undefined) {
+  if (rawId === undefined) {
     out.push(
       issue(
         "FIELD_MISSING",
@@ -118,12 +125,12 @@ export function checkNode(
       issue(
         "FIELD_INVALID",
         `${p}.id`,
-        `${p}.id は空でない文字列にしてください（値: ${show(raw.id)}）。`,
+        `${p}.id は空でない文字列にしてください（値: ${show(rawId)}）。`,
       ),
     );
   }
 
-  const type = raw.type;
+  const type = raw.get("type");
   if (type === undefined) {
     out.push(
       issue(
@@ -147,7 +154,7 @@ export function checkNode(
     return null;
   }
   for (const k of ["x", "y"] as const) {
-    if (raw[k] === undefined) {
+    if (raw.get(k) === undefined) {
       out.push(
         issue(
           "FIELD_MISSING",
@@ -156,30 +163,30 @@ export function checkNode(
           t,
         ),
       );
-    } else if (!isNum(raw[k])) {
+    } else if (!isNum(raw.get(k))) {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.${k}`,
-          `ノード ${show(id)} の ${k} が数値ではありません（値: ${show(raw[k])}）。16 の倍数の数値にしてください。`,
+          `ノード ${show(id)} の ${k} が数値ではありません（値: ${show(raw.get(k))}）。16 の倍数の数値にしてください。`,
           t,
         ),
       );
     }
   }
-  if (raw.label !== undefined && typeof raw.label !== "string") {
+  if (raw.get("label") !== undefined && typeof raw.get("label") !== "string") {
     out.push(
       issue(
         "FIELD_INVALID",
         `${p}.label`,
-        `ノード ${show(id)} の label は文字列にしてください（改行は \\n）。値: ${show(raw.label)}`,
+        `ノード ${show(id)} の label は文字列にしてください（改行は \\n）。値: ${show(raw.get("label"))}`,
         t,
       ),
     );
   }
 
   if (type === "icon") {
-    if (raw.icon === undefined || raw.icon === "") {
+    if (rawIcon === undefined || rawIcon === "") {
       out.push(
         issue(
           "FIELD_MISSING",
@@ -188,56 +195,56 @@ export function checkNode(
           t,
         ),
       );
-    } else if (typeof raw.icon !== "string") {
+    } else if (typeof rawIcon !== "string") {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.icon`,
-          `アイコンノード ${show(id)} の icon は文字列のアイコンIDにしてください（値: ${show(raw.icon)}）。`,
+          `アイコンノード ${show(id)} の icon は文字列のアイコンIDにしてください（値: ${show(rawIcon)}）。`,
           t,
         ),
       );
-    } else if (!getIcon(raw.icon)) {
-      const sug = suggestIcons(raw.icon);
+    } else if (!getIcon(rawIcon)) {
+      const sug = suggestIcons(rawIcon);
       out.push(
         issue(
           "ICON_UNKNOWN",
           `${p}.icon`,
-          `アイコン ${show(raw.icon)} はカタログにありません。${sug.length ? `近い候補: ${sug.join(", ")}。` : ""}get_icon_catalog で実在するIDを確認して置き換えてください。`,
+          `アイコン ${show(rawIcon)} はカタログにありません。${sug.length ? `近い候補: ${sug.join(", ")}。` : ""}get_icon_catalog で実在するIDを確認して置き換えてください。`,
           t,
         ),
       );
     }
     if (
-      raw.size !== undefined &&
-      !(ICON_SIZES as ReadonlyArray<unknown>).includes(raw.size)
+      raw.get("size") !== undefined &&
+      !(ICON_SIZES as ReadonlyArray<unknown>).includes(raw.get("size"))
     ) {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.size`,
-          `アイコンノード ${show(id)} の size ${show(raw.size)} は使えません。${oneOf(ICON_SIZES)} のどれかにするか、省略してください（省略時 "m"）。`,
+          `アイコンノード ${show(id)} の size ${show(raw.get("size"))} は使えません。${oneOf(ICON_SIZES)} のどれかにするか、省略してください（省略時 "m"）。`,
           t,
         ),
       );
     }
   } else if (type === "text") {
     if (
-      raw.size !== undefined &&
-      !(TEXT_SIZES as ReadonlyArray<unknown>).includes(raw.size)
+      raw.get("size") !== undefined &&
+      !(TEXT_SIZES as ReadonlyArray<unknown>).includes(raw.get("size"))
     ) {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.size`,
-          `テキストノード ${show(id)} の size ${show(raw.size)} は使えません。${oneOf(TEXT_SIZES)} のどれかにするか、省略してください（省略時 "m"）。`,
+          `テキストノード ${show(id)} の size ${show(raw.get("size"))} は使えません。${oneOf(TEXT_SIZES)} のどれかにするか、省略してください（省略時 "m"）。`,
           t,
         ),
       );
     }
   } else {
     for (const k of ["w", "h"] as const) {
-      if (raw[k] === undefined) {
+      if (raw.get(k) === undefined) {
         out.push(
           issue(
             "FIELD_MISSING",
@@ -246,43 +253,43 @@ export function checkNode(
             t,
           ),
         );
-      } else if (!isNum(raw[k])) {
+      } else if (!isNum(raw.get(k))) {
         out.push(
           issue(
             "FIELD_INVALID",
             `${p}.${k}`,
-            `枠 ${show(id)} の ${k} が数値ではありません（値: ${show(raw[k])}）。`,
+            `枠 ${show(id)} の ${k} が数値ではありません（値: ${show(raw.get(k))}）。`,
             t,
           ),
         );
       }
     }
     if (
-      raw.color !== undefined &&
-      (typeof raw.color !== "string" || !HEX_COLOR.test(raw.color))
+      rawColor !== undefined &&
+      (typeof rawColor !== "string" || !HEX_COLOR.test(rawColor))
     ) {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.color`,
-          `枠 ${show(id)} の color ${show(raw.color)} は "#rrggbb" 形式にしてください（例: "#F38020"）。`,
+          `枠 ${show(id)} の color ${show(rawColor)} は "#rrggbb" 形式にしてください（例: "#F38020"）。`,
           t,
         ),
       );
     }
-    if (raw.fill !== undefined && typeof raw.fill !== "boolean") {
+    if (raw.get("fill") !== undefined && typeof raw.get("fill") !== "boolean") {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.fill`,
-          `枠 ${show(id)} の fill は true / false にしてください（値: ${show(raw.fill)}）。`,
+          `枠 ${show(id)} の fill は true / false にしてください（値: ${show(raw.get("fill"))}）。`,
           t,
         ),
       );
     }
   }
   const allowed = NODE_KEYS[type];
-  for (const k of Object.keys(raw)) {
+  for (const k of raw.keys()) {
     if (!allowed.includes(k)) {
       out.push(
         issue(
@@ -298,42 +305,50 @@ export function checkNode(
   // FIELD_UNKNOWN だけなら描画はできるので、ノードとして扱う
   const fatal = out.slice(before).some((x) => x.code !== "FIELD_UNKNOWN");
   // 検査を通った値で型の付いたノードを作る（余分な項目もそのまま残す）
-  const { x, y } = raw;
+  const x = raw.get("x"),
+    y = raw.get("y");
   if (fatal || id === undefined || !isNum(x) || !isNum(y)) {
     return null;
   }
   if (type === "frame") {
-    const { w, h } = raw;
-    return isNum(w) && isNum(h) ? { ...raw, id, type, x, y, w, h } : null;
+    const w = raw.get("w"),
+      h = raw.get("h");
+    return isNum(w) && isNum(h)
+      ? { ...Object.fromEntries(raw), id, type, x, y, w, h }
+      : null;
   }
   if (type === "icon") {
-    const { icon } = raw;
-    return typeof icon === "string" ? { ...raw, id, type, icon, x, y } : null;
+    const icon = rawIcon;
+    return typeof icon === "string"
+      ? { ...Object.fromEntries(raw), id, type, icon, x, y }
+      : null;
   }
-  return { ...raw, id, type, x, y };
+  return { ...Object.fromEntries(raw), id, type, x, y };
 }
 
 /** エッジ1件の構造検査（接続先の存在は別に見る） */
 export function checkEdge(
-  raw: unknown,
+  input: unknown,
   i: number,
   out: Array<Issue>,
 ): DiagramEdge | null {
   const p = `doc.edges[${i}]`;
-  if (!isObj(raw)) {
+  const raw = fieldsOf(input);
+  if (!raw) {
     out.push(
       issue(
         "FIELD_INVALID",
         p,
-        `${p} がオブジェクトではありません（値: ${show(raw)}）。{ "id", "from", "to", ... } の形にしてください。`,
+        `${p} がオブジェクトではありません（値: ${show(input)}）。{ "id", "from", "to", ... } の形にしてください。`,
       ),
     );
     return null;
   }
-  const id = typeof raw.id === "string" && raw.id ? raw.id : undefined;
+  const rawId = raw.get("id");
+  const id = typeof rawId === "string" && rawId ? rawId : undefined;
   const t = { edgeId: id };
   const before = out.length;
-  if (raw.id === undefined) {
+  if (rawId === undefined) {
     out.push(
       issue(
         "FIELD_MISSING",
@@ -346,12 +361,12 @@ export function checkEdge(
       issue(
         "FIELD_INVALID",
         `${p}.id`,
-        `${p}.id は空でない文字列にしてください（値: ${show(raw.id)}）。`,
+        `${p}.id は空でない文字列にしてください（値: ${show(rawId)}）。`,
       ),
     );
   }
   for (const k of ["from", "to"] as const) {
-    if (raw[k] === undefined) {
+    if (raw.get(k) === undefined) {
       out.push(
         issue(
           "FIELD_MISSING",
@@ -360,23 +375,23 @@ export function checkEdge(
           t,
         ),
       );
-    } else if (typeof raw[k] !== "string") {
+    } else if (typeof raw.get(k) !== "string") {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.${k}`,
-          `エッジ ${show(id ?? i)} の ${k} はノードの id（文字列）にしてください（値: ${show(raw[k])}）。`,
+          `エッジ ${show(id ?? i)} の ${k} はノードの id（文字列）にしてください（値: ${show(raw.get(k))}）。`,
           t,
         ),
       );
     }
   }
-  if (raw.label !== undefined && typeof raw.label !== "string") {
+  if (raw.get("label") !== undefined && typeof raw.get("label") !== "string") {
     out.push(
       issue(
         "FIELD_INVALID",
         `${p}.label`,
-        `エッジ ${show(id)} の label は文字列にしてください（値: ${show(raw.label)}）。`,
+        `エッジ ${show(id)} の label は文字列にしてください（値: ${show(raw.get("label"))}）。`,
         t,
       ),
     );
@@ -387,19 +402,19 @@ export function checkEdge(
     ["route", EDGE_ROUTES, "straight"],
   ];
   for (const [k, vs, def] of enums) {
-    const v = raw[k];
+    const v = raw.get(k);
     if (v !== undefined && !(typeof v === "string" && vs.includes(v))) {
       out.push(
         issue(
           "FIELD_INVALID",
           `${p}.${k}`,
-          `エッジ ${show(id)} の ${k} ${show(raw[k])} は使えません。${oneOf(vs)} のどれかにするか、省略してください（省略時 "${def}"）。`,
+          `エッジ ${show(id)} の ${k} ${show(raw.get(k))} は使えません。${oneOf(vs)} のどれかにするか、省略してください（省略時 "${def}"）。`,
           t,
         ),
       );
     }
   }
-  for (const k of Object.keys(raw)) {
+  for (const k of raw.keys()) {
     if (!EDGE_KEYS.includes(k)) {
       out.push(
         issue(
@@ -413,7 +428,8 @@ export function checkEdge(
   }
   const fatal = out.slice(before).some((x) => x.code !== "FIELD_UNKNOWN");
   // 検査を通った値で型の付いたエッジを作る（余分な項目もそのまま残す）
-  const { from, to } = raw;
+  const from = raw.get("from"),
+    to = raw.get("to");
   if (
     fatal ||
     id === undefined ||
@@ -422,7 +438,7 @@ export function checkEdge(
   ) {
     return null;
   }
-  return { ...raw, id, from, to };
+  return { ...Object.fromEntries(raw), id, from, to };
 }
 
 /** IDの重複を調べ、最初に出てきたものだけを残す */
