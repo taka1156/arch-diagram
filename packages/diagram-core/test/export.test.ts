@@ -23,7 +23,7 @@ const dataOf = (id: string) => `data:${id}`;
 /** セル id の style 属性 */
 const styleOf = (xml: string, id: string) =>
   xml.match(new RegExp(`<mxCell id="${id}"[^>]*style="([^"]*)"`))?.[1];
-const pair = (extra: Record<string, unknown> = {}) =>
+const pair = (extra: object = {}) =>
   doc(
     [icon("a", 0, 0, { label: "A" }), icon("b", 160, 0, { label: "B" })],
     [edge("e", "a", "b", extra)],
@@ -78,9 +78,7 @@ describe("draw.io", () => {
     );
   });
 
-  const edges: Array<
-    [string, Record<string, unknown>, Array<string>, Array<string>]
-  > = [
+  const edges: Array<[string, object, Array<string>, Array<string>]> = [
     [
       "省略時は終点の矢印・実線・直線",
       {},
@@ -148,9 +146,7 @@ describe("draw.io", () => {
       ...labels((ic) => ic.category === OCTICONS_ALL_CATEGORY),
       ...labels((ic) => ic.family === "generic"),
     ];
-    expect(items).toEqual(
-      titles.map((title) => expect.objectContaining({ title })),
-    );
+    expect(items).toMatchObject(titles.map((title) => ({ title })));
   });
 });
 

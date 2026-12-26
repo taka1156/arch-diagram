@@ -292,13 +292,7 @@ describe("svg: 線", () => {
   });
 
   const lines: Array<
-    [
-      string,
-      Record<string, unknown>,
-      Partial<DrawContext>,
-      Array<string>,
-      Array<string>,
-    ]
+    [string, object, Partial<DrawContext>, Array<string>, Array<string>]
   > = [
     [
       "矢印の省略は終点だけ",

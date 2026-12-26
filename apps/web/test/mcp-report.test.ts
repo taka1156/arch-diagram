@@ -21,7 +21,7 @@ const result = (issues: Array<Issue>) => ({
 });
 
 describe("MCP: エラーの変換", () => {
-  const table: Array<[string, Partial<Issue>, Record<string, unknown>]> = [
+  const table: Array<[string, Partial<Issue>, object]> = [
     ["対象IDなし", {}, {}],
     ["ノードID", { nodeId: "n" }, { node_id: "n" }],
     ["エッジID", { edgeId: "e" }, { edge_id: "e" }],

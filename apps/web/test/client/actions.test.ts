@@ -369,7 +369,7 @@ describe("actions: 設定", () => {
     expect(m.S.undoStack).toEqual([]);
     expect(m.S.toast.msg).toBe("アイコンがありません");
   });
-  const sizes: Array<[string, string, Record<string, unknown>, string]> = [
+  const sizes: Array<[string, string, object, string]> = [
     ["「中」は size を消す", "m", {}, "中"],
     ["「特大」は size を付ける", "xl", { size: "xl" }, "特大"],
     ["未設定は「中」", "", {}, "中"],

@@ -12,7 +12,7 @@ export const icon = (
   id: string,
   x: number,
   y: number,
-  extra: Record<string, unknown> = {},
+  extra: object = {},
 ): IconNode => ({
   id,
   type: "icon",
@@ -26,7 +26,7 @@ export const text = (
   id: string,
   x: number,
   y: number,
-  extra: Record<string, unknown> = {},
+  extra: object = {},
 ): TextNode => ({ id, type: "text", label: "T", x, y, ...extra });
 export const frame = (
   id: string,
@@ -34,13 +34,13 @@ export const frame = (
   y: number,
   w: number,
   h: number,
-  extra: Record<string, unknown> = {},
+  extra: object = {},
 ): FrameNode => ({ id, type: "frame", label: "", x, y, w, h, ...extra });
 export const edge = (
   id: string,
   from: string,
   to: string,
-  extra: Record<string, unknown> = {},
+  extra: object = {},
 ): DiagramEdge => ({ id, from, to, ...extra });
 
 export const file = (
