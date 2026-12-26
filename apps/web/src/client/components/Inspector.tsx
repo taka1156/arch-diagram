@@ -1,4 +1,4 @@
-import * as C from "@arch-diagram/diagram-core";
+import { FRAME_COLORS, GH_AUTO_EXPORT } from "@arch-diagram/diagram-core";
 import type {
   DiagramEdge,
   DiagramNode,
@@ -113,7 +113,7 @@ function FrameForm({ n }: { n: FrameNode }) {
       <div class="field">
         <span class="lbl">色</span>
         <div class="swatches">
-          {C.FRAME_COLORS.map((c) => (
+          {FRAME_COLORS.map((c) => (
             <button
               type="button"
               class={"swatch" + (n.color === c ? " on" : "")}
@@ -387,7 +387,7 @@ function SettingsForm() {
             colors={["#57606a", "#2563eb", "#8250df"]}
             input={{
               id: "fGhColor",
-              value: st.ghColor === "auto" ? C.GH_AUTO_EXPORT : st.ghColor,
+              value: st.ghColor === "auto" ? GH_AUTO_EXPORT : st.ghColor,
             }}
           />
         </div>

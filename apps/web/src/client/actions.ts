@@ -1,10 +1,11 @@
 // 図の編集（追加・削除・複製・接続）と、元に戻す・保存
-import * as C from "@arch-diagram/diagram-core";
+import { FRAME_COLORS, GRID } from "@arch-diagram/diagram-core";
 import type {
   DiagramEdge,
   DiagramNode,
   FrameNode,
   IconNode,
+  IconSize,
   TextNode,
 } from "@arch-diagram/diagram-core";
 import { centerWorld, renderDefs, renderScene } from "./canvas";
@@ -14,9 +15,8 @@ import type { Selection } from "./state";
 import { debounce, isNarrow, lsSet, toast } from "./util";
 
 export const STORAGE_KEY = "webtools:cf_diagram";
-const GRID = C.GRID;
 // アイコンの大きさ（倍率）。n.size が無いものは「中」
-export const ICON_SIZE_OPTS: Array<[C.IconSize, string]> = [
+export const ICON_SIZE_OPTS: Array<[IconSize, string]> = [
   ["s", "小"],
   ["m", "中"],
   ["l", "大"],
@@ -194,7 +194,7 @@ export function addFrame(): void {
     id: uid(),
     type: "frame",
     label: "グループ",
-    color: C.FRAME_COLORS[1],
+    color: FRAME_COLORS[1],
     fill: true,
     x: snapV(c.x - 176),
     y: snapV(c.y - 120),

@@ -1,7 +1,21 @@
 // キャンバス：core が組み立てた SVG 文字列を各レイヤーに差し込む。ドラッグ中に部品全体を描き直さないよう、
 // ここだけは要素を直接書き換える（CanvasView が要素を渡す）
-import * as C from "@arch-diagram/diagram-core";
-import type { DiagramNode } from "@arch-diagram/diagram-core";
+import {
+  FRAME_MIN_H,
+  FRAME_MIN_W,
+  GRID,
+  bounds,
+  drawLayers,
+  markerDefs,
+  nodeBox,
+  nodesInFrame as coreNodesInFrame,
+  tintDefs,
+} from "@arch-diagram/diagram-core";
+import type {
+  DiagramNode,
+  DrawContext,
+  FrameNode,
+} from "@arch-diagram/diagram-core";
 import {
   addEdge,
   edgeById,
@@ -18,8 +32,6 @@ import {
 import { iconUrl } from "./icons";
 import { S } from "./state";
 import { toast } from "./util";
-
-const GRID = C.GRID;
 
 export interface CanvasEls {
   svg: SVGSVGElement;
@@ -49,7 +61,7 @@ export function centerWorld(): { x: number; y: number } {
 }
 
 /* ---------- 描画（core。画面と書き出しで共通） ---------- */
-const drawCtx = (): C.DrawContext => ({
+const drawCtx = (): DrawContext => ({
   export: false,
   hrefOf: iconUrl,
   selectedId: S.sel ? S.sel.id : null,
@@ -67,8 +79,8 @@ export function renderDefs(): void {
     oy = ((view.y % gs) + gs) % gs;
   els.defs.innerHTML =
     `<pattern id="gridPat" width="${gs}" height="${gs}" patternUnits="userSpaceOnUse" x="${ox}" y="${oy}"><circle class="grid-dot" cx="1" cy="1" r="${view.k > 0.6 ? 1 : 0.7}"/></pattern>` +
-    C.tintDefs(S.settings, "screen") +
-    C.markerDefs(false);
+    tintDefs(S.settings, "screen") +
+    markerDefs(false);
   els.gridRect.style.display = view.k < 0.35 ? "none" : "";
 }
 export function applyView(): void {
@@ -86,7 +98,7 @@ export function renderScene(): void {
   if (!els) {
     return;
   }
-  const L = C.drawLayers(S.doc, drawCtx());
+  const L = drawLayers(S.doc, drawCtx());
   els.frames.innerHTML = L.frames;
   els.edges.innerHTML = L.edges;
   els.nodes.innerHTML = L.nodes;
@@ -99,7 +111,7 @@ export function renderOverlay(): void {
   let s = "";
   const n = S.sel && S.sel.kind === "node" ? nodeById(S.sel.id) : undefined;
   if (n && n.type !== "frame" && !S.connectMode) {
-    const b = C.nodeBox(n),
+    const b = nodeBox(n),
       hx = n.x + b.r + 4,
       hy = n.y;
     s += `<g data-handle="1"><circle class="h-conn" cx="${hx}" cy="${hy}" r="${11 / Math.min(S.view.k, 1.4)}"/><path class="h-conn-plus" d="M${hx - 5} ${hy}H${hx + 5}M${hx} ${hy - 5}V${hy + 5}"/></g>`;
@@ -124,7 +136,7 @@ export function zoomAt(factor: number, cx?: number, cy?: number): void {
   applyView();
 }
 export function fitView(): void {
-  const b = C.bounds(S.doc),
+  const b = bounds(S.doc),
     r = svgRect();
   if (!b || !r.width) {
     S.view = { x: r.width / 2, y: r.height / 2, k: 1 };
@@ -178,8 +190,8 @@ type Act =
 
 const pointers = new Map<number, Point>();
 let act: Act | null = null;
-const nodesInFrame = (f: C.FrameNode): Array<DiagramNode> =>
-  C.nodesInFrame(S.doc, f);
+const nodesInFrame = (f: FrameNode): Array<DiagramNode> =>
+  coreNodesInFrame(S.doc, f);
 /** 枠なら中のノードも一緒に動かす */
 export const moveGroup = (n: DiagramNode): Array<DiagramNode> =>
   n.type === "frame" ? [n, ...nodesInFrame(n)] : [n];
@@ -363,8 +375,8 @@ function onPointerMove(ev: PointerEvent): void {
       act.moved = true;
       snapshot();
     }
-    n.w = Math.max(C.FRAME_MIN_W, snapV(act.ow + w.x - act.start.x));
-    n.h = Math.max(C.FRAME_MIN_H, snapV(act.oh + w.y - act.start.y));
+    n.w = Math.max(FRAME_MIN_W, snapV(act.ow + w.x - act.start.x));
+    n.h = Math.max(FRAME_MIN_H, snapV(act.oh + w.y - act.start.y));
     renderScene();
   } else if (act.type === "connect") {
     const n = nodeById(act.from);

@@ -1,5 +1,13 @@
 // アイコン（メタデータは core のカタログ。画像は npm パッケージと public/icons/ の無加工のファイル）
-import * as C from "@arch-diagram/diagram-core";
+import {
+  ICONS as CATALOG_ICONS,
+  OCTICONS_ALL_CATEGORY,
+  genericSvg,
+  getIcon,
+  isDarkHex,
+  svgDataUri,
+} from "@arch-diagram/diagram-core";
+import type { IconFamily } from "@arch-diagram/diagram-core";
 import { ICON_URLS } from "virtual:icon-assets";
 import { S } from "./state";
 
@@ -25,7 +33,7 @@ const fileUrl = (file: string | undefined): string => {
   }
   return u;
 };
-const fileOf = (id: string): string | undefined => C.getIcon(id)?.file;
+const fileOf = (id: string): string | undefined => getIcon(id)?.file;
 
 /** 読み込み確認に使う、各素材の代表のアイコン */
 export const PROBES = [
@@ -34,8 +42,8 @@ export const PROBES = [
   fileUrl(fileOf("si-react")),
 ] as const;
 
-export const OCT_CAT = C.OCTICONS_ALL_CATEGORY;
-const GROUP_OF: Record<C.IconFamily, IconGroup> = {
+export const OCT_CAT = OCTICONS_ALL_CATEGORY;
+const GROUP_OF: Record<IconFamily, IconGroup> = {
   cloudflare: "cf",
   octicons: "gh",
   "simple-icons": "brand",
@@ -45,7 +53,7 @@ export const ICONS: Record<string, EditorIcon> = {};
 /** [カテゴリ, [[id, label], ...]]（カタログの並び順のまま。Octicons のすべては OCT_IDS） */
 export const PAL_GROUPS: Array<[string, Array<[string, string]>]> = [];
 export const OCT_IDS: Array<string> = [];
-for (const ic of C.ICONS) {
+for (const ic of CATALOG_ICONS) {
   const generic = ic.family === "generic";
   ICONS[ic.id] = {
     id: ic.id,
@@ -56,7 +64,7 @@ for (const ic of C.ICONS) {
     hex: ic.hex,
     kw: ic.keywords,
     generic,
-    svg: generic && ic.svg ? C.genericSvg(ic.svg) : undefined,
+    svg: generic && ic.svg ? genericSvg(ic.svg) : undefined,
     url: generic ? undefined : fileUrl(ic.file),
   };
   if (ic.category === OCT_CAT) {
@@ -76,7 +84,7 @@ export const iconUrl = (id: string): string => {
   if (!ic) {
     return "";
   }
-  return ic.generic ? C.svgDataUri(ic.svg ?? "") : (ic.url ?? "");
+  return ic.generic ? svgDataUri(ic.svg ?? "") : (ic.url ?? "");
 };
 
 // 書き出し用：アイコンを data: URI にする（同じサイトから fetch。ファイルを直接開いた場合は失敗する）
@@ -97,7 +105,7 @@ async function iconData(id: string): Promise<string> {
   if (!r.ok) {
     throw new Error("HTTP " + r.status);
   }
-  return (dataCache[id] = C.svgDataUri(await r.text()));
+  return (dataCache[id] = svgDataUri(await r.text()));
 }
 export async function loadAllIcons(ids: Array<string>): Promise<void> {
   try {
@@ -120,7 +128,7 @@ export const ghColorScreen = (): string =>
 // ブランドのロゴ：ほぼ黒のロゴはダーク表示で白にする。それ以外はブランドの色
 export const brandScreen = (ic: EditorIcon): string => {
   const hex = ic.hex ?? "#000000";
-  return C.isDarkHex(hex) ? "var(--logo)" : hex;
+  return isDarkHex(hex) ? "var(--logo)" : hex;
 };
 
 /** パレットの色（CSS 変数）を設定に合わせる */

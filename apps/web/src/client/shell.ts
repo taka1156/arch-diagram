@@ -1,6 +1,12 @@
 // 画面全体：テーマ・ツアー・タブ・キーボード・起動
-import * as C from "@arch-diagram/diagram-core";
-import type { DriveStep } from "driver.js";
+import {
+  DEFAULT_SETTINGS,
+  GRID,
+  editPayloadFromHash,
+  getExample,
+  normalizeDoc,
+} from "@arch-diagram/diagram-core";
+import type { DriveStep, driver as createDriver } from "driver.js";
 import {
   STORAGE_KEY,
   deleteSelection,
@@ -168,7 +174,7 @@ const tourSteps = (): Array<DriveStep> => [
   },
 ];
 export async function runTour(): Promise<void> {
-  let driver: typeof import("driver.js").driver;
+  let driver: typeof createDriver;
   try {
     [{ driver }] = await Promise.all([
       import("driver.js"),
@@ -253,7 +259,7 @@ function onKeyDown(ev: KeyboardEvent): void {
     dir && S.sel && S.sel.kind === "node" ? nodeById(S.sel.id) : undefined;
   if (dir && n) {
     ev.preventDefault();
-    const st = ev.shiftKey ? C.GRID * 4 : C.GRID;
+    const st = ev.shiftKey ? GRID * 4 : GRID;
     snapshot();
     for (const m of moveGroup(n)) {
       m.x += dir[0] * st;
@@ -267,9 +273,9 @@ function onKeyDown(ev: KeyboardEvent): void {
 /* ---------- 起動 ---------- */
 // 初期図は core の作例の1件目（既存エディターの初期図と同じ）
 const sampleDoc = () => {
-  const ex = C.getExample("cloudflare-basic");
+  const ex = getExample("cloudflare-basic");
   return ex
-    ? C.normalizeDoc(ex.diagram.doc, { snap: false })
+    ? normalizeDoc(ex.diagram.doc, { snap: false })
     : { nodes: [], edges: [] };
 };
 
@@ -299,7 +305,7 @@ export function start(): () => void {
     "hashchange",
     () => {
       // 開いているページに編集URLを貼ったとき
-      if (C.editPayloadFromHash(location.hash) !== null) {
+      if (editPayloadFromHash(location.hash) !== null) {
         openFromHash({ ask: true });
         showTab("editor");
         return;
@@ -329,7 +335,7 @@ export function start(): () => void {
       settings: saved.settings,
     });
     if (checked.doc) {
-      S.settings = { ...C.DEFAULT_SETTINGS, ...checked.settings };
+      S.settings = { ...DEFAULT_SETTINGS, ...checked.settings };
     }
   }
   applyPaletteColors();

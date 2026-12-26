@@ -1,5 +1,19 @@
 // 読み込み（JSON・編集URL）と書き出し。検証と組み立ては core、ファイル保存と PNG 化はここ
-import * as C from "@arch-diagram/diagram-core";
+import {
+  APP_ID,
+  CF_ICON_SOURCE,
+  SCHEMA_VERSION,
+  buildDrawio,
+  buildDrawioLibrary,
+  buildExportSvg,
+  decodeDiagram,
+  editPayloadFromHash,
+  migrate,
+  normalizeDoc,
+  toMermaid,
+  usedIconIds,
+  validate,
+} from "@arch-diagram/diagram-core";
 import type {
   DiagramDoc,
   DiagramSettings,
@@ -46,7 +60,7 @@ export type CheckResult =
  * 構造の問題がある要素は除いて読み込み、その内容を issues として返す（レイアウトの注意はここでは出さない）。
  */
 export function checkInput(data: unknown): CheckResult {
-  const r = C.validate(C.migrate(data), { layout: false });
+  const r = validate(migrate(data), { layout: false });
   if (!r.usable) {
     return {
       doc: null,
@@ -55,7 +69,7 @@ export function checkInput(data: unknown): CheckResult {
     };
   }
   return {
-    doc: C.normalizeDoc(r.usable.doc, { snap: false }),
+    doc: normalizeDoc(r.usable.doc, { snap: false }),
     settings: r.usable.settings,
     issues: r.issues,
   };
@@ -112,14 +126,14 @@ const clearEditHash = (): void =>
  * @returns URL の図を開いたら true
  */
 export function openFromHash({ ask }: { ask: boolean }): boolean {
-  const payload = C.editPayloadFromHash(location.hash);
+  const payload = editPayloadFromHash(location.hash);
   if (payload === null) {
     return false;
   }
   clearEditHash();
   let r: CheckResult;
   try {
-    r = checkInput(C.decodeDiagram(payload));
+    r = checkInput(decodeDiagram(payload));
   } catch (error) {
     toast(
       "編集URLの図を開けませんでした：" +
@@ -133,7 +147,7 @@ export function openFromHash({ ask }: { ask: boolean }): boolean {
     return false;
   }
   const same =
-    JSON.stringify(C.normalizeDoc(S.doc, { snap: false })) ===
+    JSON.stringify(normalizeDoc(S.doc, { snap: false })) ===
     JSON.stringify(r.doc);
   if (
     ask &&
@@ -162,13 +176,13 @@ export function openFromHash({ ask }: { ask: boolean }): boolean {
 }
 
 /* ---------- 書き出し ---------- */
-const iconIds = (): Array<string> => C.usedIconIds(S.doc);
+const iconIds = (): Array<string> => usedIconIds(S.doc);
 async function buildSVG(): Promise<{ svg: string; w: number; h: number }> {
   if (!S.doc.nodes.length) {
     throw new Error("図が空です");
   }
   await loadAllIcons(iconIds());
-  return C.buildExportSvg(S.doc, { settings: S.settings, dataOf });
+  return buildExportSvg(S.doc, { settings: S.settings, dataOf });
 }
 async function exportSVG(): Promise<void> {
   const { svg } = await buildSVG();
@@ -221,7 +235,7 @@ async function exportDrawio(): Promise<void> {
     throw new Error("図が空です");
   }
   await loadAllIcons(iconIds());
-  const xml = C.buildDrawio(S.doc, { settings: S.settings, dataOf });
+  const xml = buildDrawio(S.doc, { settings: S.settings, dataOf });
   download(
     new Blob([xml], { type: "application/xml" }),
     `cf-diagram-${stamp()}.drawio`,
@@ -230,7 +244,7 @@ async function exportDrawio(): Promise<void> {
 }
 async function exportLibrary(): Promise<void> {
   await loadAllIcons(Object.keys(ICONS));
-  const xml = C.buildDrawioLibrary({ settings: S.settings, dataOf });
+  const xml = buildDrawioLibrary({ settings: S.settings, dataOf });
   download(
     new Blob([xml], { type: "application/xml" }),
     "cloudflare-icons.drawio-library.xml",
@@ -247,7 +261,7 @@ function iconListMarkdown(): string {
         `| ${ic.label} | ${ic.cat} | ${new URL(ic.url ?? "", location.href).href} |`,
     );
   return (
-    `<!-- Cloudflare icons: Cloudflare Developer Documentation (CC BY 4.0) ${C.CF_ICON_SOURCE} / GitHub icons: Octicons (MIT) https://github.com/primer/octicons / Framework logos: Simple Icons (CC0) https://simpleicons.org（Vue.js のロゴは CC BY-NC-SA 4.0 https://github.com/vuejs/art）。ロゴ（GitHub・フレームワーク）は色を変えずに使う -->\n` +
+    `<!-- Cloudflare icons: Cloudflare Developer Documentation (CC BY 4.0) ${CF_ICON_SOURCE} / GitHub icons: Octicons (MIT) https://github.com/primer/octicons / Framework logos: Simple Icons (CC0) https://simpleicons.org（Vue.js のロゴは CC BY-NC-SA 4.0 https://github.com/vuejs/art）。ロゴ（GitHub・フレームワーク）は色を変えずに使う -->\n` +
     "| サービス | 分類 | URL（黒一色の SVG。draw.io では `shape=image;image=URL` で使える） |\n| --- | --- | --- |\n" +
     rows.join("\n") +
     "\n" +
@@ -256,8 +270,8 @@ function iconListMarkdown(): string {
 }
 function exportJSON(): void {
   const data = {
-    app: C.APP_ID,
-    v: C.SCHEMA_VERSION,
+    app: APP_ID,
+    v: SCHEMA_VERSION,
     doc: S.doc,
     settings: {
       iconColor: S.settings.iconColor,
@@ -304,7 +318,7 @@ export async function runExportAction(
           throw new Error("図が空です");
         }
         await copyText(
-          C.toMermaid(S.doc),
+          toMermaid(S.doc),
           "Mermaid をコピーしました（アイコンは含まれません）",
         );
         break;
