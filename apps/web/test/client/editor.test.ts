@@ -18,7 +18,10 @@ const $ = <T extends Element = HTMLElement>(s: string): T => {
   }
   return el;
 };
-const flush = () => new Promise((r) => setTimeout(r, 30));
+const flush = () =>
+  new Promise((r) => {
+    setTimeout(r, 30);
+  });
 const ids = (sel: string) =>
   [...document.querySelectorAll<HTMLElement>(sel)].map((g) => g.dataset.id);
 const nodeIds = () => ids("#layerNodes .node");
@@ -76,7 +79,9 @@ afterEach(async () => {
   stop?.();
   stop = null;
   // 前の回の保存（300ms 遅らせて書く）が次の回の localStorage に混ざらないように待つ
-  await new Promise((r) => setTimeout(r, 350));
+  await new Promise((r) => {
+    setTimeout(r, 350);
+  });
   vi.unstubAllGlobals();
 });
 

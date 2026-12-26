@@ -199,11 +199,14 @@ async function exportPNG(): Promise<void> {
       ctx.drawImage(img, 0, 0, c.width, c.height);
     };
     draw();
-    await new Promise((r) => setTimeout(r, 120)); // Safari：中の画像の読み込み待ち
+    // Safari：中の画像の読み込み待ち
+    await new Promise((r) => {
+      setTimeout(r, 120);
+    });
     draw();
-    const blob = await new Promise<Blob | null>((r) =>
-      c.toBlob(r, "image/png"),
-    );
+    const blob = await new Promise<Blob | null>((r) => {
+      c.toBlob(r, "image/png");
+    });
     if (!blob) {
       throw new Error("PNG を作れませんでした");
     }

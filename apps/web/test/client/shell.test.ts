@@ -32,7 +32,10 @@ const frame = (id: string, x: number, y: number) => ({
   h: 192,
 });
 const STORAGE_KEY = "webtools:cf_diagram";
-const flush = () => new Promise((r) => setTimeout(r, 0));
+const flush = () =>
+  new Promise((r) => {
+    setTimeout(r, 0);
+  });
 /** 保存してから読み直して起動する */
 async function boot(saved?: unknown, theme?: string): Promise<void> {
   if (saved !== undefined) {
@@ -196,7 +199,9 @@ describe("shell: 起動", () => {
       doc: { nodes: [icon("a", 0, 0)], edges: [] },
       view: { x: 10, y: 20, k: "x" },
     });
-    await new Promise((r) => requestAnimationFrame(r));
+    await new Promise((r) => {
+      requestAnimationFrame(r);
+    });
     expect(m.S.view.k).toBe(1.4);
   });
   it("#about で開いたらライセンスのタブ", async () => {

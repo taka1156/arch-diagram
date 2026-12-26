@@ -70,7 +70,9 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   m.stop();
-  await new Promise((r) => setTimeout(r, 350));
+  await new Promise((r) => {
+    setTimeout(r, 350);
+  });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });

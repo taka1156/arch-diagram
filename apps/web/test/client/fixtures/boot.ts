@@ -6,7 +6,10 @@ import type { Mods } from "./fresh";
 export type Booted = Mods & { stop: () => void; root: HTMLElement };
 
 /** 描き直し（hono/jsx/dom の更新）を待つ */
-export const flush = () => new Promise((r) => setTimeout(r, 30));
+export const flush = () =>
+  new Promise((r) => {
+    setTimeout(r, 30);
+  });
 
 export async function boot(saved?: unknown): Promise<Booted> {
   const m = await fresh();

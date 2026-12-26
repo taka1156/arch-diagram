@@ -14,7 +14,9 @@ let m: Booted | undefined;
 afterEach(async () => {
   m?.stop();
   m = undefined;
-  await new Promise((r) => setTimeout(r, 350));
+  await new Promise((r) => {
+    setTimeout(r, 350);
+  });
   vi.doUnmock(CORE);
   vi.doUnmock("virtual:icon-assets");
   vi.doUnmock(ICONS_MOD);
