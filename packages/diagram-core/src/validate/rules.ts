@@ -1,5 +1,5 @@
 // 検証ルール。構造ルールは1件ずつ、レイアウトルールは構造が正しい要素だけを対象にする
-import { getIcon, suggestIcons } from '../catalog/catalog';
+import { getIcon, suggestIcons } from "../catalog/catalog";
 import {
   EDGE_ARROWS,
   EDGE_ROUTES,
@@ -17,7 +17,7 @@ import {
   type FrameNode,
   type IconNode,
   type TextNode,
-} from '../diagram/schema';
+} from "../diagram/schema";
 import {
   edgeLabelRect,
   frameLabelRect,
@@ -27,8 +27,8 @@ import {
   overlaps,
   rectGap,
   type Rect,
-} from '../render/geometry';
-import { issue, oneOf, show, type Issue } from './messages';
+} from "../render/geometry";
+import { issue, oneOf, show, type Issue } from "./messages";
 
 /** 文字の上下左右に空ける余白（SVG の座標単位 = px） */
 export const TEXT_MARGIN = 5;
@@ -38,33 +38,36 @@ export const MIN_NODE_GAP = GRID;
 export const EDGE_LABEL_TOUCH_TOLERANCE = 1;
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 const NODE_KEYS: Record<string, readonly string[]> = {
-  icon: ['id', 'type', 'icon', 'label', 'x', 'y', 'size'],
-  text: ['id', 'type', 'label', 'x', 'y', 'size'],
-  frame: ['id', 'type', 'label', 'x', 'y', 'w', 'h', 'color', 'fill'],
+  icon: ["id", "type", "icon", "label", "x", "y", "size"],
+  text: ["id", "type", "label", "x", "y", "size"],
+  frame: ["id", "type", "label", "x", "y", "w", "h", "color", "fill"],
 };
-const EDGE_KEYS = ['id', 'from', 'to', 'label', 'style', 'arrow', 'route'];
+const EDGE_KEYS = ["id", "from", "to", "label", "style", "arrow", "route"];
 
 // ---------------------------------------------------------------- structure
 
-const COLOR_KEYS = ['iconColor', 'genericColor', 'ghColor'] as const;
+const COLOR_KEYS = ["iconColor", "genericColor", "ghColor"] as const;
 
 /** 表示設定の色の検査。色はそのまま描画に使うので、正しくない色は除いて返す */
-export function checkSettings(raw: Record<string, unknown>, out: Issue[]): Partial<DiagramSettings> {
+export function checkSettings(
+  raw: Record<string, unknown>,
+  out: Issue[],
+): Partial<DiagramSettings> {
   const settings = { ...raw };
   for (const k of COLOR_KEYS) {
     const v = raw[k];
-    if (v === undefined || (typeof v === 'string' && HEX_COLOR.test(v))) continue;
-    if (k === 'ghColor' && v === 'auto') continue;
+    if (v === undefined || (typeof v === "string" && HEX_COLOR.test(v))) continue;
+    if (k === "ghColor" && v === "auto") continue;
     delete settings[k];
     out.push(
       issue(
-        'FIELD_INVALID',
+        "FIELD_INVALID",
         `$.settings.${k}`,
-        `settings の ${k} は #rrggbb の形${k === 'ghColor' ? 'か "auto" ' : ''}にするか、省略してください（値: ${show(v)}）。`,
+        `settings の ${k} は #rrggbb の形${k === "ghColor" ? 'か "auto" ' : ""}にするか、省略してください（値: ${show(v)}）。`,
       ),
     );
   }
@@ -77,34 +80,38 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
   if (!isObj(raw)) {
     out.push(
       issue(
-        'FIELD_INVALID',
+        "FIELD_INVALID",
         p,
         `${p} がオブジェクトではありません（値: ${show(raw)}）。{ "id", "type", "x", "y", ... } の形にしてください。`,
       ),
     );
     return null;
   }
-  const id = typeof raw.id === 'string' && raw.id ? raw.id : undefined;
+  const id = typeof raw.id === "string" && raw.id ? raw.id : undefined;
   const t = { nodeId: id };
   const before = out.length;
   if (raw.id === undefined)
     out.push(
       issue(
-        'FIELD_MISSING',
+        "FIELD_MISSING",
         `${p}.id`,
         `${p} に id がありません。図の中で重複しない文字列の id を付けてください。`,
       ),
     );
   else if (!id)
     out.push(
-      issue('FIELD_INVALID', `${p}.id`, `${p}.id は空でない文字列にしてください（値: ${show(raw.id)}）。`),
+      issue(
+        "FIELD_INVALID",
+        `${p}.id`,
+        `${p}.id は空でない文字列にしてください（値: ${show(raw.id)}）。`,
+      ),
     );
 
   const type = raw.type;
   if (type === undefined) {
     out.push(
       issue(
-        'FIELD_MISSING',
+        "FIELD_MISSING",
         `${p}.type`,
         `ノード ${show(id ?? i)} に type がありません。${oneOf(NODE_TYPES)} のどれかを指定してください。`,
         t,
@@ -112,10 +119,10 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
     );
     return null;
   }
-  if (typeof type !== 'string' || !(NODE_TYPES as readonly string[]).includes(type)) {
+  if (typeof type !== "string" || !(NODE_TYPES as readonly string[]).includes(type)) {
     out.push(
       issue(
-        'NODE_TYPE_INVALID',
+        "NODE_TYPE_INVALID",
         `${p}.type`,
         `ノード ${show(id ?? i)} の type ${show(type)} は使えません。${oneOf(NODE_TYPES)} のどれかにしてください（アイコンは "icon" にして icon にアイコンIDを入れる）。`,
         t,
@@ -123,11 +130,11 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
     );
     return null;
   }
-  for (const k of ['x', 'y'] as const) {
+  for (const k of ["x", "y"] as const) {
     if (raw[k] === undefined)
       out.push(
         issue(
-          'FIELD_MISSING',
+          "FIELD_MISSING",
           `${p}.${k}`,
           `ノード ${show(id)} に ${k} がありません。16 の倍数の数値を入れてください。`,
           t,
@@ -136,37 +143,37 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
     else if (!isNum(raw[k]))
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.${k}`,
           `ノード ${show(id)} の ${k} が数値ではありません（値: ${show(raw[k])}）。16 の倍数の数値にしてください。`,
           t,
         ),
       );
   }
-  if (raw.label !== undefined && typeof raw.label !== 'string')
+  if (raw.label !== undefined && typeof raw.label !== "string")
     out.push(
       issue(
-        'FIELD_INVALID',
+        "FIELD_INVALID",
         `${p}.label`,
         `ノード ${show(id)} の label は文字列にしてください（改行は \\n）。値: ${show(raw.label)}`,
         t,
       ),
     );
 
-  if (type === 'icon') {
-    if (raw.icon === undefined || raw.icon === '')
+  if (type === "icon") {
+    if (raw.icon === undefined || raw.icon === "")
       out.push(
         issue(
-          'FIELD_MISSING',
+          "FIELD_MISSING",
           `${p}.icon`,
           `アイコンノード ${show(id)} に icon がありません。get_icon_catalog で調べたアイコンIDを入れてください。`,
           t,
         ),
       );
-    else if (typeof raw.icon !== 'string')
+    else if (typeof raw.icon !== "string")
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.icon`,
           `アイコンノード ${show(id)} の icon は文字列のアイコンIDにしてください（値: ${show(raw.icon)}）。`,
           t,
@@ -176,9 +183,9 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
       const sug = suggestIcons(raw.icon);
       out.push(
         issue(
-          'ICON_UNKNOWN',
+          "ICON_UNKNOWN",
           `${p}.icon`,
-          `アイコン ${show(raw.icon)} はカタログにありません。${sug.length ? `近い候補: ${sug.join(', ')}。` : ''}get_icon_catalog で実在するIDを確認して置き換えてください。`,
+          `アイコン ${show(raw.icon)} はカタログにありません。${sug.length ? `近い候補: ${sug.join(", ")}。` : ""}get_icon_catalog で実在するIDを確認して置き換えてください。`,
           t,
         ),
       );
@@ -186,28 +193,28 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
     if (raw.size !== undefined && !(ICON_SIZES as readonly unknown[]).includes(raw.size))
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.size`,
           `アイコンノード ${show(id)} の size ${show(raw.size)} は使えません。${oneOf(ICON_SIZES)} のどれかにするか、省略してください（省略時 "m"）。`,
           t,
         ),
       );
-  } else if (type === 'text') {
+  } else if (type === "text") {
     if (raw.size !== undefined && !(TEXT_SIZES as readonly unknown[]).includes(raw.size))
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.size`,
           `テキストノード ${show(id)} の size ${show(raw.size)} は使えません。${oneOf(TEXT_SIZES)} のどれかにするか、省略してください（省略時 "m"）。`,
           t,
         ),
       );
   } else {
-    for (const k of ['w', 'h'] as const) {
+    for (const k of ["w", "h"] as const) {
       if (raw[k] === undefined)
         out.push(
           issue(
-            'FIELD_MISSING',
+            "FIELD_MISSING",
             `${p}.${k}`,
             `枠 ${show(id)} に ${k} がありません。16 の倍数の数値（w ≥ ${FRAME_MIN_W}, h ≥ ${FRAME_MIN_H}）を入れてください。`,
             t,
@@ -216,26 +223,26 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
       else if (!isNum(raw[k]))
         out.push(
           issue(
-            'FIELD_INVALID',
+            "FIELD_INVALID",
             `${p}.${k}`,
             `枠 ${show(id)} の ${k} が数値ではありません（値: ${show(raw[k])}）。`,
             t,
           ),
         );
     }
-    if (raw.color !== undefined && (typeof raw.color !== 'string' || !HEX_COLOR.test(raw.color)))
+    if (raw.color !== undefined && (typeof raw.color !== "string" || !HEX_COLOR.test(raw.color)))
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.color`,
           `枠 ${show(id)} の color ${show(raw.color)} は "#rrggbb" 形式にしてください（例: "#F38020"）。`,
           t,
         ),
       );
-    if (raw.fill !== undefined && typeof raw.fill !== 'boolean')
+    if (raw.fill !== undefined && typeof raw.fill !== "boolean")
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.fill`,
           `枠 ${show(id)} の fill は true / false にしてください（値: ${show(raw.fill)}）。`,
           t,
@@ -247,15 +254,15 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
     if (!allowed.includes(k))
       out.push(
         issue(
-          'FIELD_UNKNOWN',
+          "FIELD_UNKNOWN",
           `${p}.${k}`,
-          `${type} ノード ${show(id)} に使えない項目 ${show(k)} があります。使える項目は ${allowed.join(', ')} です。消してください。`,
+          `${type} ノード ${show(id)} に使えない項目 ${show(k)} があります。使える項目は ${allowed.join(", ")} です。消してください。`,
           t,
         ),
       );
 
   // FIELD_UNKNOWN だけなら描画はできるので、ノードとして扱う
-  const fatal = out.slice(before).some((x) => x.code !== 'FIELD_UNKNOWN');
+  const fatal = out.slice(before).some((x) => x.code !== "FIELD_UNKNOWN");
   return fatal ? null : (raw as unknown as DiagramNode);
 }
 
@@ -265,67 +272,71 @@ export function checkEdge(raw: unknown, i: number, out: Issue[]): DiagramEdge | 
   if (!isObj(raw)) {
     out.push(
       issue(
-        'FIELD_INVALID',
+        "FIELD_INVALID",
         p,
         `${p} がオブジェクトではありません（値: ${show(raw)}）。{ "id", "from", "to", ... } の形にしてください。`,
       ),
     );
     return null;
   }
-  const id = typeof raw.id === 'string' && raw.id ? raw.id : undefined;
+  const id = typeof raw.id === "string" && raw.id ? raw.id : undefined;
   const t = { edgeId: id };
   const before = out.length;
   if (raw.id === undefined)
     out.push(
       issue(
-        'FIELD_MISSING',
+        "FIELD_MISSING",
         `${p}.id`,
         `${p} に id がありません。ノードとも重複しない文字列の id を付けてください。`,
       ),
     );
   else if (!id)
     out.push(
-      issue('FIELD_INVALID', `${p}.id`, `${p}.id は空でない文字列にしてください（値: ${show(raw.id)}）。`),
+      issue(
+        "FIELD_INVALID",
+        `${p}.id`,
+        `${p}.id は空でない文字列にしてください（値: ${show(raw.id)}）。`,
+      ),
     );
-  for (const k of ['from', 'to'] as const) {
+  for (const k of ["from", "to"] as const) {
     if (raw[k] === undefined)
       out.push(
         issue(
-          'FIELD_MISSING',
+          "FIELD_MISSING",
           `${p}.${k}`,
           `エッジ ${show(id ?? i)} に ${k} がありません。繋ぐノードの id を入れてください。`,
           t,
         ),
       );
-    else if (typeof raw[k] !== 'string')
+    else if (typeof raw[k] !== "string")
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.${k}`,
           `エッジ ${show(id ?? i)} の ${k} はノードの id（文字列）にしてください（値: ${show(raw[k])}）。`,
           t,
         ),
       );
   }
-  if (raw.label !== undefined && typeof raw.label !== 'string')
+  if (raw.label !== undefined && typeof raw.label !== "string")
     out.push(
       issue(
-        'FIELD_INVALID',
+        "FIELD_INVALID",
         `${p}.label`,
         `エッジ ${show(id)} の label は文字列にしてください（値: ${show(raw.label)}）。`,
         t,
       ),
     );
   const enums: [string, readonly string[], string][] = [
-    ['style', EDGE_STYLES, 'solid'],
-    ['arrow', EDGE_ARROWS, 'end'],
-    ['route', EDGE_ROUTES, 'straight'],
+    ["style", EDGE_STYLES, "solid"],
+    ["arrow", EDGE_ARROWS, "end"],
+    ["route", EDGE_ROUTES, "straight"],
   ];
   for (const [k, vs, def] of enums)
     if (raw[k] !== undefined && !vs.includes(raw[k] as string))
       out.push(
         issue(
-          'FIELD_INVALID',
+          "FIELD_INVALID",
           `${p}.${k}`,
           `エッジ ${show(id)} の ${k} ${show(raw[k])} は使えません。${oneOf(vs)} のどれかにするか、省略してください（省略時 "${def}"）。`,
           t,
@@ -335,13 +346,13 @@ export function checkEdge(raw: unknown, i: number, out: Issue[]): DiagramEdge | 
     if (!EDGE_KEYS.includes(k))
       out.push(
         issue(
-          'FIELD_UNKNOWN',
+          "FIELD_UNKNOWN",
           `${p}.${k}`,
-          `エッジ ${show(id)} に使えない項目 ${show(k)} があります。使える項目は ${EDGE_KEYS.join(', ')} です。消してください。`,
+          `エッジ ${show(id)} に使えない項目 ${show(k)} があります。使える項目は ${EDGE_KEYS.join(", ")} です。消してください。`,
           t,
         ),
       );
-  const fatal = out.slice(before).some((x) => x.code !== 'FIELD_UNKNOWN');
+  const fatal = out.slice(before).some((x) => x.code !== "FIELD_UNKNOWN");
   return fatal ? null : (raw as unknown as DiagramEdge);
 }
 
@@ -357,7 +368,7 @@ export function checkIds(
     if (first !== undefined) {
       out.push(
         issue(
-          'NODE_ID_DUPLICATE',
+          "NODE_ID_DUPLICATE",
           `doc.nodes[${i}].id`,
           `ノードID ${show(n.id)} が doc.nodes[${first}] と重複しています。別の id にしてください（エッジの from / to も合わせて直す）。`,
           { nodeId: n.id },
@@ -374,7 +385,7 @@ export function checkIds(
     if (first !== undefined) {
       out.push(
         issue(
-          'EDGE_ID_DUPLICATE',
+          "EDGE_ID_DUPLICATE",
           `doc.edges[${i}].id`,
           `エッジID ${show(e.id)} が doc.edges[${first}] と重複しています。別の id にしてください。`,
           { edgeId: e.id },
@@ -385,7 +396,7 @@ export function checkIds(
     if (seenN.has(e.id)) {
       out.push(
         issue(
-          'ID_CONFLICT',
+          "ID_CONFLICT",
           `doc.edges[${i}].id`,
           `エッジID ${show(e.id)} がノードの id と同じです。ノードとエッジの id は全体で重複しないようにしてください（例: エッジは "e1", "e2" ...）。`,
           { edgeId: e.id },
@@ -413,12 +424,12 @@ export function checkEndpoints(
     const p = `doc.edges[${i}]`;
     const t = { edgeId: e.id };
     let ok = true;
-    for (const k of ['from', 'to'] as const) {
+    for (const k of ["from", "to"] as const) {
       const n = byId.get(e[k]);
       if (!n && brokenIds.has(e[k])) {
         out.push(
           issue(
-            'EDGE_ENDPOINT_INVALID',
+            "EDGE_ENDPOINT_INVALID",
             `${p}.${k}`,
             `エッジ ${show(e.id)} の ${k} のノード ${show(e[k])} に問題があるため、このエッジも使えません。ノード ${show(e[k])} のエラーを直せば解消します（エッジ側は直さなくてよい）。`,
             t,
@@ -428,17 +439,17 @@ export function checkEndpoints(
       } else if (!n) {
         out.push(
           issue(
-            'EDGE_ENDPOINT_MISSING',
+            "EDGE_ENDPOINT_MISSING",
             `${p}.${k}`,
             `エッジ ${show(e.id)} の ${k} ${show(e[k])} というノードがありません。存在するノードの id にするか、エッジを消してください。`,
             t,
           ),
         );
         ok = false;
-      } else if (n.type === 'frame') {
+      } else if (n.type === "frame") {
         out.push(
           issue(
-            'EDGE_ENDPOINT_FRAME',
+            "EDGE_ENDPOINT_FRAME",
             `${p}.${k}`,
             `エッジ ${show(e.id)} の ${k} ${show(e[k])} は枠（frame）です。枠には線を繋げません。枠の中のアイコンノードに繋いでください。`,
             t,
@@ -451,7 +462,7 @@ export function checkEndpoints(
     if (e.from === e.to) {
       out.push(
         issue(
-          'EDGE_SELF_LOOP',
+          "EDGE_SELF_LOOP",
           p,
           `エッジ ${show(e.id)} が同じノード ${show(e.from)} どうしを繋いでいます。from と to は別のノードにしてください。`,
           t,
@@ -459,12 +470,12 @@ export function checkEndpoints(
       );
       return false;
     }
-    const key = e.from + '\u0000' + e.to;
+    const key = e.from + "\u0000" + e.to;
     const dup = pairs.get(key);
     if (dup !== undefined) {
       out.push(
         issue(
-          'EDGE_DUPLICATE',
+          "EDGE_DUPLICATE",
           p,
           `エッジ ${show(e.id)} はエッジ ${show(dup)} と同じ向きで同じ2つのノード（${show(e.from)} → ${show(e.to)}）を繋いでいます。どちらかを消してください（ラベルは1本にまとめる）。`,
           t,
@@ -485,13 +496,13 @@ const fmt = (v: number) => String(Math.round(v * 10) / 10);
 
 export function checkGrid(nodes: { n: DiagramNode; i: number }[], out: Issue[]): void {
   for (const { n, i } of nodes) {
-    const keys = n.type === 'frame' ? (['x', 'y', 'w', 'h'] as const) : (['x', 'y'] as const);
+    const keys = n.type === "frame" ? (["x", "y", "w", "h"] as const) : (["x", "y"] as const);
     for (const k of keys) {
       const v = (n as unknown as Record<string, number>)[k]!;
       if (v % GRID !== 0)
         out.push(
           issue(
-            'OFF_GRID',
+            "OFF_GRID",
             `doc.nodes[${i}].${k}`,
             `ノード ${show(n.id)} の ${k}=${v} が ${GRID} の倍数ではありません。${nearestGrid(v)} にしてください。`,
             { nodeId: n.id },
@@ -503,11 +514,11 @@ export function checkGrid(nodes: { n: DiagramNode; i: number }[], out: Issue[]):
 
 export function checkFrameSize(nodes: { n: DiagramNode; i: number }[], out: Issue[]): void {
   for (const { n, i } of nodes) {
-    if (n.type !== 'frame') continue;
+    if (n.type !== "frame") continue;
     if (n.w < FRAME_MIN_W || n.h < FRAME_MIN_H)
       out.push(
         issue(
-          'FRAME_TOO_SMALL',
+          "FRAME_TOO_SMALL",
           `doc.nodes[${i}]`,
           `枠 ${show(n.id)} が小さすぎます（w=${n.w}, h=${n.h}）。w は ${FRAME_MIN_W} 以上、h は ${FRAME_MIN_H} 以上にしてください。`,
           { nodeId: n.id },
@@ -531,12 +542,12 @@ export function checkSpacing(placed: Placed[], out: Issue[]): void {
         gy = Math.max(A.r.y0 - B.r.y1, B.r.y0 - A.r.y1);
       const horiz = gx >= gy;
       const need = ceilGrid(MIN_NODE_GAP - (horiz ? gx : gy));
-      const dir = horiz ? (B.n.x >= A.n.x ? '右' : '左') : B.n.y >= A.n.y ? '下' : '上';
+      const dir = horiz ? (B.n.x >= A.n.x ? "右" : "左") : B.n.y >= A.n.y ? "下" : "上";
       out.push(
         issue(
-          'NODES_TOO_CLOSE',
+          "NODES_TOO_CLOSE",
           `doc.nodes[${B.i}]`,
-          `ノード ${show(A.n.id)} と ${show(B.n.id)} が近すぎます（ラベルを含めた隙間 ${fmt(gap)}px、必要 ${MIN_NODE_GAP}px 以上）。${show(B.n.id)} を${dir}へ ${need}px 以上動かしてください（${horiz ? 'x' : 'y'} を ${horiz ? B.n.x + (dir === '右' ? need : -need) : B.n.y + (dir === '下' ? need : -need)} に）。`,
+          `ノード ${show(A.n.id)} と ${show(B.n.id)} が近すぎます（ラベルを含めた隙間 ${fmt(gap)}px、必要 ${MIN_NODE_GAP}px 以上）。${show(B.n.id)} を${dir}へ ${need}px 以上動かしてください（${horiz ? "x" : "y"} を ${horiz ? B.n.x + (dir === "右" ? need : -need) : B.n.y + (dir === "下" ? need : -need)} に）。`,
           { nodeId: B.n.id },
         ),
       );
@@ -562,7 +573,7 @@ export function checkFrameBorders(
         : `枠の外に ${TEXT_MARGIN}px 以上離して置くか、枠の内側に入れてください`;
       out.push(
         issue(
-          'NODE_ON_FRAME_BORDER',
+          "NODE_ON_FRAME_BORDER",
           `doc.nodes[${i}]`,
           `ノード ${show(n.id)}（ラベルを含む）が枠 ${show(f.id)} の境界線にかかっているか、${TEXT_MARGIN}px 未満です。${hint}。`,
           { nodeId: n.id },
@@ -580,11 +591,12 @@ export function checkFrameOverlaps(frames: { n: FrameNode; i: number }[], out: I
       const ra = nodeRect(A),
         rb = nodeRect(B);
       if (!overlaps(ra, rb)) continue;
-      const contains = (o: Rect, x: Rect) => x.x0 >= o.x0 && x.y0 >= o.y0 && x.x1 <= o.x1 && x.y1 <= o.y1;
+      const contains = (o: Rect, x: Rect) =>
+        x.x0 >= o.x0 && x.y0 >= o.y0 && x.x1 <= o.x1 && x.y1 <= o.y1;
       if (contains(ra, rb) || contains(rb, ra)) continue;
       out.push(
         issue(
-          'FRAMES_OVERLAP',
+          "FRAMES_OVERLAP",
           `doc.nodes[${frames[b]!.i}]`,
           `枠 ${show(A.id)} と ${show(B.id)} が一部だけ重なっています。離すか、片方をもう片方の中に完全に入れてください。`,
           { nodeId: B.id },
@@ -606,7 +618,7 @@ export function checkFrameLabels(
       const needW = ceilGrid(lr.x1 + TEXT_MARGIN - f.x);
       out.push(
         issue(
-          'FRAME_LABEL_TOO_WIDE',
+          "FRAME_LABEL_TOO_WIDE",
           `doc.nodes[${i}].label`,
           `枠 ${show(f.id)} の見出し ${show(f.label)} が枠の幅に収まりません。w を ${needW} 以上にするか、見出しを短くしてください。`,
           { nodeId: f.id },
@@ -618,7 +630,7 @@ export function checkFrameLabels(
       if (overlaps(area, p.r))
         out.push(
           issue(
-            'FRAME_LABEL_BLOCKED',
+            "FRAME_LABEL_BLOCKED",
             `doc.nodes[${p.i}]`,
             `ノード ${show(p.n.id)} が枠 ${show(f.id)} の見出し（左上）と重なっているか、${TEXT_MARGIN}px 未満です。ノードを下か右へ動かしてください（見出しは y=${f.y}〜${fmt(lr.y1)} を使う。ノードの上端が y=${fmt(lr.y1 + TEXT_MARGIN)} 以上になるように）。`,
             { nodeId: p.n.id },
@@ -647,7 +659,7 @@ export function checkEdgeLabels(
       if (!overlaps(plate, p.r)) continue;
       out.push(
         issue(
-          'EDGE_LABEL_OVERLAP',
+          "EDGE_LABEL_OVERLAP",
           `doc.edges[${L.i}].label`,
           `エッジ ${show(L.e.id)} のラベル ${show(L.e.label)} がノード ${show(p.n.id)} に重なっています。ラベルは線の中点に出るので、繋いだ2つのノードの間隔を広げるか、ラベルを短くしてください。`,
           { edgeId: L.e.id },
@@ -660,7 +672,7 @@ export function checkEdgeLabels(
       if (overlaps(labels[a]!.r, labels[b]!.r))
         out.push(
           issue(
-            'EDGE_LABEL_OVERLAP',
+            "EDGE_LABEL_OVERLAP",
             `doc.edges[${labels[b]!.i}].label`,
             `エッジ ${show(labels[a]!.e.id)} と ${show(labels[b]!.e.id)} のラベルが重なっています。どちらかの線の端のノードを動かして中点をずらすか、ラベルを短くしてください。`,
             { edgeId: labels[b]!.e.id },
@@ -670,5 +682,5 @@ export function checkEdgeLabels(
 
 export const placedOf = (nodes: { n: DiagramNode; i: number }[]): Placed[] =>
   nodes
-    .filter((x): x is { n: IconNode | TextNode; i: number } => x.n.type !== 'frame')
+    .filter((x): x is { n: IconNode | TextNode; i: number } => x.n.type !== "frame")
     .map(({ n, i }) => ({ n, i, r: nodeRect(n) }));

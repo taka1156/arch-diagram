@@ -1,5 +1,12 @@
 // ノード枠・エッジ経路・全体範囲の計算（既存エディターの nodeBox / rayBox / edgeGeom / bounds を移植）
-import type { DiagramDoc, DiagramEdge, DiagramNode, FrameNode, IconNode, TextNode } from '../diagram/schema';
+import type {
+  DiagramDoc,
+  DiagramEdge,
+  DiagramNode,
+  FrameNode,
+  IconNode,
+  TextNode,
+} from "../diagram/schema";
 
 export const TEXT_FONT_SIZES = { s: 12, m: 15, l: 20 } as const;
 export const ICON_SCALES = { s: 0.75, m: 1, l: 1.5, xl: 2 } as const;
@@ -25,7 +32,7 @@ export interface Rect {
   y1: number;
 }
 
-export const lines = (s: string | undefined): string[] => String(s || '').split('\n');
+export const lines = (s: string | undefined): string[] => String(s || "").split("\n");
 
 /** 文字幅の概算（全角は fs、半角は 0.6fs）。DOM を使わないので環境によらず同じ値になる */
 export function textWidth(s: string, fs: number): number {
@@ -41,7 +48,7 @@ export const textFontSize = (n: TextNode): number =>
 
 /** ノード中心からの範囲（線の端を決める）。frame には使わない */
 export function nodeBox(n: IconNode | TextNode): Box & { fs?: number } {
-  if (n.type === 'text') {
+  if (n.type === "text") {
     const fs = textFontSize(n),
       ls = lines(n.label);
     const w = Math.max(24, ...ls.map((l) => textWidth(l, fs))),
@@ -76,10 +83,10 @@ export function iconLabelRect(n: IconNode): Rect | null {
 
 /** ノードが占める絶対矩形（アイコンはカード＋ラベル幅を含む）。既存の bounds() と同じ範囲 */
 export function nodeRect(n: DiagramNode): Rect {
-  if (n.type === 'frame') return { x0: n.x, y0: n.y, x1: n.x + n.w, y1: n.y + n.h };
+  if (n.type === "frame") return { x0: n.x, y0: n.y, x1: n.x + n.w, y1: n.y + n.h };
   const b = nodeBox(n);
   let hw = 0;
-  if (n.type !== 'text' && n.label)
+  if (n.type !== "text" && n.label)
     hw = Math.max(...lines(n.label).map((l) => textWidth(l, ICON_LABEL_FS))) / 2;
   return {
     x0: n.x + Math.min(b.l, -hw),
@@ -130,8 +137,8 @@ export const nodeLookup = (doc: DiagramDoc): NodeLookup => {
 export function edgeGeom(e: DiagramEdge, nodeOf: NodeLookup): EdgeGeom | null {
   const a = nodeOf(e.from),
     b = nodeOf(e.to);
-  if (!a || !b || a.type === 'frame' || b.type === 'frame') return null;
-  if (e.route === 'elbow') {
+  if (!a || !b || a.type === "frame" || b.type === "frame") return null;
+  if (e.route === "elbow") {
     const ba = nodeBox(a),
       bb = nodeBox(b),
       dx = b.x - a.x,
@@ -189,7 +196,7 @@ export function bounds(doc: DiagramDoc): { x: number; y: number; w: number; h: n
 
 /** 枠 f の中にあるか（アイコン・文字は中心、枠は全体で判定。既存エディターと同じ） */
 export function insideFrame(f: FrameNode, n: DiagramNode): boolean {
-  return n.type === 'frame'
+  return n.type === "frame"
     ? n.x >= f.x && n.y >= f.y && n.x + n.w <= f.x + f.w && n.y + n.h <= f.y + f.h
     : n.x >= f.x && n.x <= f.x + f.w && n.y >= f.y && n.y <= f.y + f.h;
 }
@@ -199,7 +206,7 @@ export const nodesInFrame = (doc: DiagramDoc, f: FrameNode): DiagramNode[] =>
 
 /** 枠を大きい順に（小さい枠が上に描かれる） */
 export const sortedFrames = (doc: DiagramDoc): FrameNode[] =>
-  doc.nodes.filter((n): n is FrameNode => n.type === 'frame').sort((a, b) => b.w * b.h - a.w * a.h);
+  doc.nodes.filter((n): n is FrameNode => n.type === "frame").sort((a, b) => b.w * b.h - a.w * a.h);
 
 /** 2つの矩形の隙間（重なっていれば負）。x・y 方向のうち大きい方 */
 export function rectGap(a: Rect, b: Rect): number {

@@ -1,18 +1,23 @@
-import { THEME_LABEL, cycleTheme, runTour, showTab } from '../shell';
-import { S, useVersion } from '../state';
-import { About } from './About';
-import { CanvasView } from './CanvasView';
-import { Inspector } from './Inspector';
-import { Palette } from './Palette';
-import { Toolbar } from './Toolbar';
+import { THEME_LABEL, cycleTheme, runTour, showTab } from "../shell";
+import { S, useVersion } from "../state";
+import { About } from "./About";
+import { CanvasView } from "./CanvasView";
+import { Inspector } from "./Inspector";
+import { Palette } from "./Palette";
+import { Toolbar } from "./Toolbar";
 
 function Header() {
-  useVersion('theme');
+  useVersion("theme");
   return (
     <header class="app-header">
       <h1>🧩 Arch Diagram</h1>
       <div class="spacer"></div>
-      <button id="btnTheme" type="button" title="テーマ切替（自動 / ライト / ダーク）" onClick={cycleTheme}>
+      <button
+        id="btnTheme"
+        type="button"
+        title="テーマ切替（自動 / ライト / ダーク）"
+        onClick={cycleTheme}
+      >
         {THEME_LABEL[S.theme]}
       </button>
       <button id="btnHelp" type="button" title="使い方ツアー" onClick={() => void runTour()}>
@@ -23,15 +28,16 @@ function Header() {
 }
 
 function Tabs() {
-  useVersion('tab');
-  const about = S.tab === 'about';
+  useVersion("tab");
+  const about = S.tab === "about";
   const onKeyDown = (ev: KeyboardEvent) => {
-    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
-    const next = about ? 'editor' : 'about';
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    const next = about ? "editor" : "about";
     showTab(next);
-    document.getElementById(next === 'about' ? 'tabAbout' : 'tabEditor')?.focus();
+    document.getElementById(next === "about" ? "tabAbout" : "tabEditor")?.focus();
   };
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- nav に tablist を付けるのは仕様どおり
     <nav class="tabs" role="tablist" aria-label="表示の切り替え" onKeyDown={onKeyDown}>
       <button
         type="button"
@@ -39,7 +45,7 @@ function Tabs() {
         id="tabEditor"
         aria-controls="editorPanel"
         aria-selected={String(!about)}
-        onClick={() => showTab('editor')}
+        onClick={() => showTab("editor")}
       >
         🧩 エディター
       </button>
@@ -49,7 +55,7 @@ function Tabs() {
         id="tabAbout"
         aria-controls="about"
         aria-selected={String(about)}
-        onClick={() => showTab('about')}
+        onClick={() => showTab("about")}
       >
         ℹ️ アイコンのライセンス
       </button>
@@ -58,14 +64,14 @@ function Tabs() {
 }
 
 function EditorPanel() {
-  useVersion('tab');
+  useVersion("tab");
   return (
     <main
       class="cfd-main"
       id="editorPanel"
       role="tabpanel"
       aria-labelledby="tabEditor"
-      hidden={S.tab === 'about'}
+      hidden={S.tab === "about"}
     >
       <Palette />
       <Toolbar />
@@ -76,10 +82,11 @@ function EditorPanel() {
 }
 
 function Toast() {
-  useVersion('toast');
+  useVersion("toast");
   if (!S.toast.msg) return null;
   return (
-    <div id="toast" class={'toast' + (S.toast.show ? ' show' : '')} role="status">
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- output は計算結果用。通知なので role="status" を使う
+    <div id="toast" class={"toast" + (S.toast.show ? " show" : "")} role="status">
       {S.toast.msg}
     </div>
   );

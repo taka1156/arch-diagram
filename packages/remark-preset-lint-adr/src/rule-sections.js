@@ -1,6 +1,6 @@
 // 見出しの構成：決めた節が、決めた順にそろっていて、中身が空でないこと
-import { lintRule } from 'unified-lint-rule';
-import { sectionsOf } from './sections.js';
+import { lintRule } from "unified-lint-rule";
+import { sectionsOf } from "./sections.js";
 
 /**
  * @typedef {import('mdast').Root} Root
@@ -10,14 +10,14 @@ import { sectionsOf } from './sections.js';
 
 /** @type {SectionSpec[]} */
 export const DEFAULT_SECTIONS = [
-  { title: '状況' },
-  { title: '検討した案' },
-  { title: '決定' },
-  { title: '結果' },
+  { title: "状況" },
+  { title: "検討した案" },
+  { title: "決定" },
+  { title: "結果" },
 ];
 
 const remarkLintAdrSections = lintRule(
-  'remark-lint:adr-sections',
+  "remark-lint:adr-sections",
   /**
    * @param {Root} tree
    * @param {import('vfile').VFile} file
@@ -29,7 +29,7 @@ const remarkLintAdrSections = lintRule(
 
     const first = all[0];
     if (!first || first.heading.depth !== 1)
-      file.message('最初の見出しは、タイトル（`# `）にしてください', first?.heading);
+      file.message("最初の見出しは、タイトル（`# `）にしてください", first?.heading);
 
     for (const s of all)
       if (s.content.length === 0) file.message(`「${s.title}」の中身がありません`, s.heading);
@@ -43,7 +43,7 @@ const remarkLintAdrSections = lintRule(
       const at = specs.findIndex((x) => x.title === s.title);
       if (at === -1) {
         file.message(
-          `「${s.title}」は決められた節ではありません（使えるのは ${specs.map((x) => x.title).join('・')}）`,
+          `「${s.title}」は決められた節ではありません（使えるのは ${specs.map((x) => x.title).join("・")}）`,
           s.heading,
         );
         continue;
@@ -59,7 +59,9 @@ const remarkLintAdrSections = lintRule(
       if (x.required === false || seen.has(x.title)) continue;
       const wrong = all.find((s) => s.title === x.title);
       file.message(
-        wrong ? `「${x.title}」は \`## \` の見出しにしてください` : `「${x.title}」の節がありません`,
+        wrong
+          ? `「${x.title}」は \`## \` の見出しにしてください`
+          : `「${x.title}」の節がありません`,
         wrong?.heading,
       );
     }

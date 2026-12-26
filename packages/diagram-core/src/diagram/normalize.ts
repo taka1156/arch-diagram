@@ -8,7 +8,7 @@ import {
   type DiagramEdge,
   type DiagramFile,
   type DiagramNode,
-} from './schema';
+} from "./schema";
 
 export interface NormalizeOptions {
   /** 座標を GRID に丸める（既定 true） */
@@ -18,20 +18,27 @@ export interface NormalizeOptions {
 export function normalizeNode(n: DiagramNode, opts: NormalizeOptions = {}): DiagramNode {
   const snap = opts.snap !== false;
   const r = (v: number) => (snap ? Math.round(v / GRID) * GRID : Math.round(v));
-  const label = n.label ?? '';
+  const label = n.label ?? "";
   switch (n.type) {
-    case 'icon': {
-      const out: DiagramNode = { id: n.id, type: 'icon', icon: n.icon, label, x: r(n.x), y: r(n.y) };
-      // エディターは「中」を size なしで持つ
-      if (n.size && n.size !== 'm') out.size = n.size;
-      return out;
-    }
-    case 'text':
-      return { id: n.id, type: 'text', label, size: n.size ?? 'm', x: r(n.x), y: r(n.y) };
-    case 'frame': {
+    case "icon": {
       const out: DiagramNode = {
         id: n.id,
-        type: 'frame',
+        type: "icon",
+        icon: n.icon,
+        label,
+        x: r(n.x),
+        y: r(n.y),
+      };
+      // エディターは「中」を size なしで持つ
+      if (n.size && n.size !== "m") out.size = n.size;
+      return out;
+    }
+    case "text":
+      return { id: n.id, type: "text", label, size: n.size ?? "m", x: r(n.x), y: r(n.y) };
+    case "frame": {
+      const out: DiagramNode = {
+        id: n.id,
+        type: "frame",
         label,
         x: r(n.x),
         y: r(n.y),
@@ -49,10 +56,10 @@ export const normalizeEdge = (e: DiagramEdge): DiagramEdge => ({
   id: e.id,
   from: e.from,
   to: e.to,
-  label: e.label ?? '',
-  style: e.style ?? 'solid',
-  arrow: e.arrow ?? 'end',
-  route: e.route ?? 'straight',
+  label: e.label ?? "",
+  style: e.style ?? "solid",
+  arrow: e.arrow ?? "end",
+  route: e.route ?? "straight",
 });
 
 export const normalizeDoc = (doc: DiagramDoc, opts: NormalizeOptions = {}): DiagramDoc => ({

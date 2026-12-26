@@ -1,7 +1,7 @@
 // 決定の書き方：選んだ案と理由が最初にあり、選んだ案が「検討した案」の一覧にあること
-import { toString } from 'mdast-util-to-string';
-import { lintRule } from 'unified-lint-rule';
-import { sectionsOf } from './sections.js';
+import { toString } from "mdast-util-to-string";
+import { lintRule } from "unified-lint-rule";
+import { sectionsOf } from "./sections.js";
 
 /**
  * @typedef {import('mdast').Root} Root
@@ -14,21 +14,21 @@ import { sectionsOf } from './sections.js';
  */
 
 export const DEFAULT_DECISION = {
-  optionsSection: '検討した案',
-  decisionSection: '決定',
+  optionsSection: "検討した案",
+  decisionSection: "決定",
   statement: /^選んだ案[:：]\s*「(?<option>.+?)」。\s*理由[:：]\s*(?<reason>\S.*)$/su,
-  statementExample: '選んだ案: 「…」。理由: …',
-  soleOptionNote: 'ほかの案は比較していない',
+  statementExample: "選んだ案: 「…」。理由: …",
+  soleOptionNote: "ほかの案は比較していない",
 };
 
 /**
  * 一覧の1項目から案の名前を取り出す。「名前：説明」と書いてあれば、最初のコロンの前まで
  * @param {string} text
  */
-const optionName = (text) => (text.split(/[:：]/)[0] ?? '').trim();
+const optionName = (text) => (text.split(/[:：]/)[0] ?? "").trim();
 
 const remarkLintAdrDecision = lintRule(
-  'remark-lint:adr-decision',
+  "remark-lint:adr-decision",
   /**
    * @param {Root} tree
    * @param {import('vfile').VFile} file
@@ -44,13 +44,15 @@ const remarkLintAdrDecision = lintRule(
     const names = [];
     if (listed) {
       for (const node of listed.content)
-        if (node.type === 'list')
+        if (node.type === "list")
           for (const item of node.children) names.push(optionName(toString(item.children[0])));
       if (names.length === 0)
         file.message(`「${o.optionsSection}」に、案を箇条書きで並べてください`, listed.heading);
       else if (
         names.length === 1 &&
-        !listed.content.some((n) => n.type === 'paragraph' && toString(n).includes(o.soleOptionNote))
+        !listed.content.some(
+          (n) => n.type === "paragraph" && toString(n).includes(o.soleOptionNote),
+        )
       )
         file.message(
           `「${o.optionsSection}」の案が1つだけです。ほかの案を足すか、「${o.soleOptionNote}」と書いてください`,
@@ -61,12 +63,12 @@ const remarkLintAdrDecision = lintRule(
     // 節が無い・空のときは adr-sections が知らせる
     const first = decision?.content[0];
     if (!first) return;
-    const m = first.type === 'paragraph' ? o.statement.exec(toString(first).trim()) : null;
+    const m = first.type === "paragraph" ? o.statement.exec(toString(first).trim()) : null;
     if (!m) {
       file.message(`「${o.decisionSection}」は「${o.statementExample}」で始めてください`, first);
       return;
     }
-    const chosen = m.groups?.option?.trim() ?? '';
+    const chosen = m.groups?.option?.trim() ?? "";
     if (names.length > 0 && !names.includes(chosen))
       file.message(`選んだ案「${chosen}」が「${o.optionsSection}」の一覧にありません`, first);
   },

@@ -1,7 +1,7 @@
 // アイコンカタログ（メタデータのみ。画像は apps/web が配る。Octicons と Simple Icons は npm パッケージ、Cloudflare は apps/web/public/icons/）
-import iconsJson from './icons.json' with { type: 'json' };
+import iconsJson from "./icons.json" with { type: "json" };
 
-export type IconFamily = 'cloudflare' | 'octicons' | 'simple-icons' | 'generic';
+export type IconFamily = "cloudflare" | "octicons" | "simple-icons" | "generic";
 
 /** icons.json の1件 */
 export interface IconEntry {
@@ -33,45 +33,45 @@ export interface IconLicense {
 export const ICONS: readonly IconEntry[] = iconsJson as IconEntry[];
 const BY_ID = new Map(ICONS.map((ic) => [ic.id, ic]));
 
-export const OCTICONS_ALL_CATEGORY = 'Octicons（すべて）';
+export const OCTICONS_ALL_CATEGORY = "Octicons（すべて）";
 /** 見つからないアイコンの代わりに描くアイコン */
-export const FALLBACK_ICON = 'g-cloud';
+export const FALLBACK_ICON = "g-cloud";
 
 export const getIcon = (id: string): IconEntry | undefined => BY_ID.get(id);
 export const hasIcon = (id: string): boolean => BY_ID.has(id);
 
-const MIT_SI = new Set(['si-storybook', 'si-javascript', 'si-deno']);
+const MIT_SI = new Set(["si-storybook", "si-javascript", "si-deno"]);
 
 export function iconLicense(ic: IconEntry): IconLicense {
   switch (ic.family) {
-    case 'cloudflare':
-      return { license: 'CC-BY-4.0', attributionRequired: true };
-    case 'octicons':
-      return { license: 'MIT', attributionRequired: false };
-    case 'generic':
-      return { license: 'none', attributionRequired: false };
-    case 'simple-icons':
-      if (ic.id === 'si-vuedotjs')
+    case "cloudflare":
+      return { license: "CC-BY-4.0", attributionRequired: true };
+    case "octicons":
+      return { license: "MIT", attributionRequired: false };
+    case "generic":
+      return { license: "none", attributionRequired: false };
+    case "simple-icons":
+      if (ic.id === "si-vuedotjs")
         return {
-          license: 'CC-BY-NC-SA-4.0',
+          license: "CC-BY-NC-SA-4.0",
           attributionRequired: true,
-          note: 'この図全体が CC BY-NC-SA 4.0（非営利・継承）になる。利用者が明示的に Vue.js を求めたときだけ使う',
+          note: "この図全体が CC BY-NC-SA 4.0（非営利・継承）になる。利用者が明示的に Vue.js を求めたときだけ使う",
         };
-      if (ic.id === 'si-yarn') return { license: 'CC-BY-4.0', attributionRequired: true };
-      return { license: MIT_SI.has(ic.id) ? 'MIT' : 'CC0-1.0', attributionRequired: false };
+      if (ic.id === "si-yarn") return { license: "CC-BY-4.0", attributionRequired: true };
+      return { license: MIT_SI.has(ic.id) ? "MIT" : "CC0-1.0", attributionRequired: false };
   }
 }
 
 /** 描画で使う色付けの系統（既存エディターの group と同じ） */
-export type TintGroup = 'cf' | 'gh' | 'brand' | 'gen';
+export type TintGroup = "cf" | "gh" | "brand" | "gen";
 export const tintGroup = (ic: IconEntry): TintGroup =>
-  ic.family === 'cloudflare'
-    ? 'cf'
-    : ic.family === 'octicons'
-      ? 'gh'
-      : ic.family === 'simple-icons'
-        ? 'brand'
-        : 'gen';
+  ic.family === "cloudflare"
+    ? "cf"
+    : ic.family === "octicons"
+      ? "gh"
+      : ic.family === "simple-icons"
+        ? "brand"
+        : "gen";
 
 /** 汎用アイコンの SVG 全体 */
 export const genericSvg = (body: string): string =>
@@ -104,7 +104,7 @@ export function searchCatalog(q: CatalogQuery = {}): CatalogItem[] {
     if (q.category && ic.category !== q.category) return false;
     if (q.family && ic.family !== q.family) return false;
     if (needle) {
-      const hay = `${ic.id} ${ic.label} ${ic.category} ${ic.keywords ?? ''}`.toLowerCase();
+      const hay = `${ic.id} ${ic.label} ${ic.category} ${ic.keywords ?? ""}`.toLowerCase();
       if (!hay.includes(needle)) return false;
     }
     return true;
@@ -129,15 +129,16 @@ export function categories(): { category: string; count: number }[] {
 
 /** 存在しないアイコンIDに近い候補（ラベル・ID の部分一致と編集距離） */
 export function suggestIcons(id: string, limit = 3): string[] {
-  const s = id.toLowerCase().replace(/^(si-|oct-|g-|gh-)/, '');
+  const s = id.toLowerCase().replace(/^(si-|oct-|g-|gh-)/, "");
   if (!s) return [];
   const scored: { id: string; score: number }[] = [];
   for (const ic of ICONS) {
-    const cands = [ic.id.toLowerCase().replace(/^(si-|oct-|g-|gh-)/, ''), ic.label.toLowerCase()];
+    const cands = [ic.id.toLowerCase().replace(/^(si-|oct-|g-|gh-)/, ""), ic.label.toLowerCase()];
     let best = Infinity;
     for (const c of cands) {
       if (c === s) best = 0;
-      else if (c.includes(s) || s.includes(c)) best = Math.min(best, 1 + Math.abs(c.length - s.length) / 10);
+      else if (c.includes(s) || s.includes(c))
+        best = Math.min(best, 1 + Math.abs(c.length - s.length) / 10);
       else best = Math.min(best, 2 + editDistance(c, s));
     }
     // Octicons 全件は候補の優先度を下げる
