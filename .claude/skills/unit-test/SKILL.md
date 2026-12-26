@@ -60,7 +60,7 @@ Do not check the same thing in more than one layer. Example: each branch of a va
    - Build diagrams with the helpers in `packages/diagram-core/test/fixtures/build.ts` (`icon`, `text`, `frame`, `edge`, `file`, `okPair`). Add a helper there instead of repeating object literals.
    - Prefer table-driven tests (`it.each`, or a `[name, input, expected][]` array as in `validate.test.ts`).
    - Write `describe` / `it` names and comments in **Japanese**, as in the existing tests (`describe('validate: ルート', ...)`, `it('最小の正しい図は ok', ...)`). Use the same names in the table's "Test name" column.
-6. Run the new tests with `pnpm exec vp test run <test file>`, then `pnpm check` (lint, format check, typecheck, all tests). Fix formatting with `pnpm fmt`.
+6. Run the new tests with `pnpm exec vp test run <test file>`, then run `vp check` (lint, format check, typecheck) and `vp test run` (all tests) separately. Fix formatting with `pnpm fmt`.
 7. Measure branch coverage with `@vitest/coverage-v8` (a root devDependency; Vite+ does not bundle it). Keep it pinned to the Vitest version bundled with Vite+ (`5.1.2` now); when Vite+ updates Vitest, ask the user to update it.
    - Run: `pnpm exec vp test run <test files> --coverage.enabled --coverage.provider=v8 --coverage.reporter=text --coverage.include='<src dir>/**/*.{ts,tsx}'`, and read the `% Branch` column and uncovered lines for C1 gaps.
    - Limit `coverage.include` to `.ts` / `.tsx`. A bare `**` also picks up `tsconfig.json` (JSON with comments) and fails to parse it.
@@ -73,7 +73,7 @@ Reply in Japanese (AGENTS.md) with:
 - The table from step 1
 - Branch coverage before and after, per file
 - Unreached branches and the reason (e.g. defensive code that cannot be reached)
-- Test results (passed / failed counts) and the `pnpm check` result
+- Test results (passed / failed counts), and the `vp check` and `vp test run` results
 
 ## Do Not
 
