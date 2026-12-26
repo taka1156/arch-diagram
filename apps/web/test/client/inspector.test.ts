@@ -223,22 +223,22 @@ describe("Inspector: 線", () => {
   });
 });
 
+/** kind/id の欄を出してから、描き直さずに選択だけ next に変える */
+const stale = async (
+  kind: "node" | "edge",
+  id: string,
+  next: typeof m.S.sel,
+) => {
+  await sel(kind, id);
+  m.S.sel = next;
+};
+const type = (s: string, v: string) => {
+  const input = $<HTMLInputElement>(s);
+  input.value = v;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
 // 選択が変わってから欄が描き直されるまでの間に押された場合。押した時点の選択に対して変える
 describe("Inspector: 描き直す前に選択が変わっていたとき", () => {
-  /** kind/id の欄を出してから、描き直さずに選択だけ next に変える */
-  const stale = async (
-    kind: "node" | "edge",
-    id: string,
-    next: typeof m.S.sel,
-  ) => {
-    await sel(kind, id);
-    m.S.sel = next;
-  };
-  const type = (s: string, v: string) => {
-    const input = $<HTMLInputElement>(s);
-    input.value = v;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  };
   it("何も選んでいなければ、ラベル・枠の色・線の種類を押しても何も変えない", async () => {
     const before = structuredClone(m.S.doc);
     await stale("node", "f", null);
@@ -269,14 +269,21 @@ describe("Inspector: 描き直す前に選択が変わっていたとき", () =>
   });
 });
 
+const swatchOn = (id: string) =>
+  [
+    ...$(`#${id}`).parentElement!.querySelectorAll<HTMLElement>(".swatch.on"),
+  ].map((b) => b.title);
+/** 色の入力欄（id）と同じ欄にある、title の見本を押す */
+const pick = async (id: string, title: string) => {
+  [...$(`#${id}`).parentElement!.querySelectorAll<HTMLElement>(".swatch")]
+    .find((b) => b.title === title)!
+    .click();
+  await flush();
+};
 describe("Inspector: 全体設定", () => {
   beforeEach(() =>
     sel("edge", "ab").then(() => (m.actions.select(null), flush())),
   );
-  const swatchOn = (id: string) =>
-    [
-      ...$(`#${id}`).parentElement!.querySelectorAll<HTMLElement>(".swatch.on"),
-    ].map((b) => b.title);
   it("今の色の見本に印を付ける（大文字小文字は区別しない）", async () => {
     m.S.settings.iconColor = "#f38020";
     m.actions.renderInspector();
@@ -285,13 +292,6 @@ describe("Inspector: 全体設定", () => {
     expect(swatchOn("fGhColor")).toEqual(["自動（文字色）"]);
     expect($<HTMLInputElement>("#fGhColor").value).toBe("#1f2328");
   });
-  /** 色の入力欄（id）と同じ欄にある、title の見本を押す */
-  const pick = async (id: string, title: string) => {
-    [...$(`#${id}`).parentElement!.querySelectorAll<HTMLElement>(".swatch")]
-      .find((b) => b.title === title)!
-      .click();
-    await flush();
-  };
   it("見本・色の入力で色を変え、パレットの色にも反映する", async () => {
     await pick("fGenColor", "#2563eb");
     expect(m.S.settings.genericColor).toBe("#2563eb");

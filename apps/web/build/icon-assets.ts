@@ -30,6 +30,8 @@ function packageDir(name: string, used: string): string {
   return dir;
 }
 
+const obj = (pairs: Array<Array<string>>) =>
+  `{\n${pairs.map(([k, v]) => `  ${JSON.stringify(k)}: ${v},`).join("\n")}\n}`;
 /**
  * virtual:icon-assets — カタログ（icons.json）の file → 配信 URL。
  * - Octicons / Simple Icons: npm パッケージの SVG を ?url で import する（Vite が出力に複製する）
@@ -128,8 +130,6 @@ export function iconAssets(): Plugin {
         ["simple-icons-disclaimer", importUrl(join(siDir, "DISCLAIMER.md"))],
       ];
 
-      const obj = (pairs: Array<Array<string>>) =>
-        `{\n${pairs.map(([k, v]) => `  ${JSON.stringify(k)}: ${v},`).join("\n")}\n}`;
       return `${imports.join("\n")}\nexport const ICON_URLS = ${obj(entries)};\nexport const LICENSE_URLS = ${obj(licenses)};\n`;
     },
   };

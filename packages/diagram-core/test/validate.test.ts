@@ -488,9 +488,9 @@ describe("validate: 編集URLの長さとオプション", () => {
   });
 });
 
+const msgs = (input: unknown) =>
+  validate(input).issues.map((i) => [i.code, i.message] as const);
 describe("validate: id の無い要素の文言と型の誤り", () => {
-  const msgs = (input: unknown) =>
-    validate(input).issues.map((i) => [i.code, i.message] as const);
   it("id も type も無いノードは、番号で呼ぶ", () => {
     expect(msgs(rawFile([{ x: 0, y: 0 }]))).toEqual([
       [

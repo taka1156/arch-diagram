@@ -29,13 +29,13 @@ export interface DrawioOptions {
   dataOf: (iconId: string) => string;
 }
 
+const cid = (id: string) => "c" + id;
 export function buildDrawio(doc: DiagramDoc, opts: DrawioOptions): string {
   if (!doc.nodes.length) {
     throw new Error("図が空です");
   }
   const st = { ...DEFAULT_SETTINGS, ...opts.settings };
   const cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>'];
-  const cid = (id: string) => "c" + id;
   for (const n of sortedFrames(doc)) {
     const c = n.color || FRAME_COLORS[0];
     const style = `rounded=1;arcSize=4;dashed=1;dashPattern=7 5;strokeColor=${c};fillColor=${n.fill ? c : "none"};fillOpacity=7;fontColor=${c};fontStyle=1;fontSize=13;verticalAlign=top;align=left;spacingLeft=10;spacingTop=2;whiteSpace=wrap;html=1;container=0;`;

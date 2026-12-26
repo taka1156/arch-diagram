@@ -251,9 +251,9 @@ export function drawEdge(
   return s + "</g>";
 }
 
+const mk = (id: string, cls: string, color?: string) =>
+  `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="${cls}"${color ? ` fill="${color}"` : ""}/></marker>`;
 export function markerDefs(ex: boolean): string {
-  const mk = (id: string, cls: string, color?: string) =>
-    `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="${cls}"${color ? ` fill="${color}"` : ""}/></marker>`;
   return ex
     ? mk("arrow", "m-fill", EXPORT_COLORS.edge)
     : mk("arrow", "m-fill") + mk("arrowSel", "m-fill-sel");

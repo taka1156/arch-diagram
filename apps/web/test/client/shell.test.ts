@@ -309,21 +309,21 @@ describe("shell: 起動後のイベント", () => {
   });
 });
 
+const key = (
+  k: string,
+  o: KeyboardEventInit = {},
+  target: EventTarget = document,
+) => {
+  const ev = new KeyboardEvent("keydown", {
+    key: k,
+    bubbles: true,
+    cancelable: true,
+    ...o,
+  });
+  target.dispatchEvent(ev);
+  return ev;
+};
 describe("shell: キーボード", () => {
-  const key = (
-    k: string,
-    o: KeyboardEventInit = {},
-    target: EventTarget = document,
-  ) => {
-    const ev = new KeyboardEvent("keydown", {
-      key: k,
-      bubbles: true,
-      cancelable: true,
-      ...o,
-    });
-    target.dispatchEvent(ev);
-    return ev;
-  };
   beforeEach(async () => {
     await boot();
     m.S.doc = {

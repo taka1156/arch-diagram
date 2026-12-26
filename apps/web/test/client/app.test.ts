@@ -33,6 +33,10 @@ afterEach(async () => {
   vi.doUnmock("driver.js/dist/driver.css");
 });
 
+const key = (k: string) =>
+  $("nav.tabs").dispatchEvent(
+    new KeyboardEvent("keydown", { key: k, bubbles: true }),
+  );
 describe("App: ヘッダーとタブ", () => {
   it("？ボタンでツアーを始める", async () => {
     const drive = vi.fn();
@@ -42,10 +46,6 @@ describe("App: ヘッダーとタブ", () => {
     await vi.waitFor(() => expect(drive).toHaveBeenCalledOnce());
   });
   it("タブは左右の矢印キーで切り替えてフォーカスを移し、ほかのキーでは切り替えない", async () => {
-    const key = (k: string) =>
-      $("nav.tabs").dispatchEvent(
-        new KeyboardEvent("keydown", { key: k, bubbles: true }),
-      );
     key("Enter");
     await flush();
     expect(m.S.tab).toBe("editor");
@@ -79,6 +79,13 @@ describe("App: ヘッダーとタブ", () => {
   });
 });
 
+/** dataTransfer を持つドラッグのイベント（happy-dom の DragEvent は dataTransfer を初期値から受け取らないので、あとから入れる） */
+const drag = (type: string, dataTransfer: unknown) => {
+  const ev = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(ev, "dataTransfer", { value: dataTransfer });
+  $("#canvasWrap").dispatchEvent(ev);
+  return ev;
+};
 describe("CanvasView", () => {
   it("問題の一覧は 30 件まで。それより多ければ残りの件数を出す（境界値）", async () => {
     const issues = (n: number) =>
@@ -112,13 +119,6 @@ describe("CanvasView", () => {
     expect(m.S.view.k).toBeCloseTo(k0);
   });
 
-  /** dataTransfer を持つドラッグのイベント（happy-dom の DragEvent は dataTransfer を初期値から受け取らないので、あとから入れる） */
-  const drag = (type: string, dataTransfer: unknown) => {
-    const ev = new Event(type, { bubbles: true, cancelable: true });
-    Object.defineProperty(ev, "dataTransfer", { value: dataTransfer });
-    $("#canvasWrap").dispatchEvent(ev);
-    return ev;
-  };
   it("ファイルを持ったドラッグのときだけドロップを受け付ける", () => {
     expect(drag("dragover", { types: ["Files"] }).defaultPrevented).toBe(true);
     expect(drag("dragover", { types: ["text/plain"] }).defaultPrevented).toBe(

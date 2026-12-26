@@ -224,15 +224,15 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
   );
 }
 
+const nm = (x: DiagramNode | undefined) =>
+  x
+    ? (
+        x.label ||
+        (x.type === "icon" ? iconOf(x.icon)?.label : "") ||
+        "?"
+      ).split("\n")[0]
+    : "?";
 function EdgeForm({ e }: { e: DiagramEdge }) {
-  const nm = (x: DiagramNode | undefined) =>
-    x
-      ? (
-          x.label ||
-          (x.type === "icon" ? iconOf(x.icon)?.label : "") ||
-          "?"
-        ).split("\n")[0]
-      : "?";
   return (
     <>
       <p class="hint" style="margin:0 0 8px">

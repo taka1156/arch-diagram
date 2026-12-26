@@ -29,6 +29,8 @@ const pair = (extra: Record<string, unknown> = {}) =>
     [edge("e", "a", "b", extra)],
   );
 
+const labels = (pred: (ic: IconEntry) => boolean) =>
+  ICONS.filter(pred).map((ic) => ic.label);
 describe("draw.io", () => {
   const ex = EXAMPLES[0].diagram.doc;
   it("draw.io はノード・エッジ・出典のセルを持つ", () => {
@@ -136,8 +138,6 @@ describe("draw.io", () => {
     const items: unknown = JSON.parse(
       body.replaceAll("&lt;", "<").replaceAll("&amp;", "&"),
     );
-    const labels = (pred: (ic: IconEntry) => boolean) =>
-      ICONS.filter(pred).map((ic) => ic.label);
     const titles = [
       ...labels((ic) => ic.family === "cloudflare"),
       ...labels(

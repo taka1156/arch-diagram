@@ -104,6 +104,8 @@ describe("adr-sections", () => {
   });
 });
 
+const md = (chosen: string) =>
+  `## Considered Options\n\n* A\n* B\n\n## Decision Outcome\n\nChosen option: "${chosen}", because x.\n`;
 describe("adr-decision", () => {
   const start = "「決定」は「選んだ案: 「…」。理由: …」で始めてください";
   const table: Array<[string, Partial<typeof parts>, Array<string>]> = [
@@ -168,8 +170,6 @@ describe("adr-decision", () => {
       (
         await remark().use(remarkLintAdrDecision, options).process(md)
       ).messages.map((m) => m.reason);
-    const md = (chosen: string) =>
-      `## Considered Options\n\n* A\n* B\n\n## Decision Outcome\n\nChosen option: "${chosen}", because x.\n`;
     expect(await run(md("A"))).toEqual([]);
     expect(await run(md("C"))).toHaveLength(1);
   });

@@ -342,16 +342,16 @@ describe("canvas: 接続モードのタップ", () => {
   });
 });
 
+// 描き直すと要素が入れ替わるので、呼ばれたときの要素を返す
+const over = (id: string | null) =>
+  vi
+    .spyOn(document, "elementFromPoint")
+    .mockImplementation(() => (id ? card(id) : null));
 describe("canvas: つまみをドラッグして繋ぐ", () => {
   beforeEach(() => {
     setDoc({ nodes: [icon("a", 0, 0), icon("b", 160, 0)] });
     tap(card("a"));
   });
-  // 描き直すと要素が入れ替わるので、呼ばれたときの要素を返す
-  const over = (id: string | null) =>
-    vi
-      .spyOn(document, "elementFromPoint")
-      .mockImplementation(() => (id ? card(id) : null));
 
   it("つまみから引いた線を、離した位置のノードに繋ぐ。重なっているノードは強調する", () => {
     ptr($("[data-handle] .h-conn"), "pointerdown", 40, 0);

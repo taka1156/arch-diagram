@@ -4,17 +4,17 @@ import type { CanvasEls } from "../../../src/client/canvas";
 
 const NS = "http://www.w3.org/2000/svg";
 
+const make = <K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  id: string,
+): SVGElementTagNameMap[K] => {
+  const el = document.createElementNS(NS, tag);
+  el.id = id;
+  return el;
+};
 export function canvasEls(
   rect = { left: 0, top: 0, width: 800, height: 600 },
 ): CanvasEls {
-  const make = <K extends keyof SVGElementTagNameMap>(
-    tag: K,
-    id: string,
-  ): SVGElementTagNameMap[K] => {
-    const el = document.createElementNS(NS, tag);
-    el.id = id;
-    return el;
-  };
   const wrap = document.createElement("div");
   wrap.id = "canvasWrap";
   const svg = make("svg", "canvas");

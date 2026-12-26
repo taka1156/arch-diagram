@@ -206,11 +206,11 @@ describe("io: JSON を開く", () => {
   });
 });
 
+const open = (file: DiagramFile, ask: boolean) => {
+  history.replaceState(null, "", "/" + editHash(file));
+  return m.io.openFromHash({ ask });
+};
 describe("io: 編集URLを開く", () => {
-  const open = (file: DiagramFile, ask: boolean) => {
-    history.replaceState(null, "", "/" + editHash(file));
-    return m.io.openFromHash({ ask });
-  };
   it("編集URLのハッシュでなければ何もしない", () => {
     history.replaceState(null, "", "/#about");
     expect(m.io.openFromHash({ ask: true })).toBe(false);
@@ -251,12 +251,11 @@ describe("io: 編集URLを開く", () => {
   });
 });
 
+const run = (
+  act: Parameters<Mods["io"]["runExportAction"]>[0],
+  openFile = () => {},
+) => m.io.runExportAction(act, openFile);
 describe("io: 書き出しメニュー", () => {
-  const run = (
-    act: Parameters<Mods["io"]["runExportAction"]>[0],
-    openFile = () => {},
-  ) => m.io.runExportAction(act, openFile);
-
   it("開いているメニューを閉じてから実行する", async () => {
     const d = document.createElement("details");
     d.open = true;

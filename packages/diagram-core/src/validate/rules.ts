@@ -693,6 +693,8 @@ export function checkFrameBorders(
   }
 }
 
+const contains = (o: Rect, x: Rect) =>
+  x.x0 >= o.x0 && x.y0 >= o.y0 && x.x1 <= o.x1 && x.y1 <= o.y1;
 /** 枠どうしが中途半端に重なっていないか（入れ子は可） */
 export function checkFrameOverlaps(
   frames: Array<{ n: FrameNode; i: number }>,
@@ -707,8 +709,6 @@ export function checkFrameOverlaps(
       if (!overlaps(ra, rb)) {
         continue;
       }
-      const contains = (o: Rect, x: Rect) =>
-        x.x0 >= o.x0 && x.y0 >= o.y0 && x.x1 <= o.x1 && x.y1 <= o.y1;
       if (contains(ra, rb) || contains(rb, ra)) {
         continue;
       }

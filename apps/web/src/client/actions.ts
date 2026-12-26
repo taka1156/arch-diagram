@@ -128,13 +128,13 @@ export function closeExportMenu(): void {
 }
 
 /* ---------- 追加・編集 ---------- */
+const busy = (x: number, y: number) =>
+  S.doc.nodes.some(
+    (n) =>
+      n.type !== "frame" && Math.abs(n.x - x) < 88 && Math.abs(n.y - y) < 88,
+  );
 // 中央付近から、空いている場所を格子状に探す（横 6 個 → 次の行）
 function freeSpot(p: { x: number; y: number }): { x: number; y: number } {
-  const busy = (x: number, y: number) =>
-    S.doc.nodes.some(
-      (n) =>
-        n.type !== "frame" && Math.abs(n.x - x) < 88 && Math.abs(n.y - y) < 88,
-    );
   const sx = GRID * 6,
     sy = GRID * 7;
   for (let i = 0; i < 600; i++) {

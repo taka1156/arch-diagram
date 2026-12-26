@@ -76,9 +76,9 @@ export function download(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
+const z = (v: number) => String(v).padStart(2, "0");
 export const stamp = (): string => {
-  const d = new Date(),
-    z = (v: number) => String(v).padStart(2, "0");
+  const d = new Date();
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
 };
 
