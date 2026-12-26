@@ -813,8 +813,6 @@ export function checkEdgeLabels(
 export const placedOf = (
   nodes: Array<{ n: DiagramNode; i: number }>,
 ): Array<Placed> =>
-  nodes
-    .filter(
-      (x): x is { n: IconNode | TextNode; i: number } => x.n.type !== "frame",
-    )
-    .map(({ n, i }) => ({ n, i, r: nodeRect(n) }));
+  nodes.flatMap(({ n, i }) =>
+    n.type === "frame" ? [] : [{ n, i, r: nodeRect(n) }],
+  );

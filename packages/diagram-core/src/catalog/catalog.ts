@@ -151,7 +151,7 @@ export function searchCatalog(q: CatalogQuery = {}): Array<CatalogItem> {
   const needle = q.query?.trim().toLowerCase();
   const all =
     q.includeAllOcticons || !!needle || q.category === OCTICONS_ALL_CATEGORY;
-  return ICONS.filter((ic) => {
+  const matches = (ic: IconEntry): boolean => {
     if (!all && ic.category === OCTICONS_ALL_CATEGORY) {
       return false;
     }
@@ -169,16 +169,22 @@ export function searchCatalog(q: CatalogQuery = {}): Array<CatalogItem> {
       }
     }
     return true;
-  }).map((ic) => {
+  };
+  return ICONS.flatMap((ic) => {
+    if (!matches(ic)) {
+      return [];
+    }
     const lic = iconLicense(ic);
-    return {
-      id: ic.id,
-      label: ic.label,
-      category: ic.category,
-      family: ic.family,
-      license: lic.license,
-      ...(lic.note ? { note: lic.note } : {}),
-    };
+    return [
+      {
+        id: ic.id,
+        label: ic.label,
+        category: ic.category,
+        family: ic.family,
+        license: lic.license,
+        ...(lic.note ? { note: lic.note } : null),
+      },
+    ];
   });
 }
 

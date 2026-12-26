@@ -36,7 +36,7 @@ for (const [id, label, file, logo] of data.GITHUB) {
     category: "GitHub",
     family: "octicons",
     file: OCTI_DIR + file,
-    ...(logo ? { logo: true } : {}),
+    ...(logo ? { logo: true } : null),
   });
 }
 for (const [cat, list] of data.BRAND_GROUPS) {
@@ -71,8 +71,8 @@ for (const row of data.OCTICONS.split("|")) {
     category: data.OCT_CAT,
     family: "octicons",
     file: `${OCTI_DIR}${name}-${size}.svg`,
-    ...(data.LOGOS.has(name) ? { logo: true } : {}),
-    ...(kw && kw.trim() ? { keywords: kw.trim() } : {}),
+    ...(data.LOGOS.has(name) ? { logo: true } : null),
+    ...(kw && kw.trim() ? { keywords: kw.trim() } : null),
   });
 }
 

@@ -16,8 +16,8 @@ export const toToolIssue = (i: Issue): ToolIssue => ({
   code: i.code,
   kind: i.kind,
   path: i.path,
-  ...(i.nodeId !== undefined ? { node_id: i.nodeId } : {}),
-  ...(i.edgeId !== undefined ? { edge_id: i.edgeId } : {}),
+  ...(i.nodeId !== undefined ? { node_id: i.nodeId } : null),
+  ...(i.edgeId !== undefined ? { edge_id: i.edgeId } : null),
   message: i.message,
 });
 
@@ -27,7 +27,7 @@ export const jsonResult = (
   isError = false,
 ): CallToolResult => ({
   content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
-  ...(isError ? { isError: true } : {}),
+  ...(isError ? { isError: true } : null),
 });
 
 /** 1件のエラー（ツールの使い方の誤りなど） */

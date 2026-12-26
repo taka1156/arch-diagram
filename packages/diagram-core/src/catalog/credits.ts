@@ -61,7 +61,7 @@ export function creditsFor(iconIds: ReadonlyArray<string>): Array<Credit> {
   if (iconIds.includes("si-yarn")) {
     keys.add("yarn");
   }
-  return ORDER.filter((k) => keys.has(k)).map((k) => CREDITS[k]);
+  return ORDER.flatMap((k) => (keys.has(k) ? [CREDITS[k]] : []));
 }
 
 export const creditLine = (cs: ReadonlyArray<Credit>): string =>
