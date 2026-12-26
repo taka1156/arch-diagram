@@ -9,6 +9,8 @@ export default defineConfig({
   plugins: [iconAssets()],
   fmt: {
     semi: true,
+    printWidth: 80,
+    sortImports: { newlinesBetween: false },
     ignorePatterns: [
       "**/dist/**",
       "apps/web/public/**",
