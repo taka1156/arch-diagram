@@ -275,7 +275,11 @@ export function start(): () => void {
   }
   const r = saved ? checkInput(saved) : null;
   S.doc = r && r.doc ? r.doc : sampleDoc();
-  if (saved && saved.settings) S.settings = { ...C.DEFAULT_SETTINGS, ...saved.settings };
+  // 図が壊れていても設定は引き継ぐので、空の図に載せて設定だけを検査する
+  if (saved && saved.settings) {
+    const checked = checkInput({ v: 1, doc: { nodes: [], edges: [] }, settings: saved.settings });
+    if (checked.doc) S.settings = { ...C.DEFAULT_SETTINGS, ...checked.settings };
+  }
   applyPaletteColors();
   renderAll();
   if (r && r.issues.length)

@@ -20,6 +20,7 @@ import {
   checkGrid,
   checkIds,
   checkNode,
+  checkSettings,
   checkSpacing,
   placedOf,
 } from './rules';
@@ -163,7 +164,7 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
     doc: { nodes: nodes.map((x) => x.n), edges: edges.map((x) => x.e) },
   };
   if (input.app === APP_ID) usable.app = APP_ID;
-  if (isObj(input.settings)) usable.settings = input.settings as DiagramFile['settings'];
+  if (isObj(input.settings)) usable.settings = checkSettings(input.settings, issues);
 
   // --- レイアウト（構造が正しい要素だけ）
   if (opts.layout !== false) {
