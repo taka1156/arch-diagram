@@ -164,11 +164,11 @@ describe("MCP: validate_diagram / create_edit_url", () => {
     expect(url.origin).toBe("https://diagram.example");
     expect(url.pathname).toBe("/");
     expect(body.length).toBe(body.url.length);
-    const decoded = decodeDiagram(editPayloadFromHash(url.hash)!) as any;
-    expect(decoded.v).toBe(1);
-    expect(decoded.doc.nodes.map((n: any) => n.id)).toEqual(
-      good.doc.nodes.map((n) => n.id),
-    );
+    const decoded = decodeDiagram(editPayloadFromHash(url.hash)!);
+    expect(decoded).toMatchObject({
+      v: 1,
+      doc: { nodes: good.doc.nodes.map((n) => ({ id: n.id })) },
+    });
   });
   it("create_edit_url はオリジンを含めた URL が上限を超えたら EDIT_URL_TOO_LONG", async () => {
     // validate はオリジンを 100 文字と見込むので、それより長いオリジンで上限を超える図だけがここで止まる

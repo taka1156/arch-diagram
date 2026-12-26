@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 // 読み込み（JSON・編集URL）と書き出し。編集URLを開く主な流れ（開く・キャンセル・壊れた URL）は editor.test.ts で見る
 import { editHash, encodeDiagram } from "@arch-diagram/diagram-core";
-import type { DiagramDoc, DiagramFile } from "@arch-diagram/diagram-core";
+import type {
+  DiagramDoc,
+  DiagramFile,
+  IconNode,
+} from "@arch-diagram/diagram-core";
 import {
   afterEach,
   beforeEach,
@@ -14,7 +18,7 @@ import { fresh } from "./fixtures/fresh";
 import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
-const icon = (id: string, x: number, y: number) => ({
+const icon = (id: string, x: number, y: number): IconNode => ({
   id,
   type: "icon",
   icon: "workers",
@@ -22,11 +26,10 @@ const icon = (id: string, x: number, y: number) => ({
   x,
   y,
 });
-const pair = (): DiagramDoc =>
-  ({
-    nodes: [icon("a", 0, 0), icon("b", 160, 0)],
-    edges: [{ id: "e", from: "a", to: "b" }],
-  }) as DiagramDoc;
+const pair = (): DiagramDoc => ({
+  nodes: [icon("a", 0, 0), icon("b", 160, 0)],
+  edges: [{ id: "e", from: "a", to: "b" }],
+});
 const jsonFile = (data: unknown, name = "a.json", type = "") =>
   new File([typeof data === "string" ? data : JSON.stringify(data)], name, {
     type,
@@ -41,7 +44,9 @@ beforeEach(async () => {
   saved = [];
   vi.stubGlobal("confirm", () => true);
   vi.spyOn(URL, "createObjectURL").mockImplementation((b) => {
-    saved.push({ name: "", blob: b as Blob });
+    if (b instanceof Blob) {
+      saved.push({ name: "", blob: b });
+    }
     return "blob:x";
   });
   revoked = [];
@@ -224,7 +229,7 @@ describe("io: 編集URLを開く", () => {
   it("ask: false なら、いまの図が違っても確認せずに開く", () => {
     const ask = vi.fn(() => false);
     vi.stubGlobal("confirm", ask);
-    m.S.doc = { nodes: [icon("x", 0, 0)], edges: [] } as DiagramDoc;
+    m.S.doc = { nodes: [icon("x", 0, 0)], edges: [] };
     expect(open({ v: 1, doc: pair() }, false)).toBe(true);
     expect(ask).not.toHaveBeenCalled();
     expect(m.S.undoStack).toHaveLength(1);

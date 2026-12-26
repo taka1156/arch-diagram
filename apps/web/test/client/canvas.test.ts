@@ -529,9 +529,13 @@ describe("canvas: 線の選択・パン・ピンチ・ホイール", () => {
   it.each(wheels)("%s", (_, init, expected) => {
     const ev = wheel(init);
     expect(ev.defaultPrevented).toBe(true);
-    for (const [k, v] of Object.entries(expected)) {
-      expect(m.S.view[k as "x"]).toBeCloseTo(v);
-    }
+    expect(m.S.view).toEqual(
+      expect.objectContaining(
+        Object.fromEntries(
+          Object.entries(expected).map(([k, v]) => [k, expect.closeTo(v)]),
+        ),
+      ),
+    );
   });
   it("外したあとはポインター操作を受けない", () => {
     detach();

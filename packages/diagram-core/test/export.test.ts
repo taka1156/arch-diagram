@@ -133,14 +133,12 @@ describe("draw.io", () => {
     const lib = buildDrawioLibrary({ dataOf });
     const body = lib.slice("<mxlibrary>".length, -"</mxlibrary>".length);
     expect(body).not.toContain("<");
-    const items = JSON.parse(
+    const items: unknown = JSON.parse(
       body.replaceAll("&lt;", "<").replaceAll("&amp;", "&"),
-    ) as Array<{
-      title: string;
-    }>;
+    );
     const labels = (pred: (ic: IconEntry) => boolean) =>
       ICONS.filter(pred).map((ic) => ic.label);
-    expect(items.map((x) => x.title)).toEqual([
+    const titles = [
       ...labels((ic) => ic.family === "cloudflare"),
       ...labels(
         (ic) =>
@@ -149,7 +147,10 @@ describe("draw.io", () => {
       ...labels((ic) => ic.family === "simple-icons"),
       ...labels((ic) => ic.category === OCTICONS_ALL_CATEGORY),
       ...labels((ic) => ic.family === "generic"),
-    ]);
+    ];
+    expect(items).toEqual(
+      titles.map((title) => expect.objectContaining({ title })),
+    );
   });
 });
 

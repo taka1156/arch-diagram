@@ -2,6 +2,7 @@
 // ② プロパティ：選んだもの（枠・アイコン・テキスト・線）ごとの入力欄と、何も選んでいないときの全体設定
 import {
   afterEach,
+  assert,
   beforeEach,
   describe,
   expect,
@@ -92,7 +93,9 @@ describe("Inspector: 題と開閉", () => {
     expect(seen).toEqual(["② 枠", "② Workers", "② テキスト", "② 線", "② 設定"]);
   });
   it("カタログに無いアイコンは「アイコン」", async () => {
-    (m.S.doc.nodes[1] as { icon: string }).icon = "nope";
+    const n = m.S.doc.nodes[1];
+    assert(n?.type === "icon");
+    n.icon = "nope";
     await sel("node", "a");
     expect(title()).toBe("② アイコン");
   });

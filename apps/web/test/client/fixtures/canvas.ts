@@ -7,14 +7,17 @@ const NS = "http://www.w3.org/2000/svg";
 export function canvasEls(
   rect = { left: 0, top: 0, width: 800, height: 600 },
 ): CanvasEls {
-  const make = <T extends Element>(tag: string, id: string): T => {
-    const el = document.createElementNS(NS, tag) as unknown as T;
+  const make = <K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    id: string,
+  ): SVGElementTagNameMap[K] => {
+    const el = document.createElementNS(NS, tag);
     el.id = id;
     return el;
   };
   const wrap = document.createElement("div");
   wrap.id = "canvasWrap";
-  const svg = make<SVGSVGElement>("svg", "canvas");
+  const svg = make("svg", "canvas");
   const els: CanvasEls = {
     svg,
     defs: make("defs", "defs"),

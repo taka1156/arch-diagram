@@ -4,6 +4,7 @@ import { FRAME_COLORS } from "@arch-diagram/diagram-core";
 import type { DiagramNode, IconNode } from "@arch-diagram/diagram-core";
 import {
   afterEach,
+  assert,
   beforeEach,
   describe,
   expect,
@@ -381,7 +382,9 @@ describe("actions: 設定", () => {
     };
     m.S.settings.iconSize = v as never;
     m.actions.applyIconSizeToAll();
-    const { size } = m.S.doc.nodes[0] as IconNode;
+    const n = m.S.doc.nodes[0];
+    assert(n?.type === "icon");
+    const { size } = n;
     expect(size === undefined ? {} : { size }).toEqual(expected);
     expect(m.S.doc.nodes[1]).not.toHaveProperty("size");
     expect(m.S.toast.msg).toBe(`すべてのアイコンを「${label}」にしました`);
