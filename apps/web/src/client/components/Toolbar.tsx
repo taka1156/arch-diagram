@@ -7,38 +7,38 @@ import {
   setExportMenu,
   setInspectorClosed,
   undo,
-} from '../actions';
-import { openJSON, runExportAction, type ExportAction } from '../io';
-import { S, useVersion } from '../state';
-import { toast } from '../util';
+} from "../actions";
+import { openJSON, runExportAction, type ExportAction } from "../io";
+import { S, useVersion } from "../state";
+import { toast } from "../util";
 
-const MENU: (readonly [ExportAction, string] | 'hr')[] = [
-  ['svg', 'SVG で保存'],
-  ['png', 'PNG で保存（2 倍）'],
-  ['drawio', 'draw.io ファイル（.drawio）で保存'],
-  ['mermaid', 'Mermaid をコピー'],
-  'hr',
-  ['json', 'JSON で保存（あとで編集用）'],
-  ['open', 'JSON を開く…'],
-  'hr',
-  ['library', 'draw.io 用アイコンライブラリ（.xml）'],
-  ['iconlist', 'アイコンの URL 一覧をコピー（Markdown）'],
-  'hr',
-  ['clear', 'すべて消す'],
+const MENU: (readonly [ExportAction, string] | "hr")[] = [
+  ["svg", "SVG で保存"],
+  ["png", "PNG で保存（2 倍）"],
+  ["drawio", "draw.io ファイル（.drawio）で保存"],
+  ["mermaid", "Mermaid をコピー"],
+  "hr",
+  ["json", "JSON で保存（あとで編集用）"],
+  ["open", "JSON を開く…"],
+  "hr",
+  ["library", "draw.io 用アイコンライブラリ（.xml）"],
+  ["iconlist", "アイコンの URL 一覧をコピー（Markdown）"],
+  "hr",
+  ["clear", "すべて消す"],
 ];
 
 let fileInput: HTMLInputElement | null = null;
 const openFile = () => fileInput?.click();
 
 export function Toolbar() {
-  useVersion('history', 'mode');
+  useVersion("history", "mode");
   return (
     <div id="tools" role="toolbar" aria-label="操作">
       <button
         id="btnConnect"
         type="button"
         title="ノードを順にタップして線で繋ぐ（C）"
-        class={S.connectMode ? 'on' : undefined}
+        class={S.connectMode ? "on" : undefined}
         onClick={() => setConnectMode(!S.connectMode)}
       >
         🔗<span class="tl"> 接続</span>
@@ -72,7 +72,7 @@ export function Toolbar() {
         id="btnDelete"
         type="button"
         title="選択中のものを削除（Delete）"
-        onClick={() => (S.sel ? deleteSelection() : toast('消したいものを選んでください'))}
+        onClick={() => (S.sel ? deleteSelection() : toast("消したいものを選んでください"))}
       >
         🗑
       </button>
@@ -87,15 +87,20 @@ export function Toolbar() {
       </button>
       <div class="spacer"></div>
       <details class="menu" id="exportMenu" ref={setExportMenu}>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- details の開閉には summary が必要 */}
         <summary class="btn" role="button">
           ⬇<span class="tl"> 書き出し</span>
         </summary>
         <div class="menu-body">
           {MENU.map((m) =>
-            m === 'hr' ? (
+            m === "hr" ? (
               <hr />
             ) : (
-              <button type="button" data-act={m[0]} onClick={() => void runExportAction(m[0], openFile)}>
+              <button
+                type="button"
+                data-act={m[0]}
+                onClick={() => void runExportAction(m[0], openFile)}
+              >
                 {m[1]}
               </button>
             ),
@@ -114,7 +119,7 @@ export function Toolbar() {
           const input = ev.currentTarget as HTMLInputElement;
           const f = input.files?.[0];
           if (f) void openJSON(f);
-          input.value = '';
+          input.value = "";
         }}
       />
     </div>

@@ -1,30 +1,31 @@
-import { memo } from 'hono/jsx';
-import { addIconNode } from '../actions';
-import { ICONS, OCT_CAT, OCT_IDS, PAL_GROUPS, brandScreen, iconUrl } from '../icons';
-import { onPalettePointerDown } from '../palette-drag';
-import { showTab } from '../shell';
-import { S, notify, useVersion } from '../state';
+import { memo } from "hono/jsx";
+import { addIconNode } from "../actions";
+import { ICONS, OCT_CAT, OCT_IDS, PAL_GROUPS, brandScreen, iconUrl } from "../icons";
+import { onPalettePointerDown } from "../palette-drag";
+import { showTab } from "../shell";
+import { S, notify, useVersion } from "../state";
 
 type Item = { id: string; label: string; q: string };
 const toItem = (id: string, label: string, cat: string): Item => ({
   id,
   label,
-  q: (label + ' ' + id + ' ' + cat + ' ' + (ICONS[id]?.kw || '')).toLowerCase(),
+  q: (label + " " + id + " " + cat + " " + (ICONS[id]?.kw || "")).toLowerCase(),
 });
 const GROUPS = PAL_GROUPS.map(([cat, items]) => ({
   cat,
   items: items.map(([id, label]) => toItem(id, label, cat)),
 }));
-const OCT_ITEMS = OCT_IDS.map((id) => toItem(id, ICONS[id]?.label ?? id, 'octicons'));
+const OCT_ITEMS = OCT_IDS.map((id) => toItem(id, ICONS[id]?.label ?? id, "octicons"));
 
 function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
   const ic = ICONS[item.id];
   if (!ic) return null;
-  const cls = ic.group === 'cf' ? '' : ic.group === 'brand' ? ' brand' : ic.logo ? ' logo' : ' ' + ic.group;
-  const bg = ic.group === 'brand' ? `;background-color:${brandScreen(ic)}` : '';
+  const cls =
+    ic.group === "cf" ? "" : ic.group === "brand" ? " brand" : ic.logo ? " logo" : " " + ic.group;
+  const bg = ic.group === "brand" ? `;background-color:${brandScreen(ic)}` : "";
   return (
     <button type="button" class="pal-item" data-icon={item.id} title={item.label} hidden={hidden}>
-      <span class={'pi' + cls} style={`--src:url('${iconUrl(item.id)}')${bg}`}></span>
+      <span class={"pi" + cls} style={`--src:url('${iconUrl(item.id)}')${bg}`}></span>
       <span>{item.label}</span>
     </button>
   );
@@ -33,16 +34,16 @@ function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
 // キーボードで押したとき（ポインター操作は palette-drag.ts が受ける）
 const onKeyboardClick = (ev: MouseEvent) => {
   if (ev.detail !== 0) return;
-  const it = (ev.target as Element).closest<HTMLElement>('.pal-item');
+  const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
   if (it?.dataset.icon) addIconNode(it.dataset.icon);
 };
 const onContextMenu = (ev: MouseEvent) => {
-  if ((ev.target as Element).closest('.pal-item')) ev.preventDefault();
+  if ((ev.target as Element).closest(".pal-item")) ev.preventDefault();
 };
 
 /** ① アイコン。Octicons のすべては数が多いので、開いたときか検索したときだけ出す（画像も表示されるまで読み込まない） */
 export const Palette = memo(() => {
-  useVersion('palette');
+  useVersion("palette");
   const q = S.palette.query.trim().toLowerCase();
   const hit = (it: Item) => !q || it.q.includes(q);
   const octAny = OCT_ITEMS.some(hit);
@@ -58,10 +59,11 @@ export const Palette = memo(() => {
           aria-label="サービス名・アイコン名で絞り込み"
           onInput={(ev: Event) => {
             S.palette.query = (ev.currentTarget as HTMLInputElement).value;
-            notify('palette');
+            notify("palette");
           }}
         />
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- 操作するのは中の button。ここはイベントをまとめて受けるだけ */}
       <div
         class="pal-list"
         id="palList"
@@ -92,10 +94,10 @@ export const Palette = memo(() => {
           hidden={!!q && !octAny}
           onClick={() => {
             S.palette.moreOpen = !S.palette.moreOpen;
-            notify('palette');
+            notify("palette");
           }}
         >
-          {`${OCT_CAT} ${OCT_IDS.length} ${octOpen ? '▾' : '▸'}`}
+          {`${OCT_CAT} ${OCT_IDS.length} ${octOpen ? "▾" : "▸"}`}
         </button>
         <div class="pal-grid pal-more" hidden={!octOpen}>
           {OCT_ITEMS.map((it) => (
@@ -104,16 +106,17 @@ export const Palette = memo(() => {
         </div>
       </div>
       <p class="credit">
-        アイコンには他社の素材（Cloudflare・GitHub・Simple Icons）を使っています。出典・ライセンス・商標は{' '}
+        アイコンには他社の素材（Cloudflare・GitHub・Simple
+        Icons）を使っています。出典・ライセンス・商標は{" "}
         <a
           href="#about"
           onClick={(ev: MouseEvent) => {
             ev.preventDefault();
-            showTab('about');
+            showTab("about");
           }}
         >
           ℹ️ アイコンのライセンス
-        </a>{' '}
+        </a>{" "}
         へ。
       </p>
     </aside>

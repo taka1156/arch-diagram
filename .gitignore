@@ -3,3 +3,4 @@ dist/
 coverage/
 .wrangler/
 .dev.vars*
+.vitest/
