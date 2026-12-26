@@ -1,12 +1,19 @@
 // テスト用の図を組み立てる小さなヘルパー
-import type { DiagramEdge, DiagramFile, DiagramNode } from "../../src/index";
+import type {
+  DiagramEdge,
+  DiagramFile,
+  DiagramNode,
+  FrameNode,
+  IconNode,
+  TextNode,
+} from "../../src/index";
 
 export const icon = (
   id: string,
   x: number,
   y: number,
   extra: Record<string, unknown> = {},
-): DiagramNode => ({
+): IconNode => ({
   id,
   type: "icon",
   icon: "workers",
@@ -20,7 +27,7 @@ export const text = (
   x: number,
   y: number,
   extra: Record<string, unknown> = {},
-): DiagramNode => ({ id, type: "text", label: "T", x, y, ...extra });
+): TextNode => ({ id, type: "text", label: "T", x, y, ...extra });
 export const frame = (
   id: string,
   x: number,
@@ -28,7 +35,7 @@ export const frame = (
   w: number,
   h: number,
   extra: Record<string, unknown> = {},
-): DiagramNode => ({ id, type: "frame", label: "", x, y, w, h, ...extra });
+): FrameNode => ({ id, type: "frame", label: "", x, y, w, h, ...extra });
 export const edge = (
   id: string,
   from: string,
@@ -37,9 +44,18 @@ export const edge = (
 ): DiagramEdge => ({ id, from, to, ...extra });
 
 export const file = (
+  nodes: Array<DiagramNode>,
+  edges: Array<DiagramEdge> = [],
+): DiagramFile => ({ v: 1, doc: { nodes, edges } });
+
+/** 型に合わない中身も入れられる図（validate に渡す入力用） */
+export const rawFile = (
   nodes: Array<unknown>,
   edges: Array<unknown> = [],
-): DiagramFile => ({ v: 1, doc: { nodes, edges } }) as DiagramFile;
+): { v: 1; doc: { nodes: Array<unknown>; edges: Array<unknown> } } => ({
+  v: 1,
+  doc: { nodes, edges },
+});
 
 /** 互いに十分離れた2つのアイコンと、それを繋ぐエッジ（全ルールを通る） */
 export const okPair = (): DiagramFile =>

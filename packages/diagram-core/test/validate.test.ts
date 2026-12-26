@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import { EXAMPLES, hasStructureIssues, validate } from "../src/index";
 import type { IssueCode } from "../src/index";
-import { edge, file, frame, icon, okPair, text } from "./fixtures/build";
+import {
+  edge,
+  file,
+  frame,
+  icon,
+  okPair,
+  rawFile,
+  text,
+} from "./fixtures/build";
 
 const codes = (input: unknown, opts = {}) =>
   validate(input, opts).issues.map((i) => i.code);
@@ -209,12 +217,12 @@ describe("validate: ノードの構造", () => {
     ],
   ];
   it.each(table)("%s", (_, node, expected) => {
-    expect(codes(file([node]))).toEqual(expected);
+    expect(codes(rawFile([node]))).toEqual(expected);
   });
 
   it("FIELD_UNKNOWN だけのノードは usable に残し、それ以外は落とす", () => {
     const r = validate(
-      file([
+      rawFile([
         { id: "a", type: "icon", icon: "r2", x: 0, y: 0, w: 1 },
         { id: "b", type: "icon", x: 160, y: 0 },
       ]),
@@ -282,7 +290,7 @@ describe("validate: エッジの構造", () => {
     ["自分自身へ", { id: "e", from: "a", to: "a" }, ["EDGE_SELF_LOOP"]],
   ];
   it.each(table)("%s", (_, e, expected) => {
-    expect(codes(file(nodes, [e]))).toEqual(expected);
+    expect(codes(rawFile(nodes, [e]))).toEqual(expected);
   });
   it("同じ向きの重複は EDGE_DUPLICATE、逆向きは可", () => {
     expect(
@@ -349,7 +357,7 @@ describe("validate: グリッドと枠の大きさ", () => {
     ["枠の w・h がちょうど最小は可", [frame("f", 0, 0, 96, 64)], []],
   ];
   it.each(table)("%s", (_, nodes, expected) => {
-    expect(codes(file(nodes))).toEqual(expected);
+    expect(codes(rawFile(nodes))).toEqual(expected);
   });
   it("提案する値は最寄りのグリッド", () => {
     expect(validate(file([icon("a", 130, 0)])).issues[0].message).toContain(
@@ -484,7 +492,7 @@ describe("validate: id の無い要素の文言と型の誤り", () => {
   const msgs = (input: unknown) =>
     validate(input).issues.map((i) => [i.code, i.message] as const);
   it("id も type も無いノードは、番号で呼ぶ", () => {
-    expect(msgs(file([{ x: 0, y: 0 }]))).toEqual([
+    expect(msgs(rawFile([{ x: 0, y: 0 }]))).toEqual([
       [
         "FIELD_MISSING",
         expect.stringContaining("doc.nodes[0] に id がありません"),
@@ -496,23 +504,23 @@ describe("validate: id の無い要素の文言と型の誤り", () => {
     ]);
   });
   it("id が無く type が不正なノードも、番号で呼ぶ", () => {
-    expect(msgs(file([{ type: "box", x: 0, y: 0 }]))[1]).toEqual([
+    expect(msgs(rawFile([{ type: "box", x: 0, y: 0 }]))[1]).toEqual([
       "NODE_TYPE_INVALID",
       expect.stringContaining('ノード 0 の type "box"'),
     ]);
   });
   it("type が文字列でなければ NODE_TYPE_INVALID", () => {
-    expect(codes(file([{ id: "n", type: 1, x: 0, y: 0 }]))).toEqual([
+    expect(codes(rawFile([{ id: "n", type: 1, x: 0, y: 0 }]))).toEqual([
       "NODE_TYPE_INVALID",
     ]);
   });
   it("id の無いエッジは番号で呼ぶ（from が無い・from が文字列でない）", () => {
     const nodes = [icon("a", 0, 0), icon("b", 160, 0)];
-    expect(msgs(file(nodes, [{ to: "b" }]))[1]).toEqual([
+    expect(msgs(rawFile(nodes, [{ to: "b" }]))[1]).toEqual([
       "FIELD_MISSING",
       expect.stringContaining("エッジ 0 に from がありません"),
     ]);
-    expect(msgs(file(nodes, [{ from: 1, to: "b" }]))[1]).toEqual([
+    expect(msgs(rawFile(nodes, [{ from: 1, to: "b" }]))[1]).toEqual([
       "FIELD_INVALID",
       expect.stringContaining("エッジ 0 の from はノードの id"),
     ]);
@@ -540,7 +548,7 @@ describe("validate: id の無い要素の文言と型の誤り", () => {
     ],
   ];
   it.each(unknown)("%s", (_, node, expected) => {
-    expect(codes(file([node]))).toEqual(expected);
+    expect(codes(rawFile([node]))).toEqual(expected);
   });
 });
 
@@ -555,12 +563,12 @@ describe("validate: 文言の中の値", () => {
   });
   it("40 文字を超える JSON の値も省略する", () => {
     const long = Array.from({ length: 30 }, (_, i) => i);
-    expect(validate(file([long])).issues[0].message).toContain(
+    expect(validate(rawFile([long])).issues[0].message).toContain(
       `${JSON.stringify(long).slice(0, 40)}…）`,
     );
   });
   it("JSON にできない値（BigInt）は String で表示する", () => {
-    expect(validate(file([1n])).issues[0].message).toContain("（値: 1）");
+    expect(validate(rawFile([1n])).issues[0].message).toContain("（値: 1）");
   });
 });
 
