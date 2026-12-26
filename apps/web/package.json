@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "vp dev --port 5173",
     "dev:worker": "vp build && wrangler dev",
     "build": "vp build && wrangler deploy --dry-run --outdir dist/worker",
     "deploy": "vp build && wrangler deploy"
