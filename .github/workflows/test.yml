@@ -1,0 +1,38 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [master, develop]
+
+permissions:
+  contents: read
+
+# 同じブランチに続けてプッシュしたら、古い実行を止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # vp・Node・pnpm を用意して、依存パッケージを入れる
+      - uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+        with:
+          node-version: '26'
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - name: lint
+        run: vp run lint
+      - name: 型検査
+        if: ${{ !cancelled() }}
+        run: vp run typecheck
+      - name: テスト
+        if: ${{ !cancelled() }}
+        run: vp test run
