@@ -16,7 +16,8 @@ import { sectionsOf } from "./sections.js";
 export const DEFAULT_DECISION = {
   optionsSection: "検討した案",
   decisionSection: "決定",
-  statement: /^選んだ案[:：]\s*「(?<option>.+?)」。\s*理由[:：]\s*(?<reason>\S.*)$/su,
+  statement:
+    /^選んだ案[:：]\s*「(?<option>.+?)」。\s*理由[:：]\s*(?<reason>\S.*)$/su,
   statementExample: "選んだ案: 「…」。理由: …",
   soleOptionNote: "ほかの案は比較していない",
 };
@@ -45,13 +46,18 @@ const remarkLintAdrDecision = lintRule(
     if (listed) {
       for (const node of listed.content)
         if (node.type === "list")
-          for (const item of node.children) names.push(optionName(toString(item.children[0])));
+          for (const item of node.children)
+            names.push(optionName(toString(item.children[0])));
       if (names.length === 0)
-        file.message(`「${o.optionsSection}」に、案を箇条書きで並べてください`, listed.heading);
+        file.message(
+          `「${o.optionsSection}」に、案を箇条書きで並べてください`,
+          listed.heading,
+        );
       else if (
         names.length === 1 &&
         !listed.content.some(
-          (n) => n.type === "paragraph" && toString(n).includes(o.soleOptionNote),
+          (n) =>
+            n.type === "paragraph" && toString(n).includes(o.soleOptionNote),
         )
       )
         file.message(
@@ -63,14 +69,23 @@ const remarkLintAdrDecision = lintRule(
     // 節が無い・空のときは adr-sections が知らせる
     const first = decision?.content[0];
     if (!first) return;
-    const m = first.type === "paragraph" ? o.statement.exec(toString(first).trim()) : null;
+    const m =
+      first.type === "paragraph"
+        ? o.statement.exec(toString(first).trim())
+        : null;
     if (!m) {
-      file.message(`「${o.decisionSection}」は「${o.statementExample}」で始めてください`, first);
+      file.message(
+        `「${o.decisionSection}」は「${o.statementExample}」で始めてください`,
+        first,
+      );
       return;
     }
     const chosen = m.groups?.option?.trim() ?? "";
     if (names.length > 0 && !names.includes(chosen))
-      file.message(`選んだ案「${chosen}」が「${o.optionsSection}」の一覧にありません`, first);
+      file.message(
+        `選んだ案「${chosen}」が「${o.optionsSection}」の一覧にありません`,
+        first,
+      );
   },
 );
 

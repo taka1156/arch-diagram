@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 // ② プロパティ：選んだもの（枠・アイコン・テキスト・線）ごとの入力欄と、何も選んでいないときの全体設定
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { $, boot, flush, type Booted } from "./fixtures/boot";
 
 let m: Booted;
@@ -8,14 +15,39 @@ const doc = {
   v: 1,
   doc: {
     nodes: [
-      { id: "f", type: "frame", label: "枠A", x: -64, y: -64, w: 320, h: 192, color: "#2563eb" },
+      {
+        id: "f",
+        type: "frame",
+        label: "枠A",
+        x: -64,
+        y: -64,
+        w: 320,
+        h: 192,
+        color: "#2563eb",
+      },
       { id: "a", type: "icon", icon: "workers", label: "", x: 0, y: 0 },
-      { id: "b", type: "icon", icon: "r2", label: "ストレージ\n2行目", x: 160, y: 0, size: "l" },
+      {
+        id: "b",
+        type: "icon",
+        icon: "r2",
+        label: "ストレージ\n2行目",
+        x: 160,
+        y: 0,
+        size: "l",
+      },
       { id: "t", type: "text", label: "", x: 0, y: 320 },
     ],
     edges: [
       { id: "ab", from: "a", to: "b" },
-      { id: "bt", from: "b", to: "t", label: "L", style: "dashed", arrow: "both", route: "elbow" },
+      {
+        id: "bt",
+        from: "b",
+        to: "t",
+        label: "L",
+        style: "dashed",
+        arrow: "both",
+        route: "elbow",
+      },
     ],
   },
 };
@@ -27,7 +59,8 @@ const click = async (s: string) => {
   $(s).click();
   await flush();
 };
-const on = (seg: string) => $(`#inspBody [data-seg="${seg}"] button.on`).dataset.v;
+const on = (seg: string) =>
+  $(`#inspBody [data-seg="${seg}"] button.on`).dataset.v;
 const title = () => $("#inspTitle").textContent;
 
 beforeEach(async () => {
@@ -119,11 +152,15 @@ describe("Inspector: アイコン・テキスト", () => {
   it("アイコン：今の大きさ（大）を表示する", async () => {
     await sel("node", "b");
     expect(on("size")).toBe("l");
-    expect([...document.querySelectorAll('#inspBody [data-seg="size"] button')]).toHaveLength(4);
+    expect([
+      ...document.querySelectorAll('#inspBody [data-seg="size"] button'),
+    ]).toHaveLength(4);
   });
   it("テキスト：「テキスト」と文字の大きさ（小・中・大、省略は中）", async () => {
     await sel("node", "t");
-    expect($('label[for="fLabel"]').textContent).toBe("テキスト（改行できます）");
+    expect($('label[for="fLabel"]').textContent).toBe(
+      "テキスト（改行できます）",
+    );
     expect(
       [...document.querySelectorAll('#inspBody [data-seg="size"] button')].map(
         (b) => b.textContent,
@@ -146,14 +183,22 @@ describe("Inspector: 線", () => {
   it("繋いだ2つの名前（ラベルの1行目、無ければカタログの名前）と、省略時の見た目", async () => {
     await sel("edge", "ab");
     expect($("#inspBody .hint").textContent).toBe("Workers → ストレージ");
-    expect([on("style"), on("arrow"), on("route")]).toEqual(["solid", "end", "straight"]);
+    expect([on("style"), on("arrow"), on("route")]).toEqual([
+      "solid",
+      "end",
+      "straight",
+    ]);
   });
   it("ラベルの無いテキスト・消えたノードは「?」。指定した見た目を表示する", async () => {
     m.S.doc.edges.push({ id: "tx", from: "t", to: "gone" });
     await sel("edge", "tx");
     expect($("#inspBody .hint").textContent).toBe("? → ?");
     await sel("edge", "bt");
-    expect([on("style"), on("arrow"), on("route")]).toEqual(["dashed", "both", "elbow"]);
+    expect([on("style"), on("arrow"), on("route")]).toEqual([
+      "dashed",
+      "both",
+      "elbow",
+    ]);
   });
   it("線の種類・経路を変え、向きを反転し、ラベルを打つ", async () => {
     await sel("edge", "ab");
@@ -177,7 +222,11 @@ describe("Inspector: 線", () => {
 // 選択が変わってから欄が描き直されるまでの間に押された場合。押した時点の選択に対して変える
 describe("Inspector: 描き直す前に選択が変わっていたとき", () => {
   /** kind/id の欄を出してから、描き直さずに選択だけ next に変える */
-  const stale = async (kind: "node" | "edge", id: string, next: typeof m.S.sel) => {
+  const stale = async (
+    kind: "node" | "edge",
+    id: string,
+    next: typeof m.S.sel,
+  ) => {
     await sel(kind, id);
     m.S.sel = next;
   };
@@ -217,9 +266,13 @@ describe("Inspector: 描き直す前に選択が変わっていたとき", () =>
 });
 
 describe("Inspector: 全体設定", () => {
-  beforeEach(() => sel("edge", "ab").then(() => (m.actions.select(null), flush())));
+  beforeEach(() =>
+    sel("edge", "ab").then(() => (m.actions.select(null), flush())),
+  );
   const swatchOn = (id: string) =>
-    [...$(`#${id}`).parentElement!.querySelectorAll<HTMLElement>(".swatch.on")].map((b) => b.title);
+    [
+      ...$(`#${id}`).parentElement!.querySelectorAll<HTMLElement>(".swatch.on"),
+    ].map((b) => b.title);
   it("今の色の見本に印を付ける（大文字小文字は区別しない）", async () => {
     m.S.settings.iconColor = "#f38020";
     m.actions.renderInspector();
@@ -238,7 +291,9 @@ describe("Inspector: 全体設定", () => {
   it("見本・色の入力で色を変え、パレットの色にも反映する", async () => {
     await pick("fGenColor", "#2563eb");
     expect(m.S.settings.genericColor).toBe("#2563eb");
-    expect(document.documentElement.style.getPropertyValue("--gen-color")).toBe("#2563eb");
+    expect(document.documentElement.style.getPropertyValue("--gen-color")).toBe(
+      "#2563eb",
+    );
     await pick("fGhColor", "#8250df");
     expect(m.S.settings.ghColor).toBe("#8250df");
     expect($<HTMLInputElement>("#fGhColor").value).toBe("#8250df");
@@ -247,7 +302,9 @@ describe("Inspector: 全体設定", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
     expect(m.S.settings.iconColor).toBe("#123456");
-    expect(document.documentElement.style.getPropertyValue("--cf-color")).toBe("#123456");
+    expect(document.documentElement.style.getPropertyValue("--cf-color")).toBe(
+      "#123456",
+    );
     await pick("fGhColor", "自動（文字色）");
     expect(m.S.settings.ghColor).toBe("auto");
   });
@@ -261,7 +318,9 @@ describe("Inspector: 全体設定", () => {
     expect(on("gsize")).toBe("s");
     await click("#bSizeAll");
     expect(
-      m.S.doc.nodes.filter((n) => n.type === "icon").map((n) => (n as { size?: string }).size),
+      m.S.doc.nodes
+        .filter((n) => n.type === "icon")
+        .map((n) => (n as { size?: string }).size),
     ).toEqual(["s", "s"]);
   });
   it("グリッドに吸着・出典のチェックで設定を変える", async () => {

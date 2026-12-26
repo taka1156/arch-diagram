@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 // 画面全体：テーマ・タブ・ツアー・キーボード・起動。エディター全体を描いた主な操作は editor.test.ts で見る
 import type { DiagramDoc } from "@arch-diagram/diagram-core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { canvasEls } from "./fixtures/canvas";
 import { fresh, type Mods } from "./fixtures/fresh";
 
@@ -29,7 +36,10 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 /** 保存してから読み直して起動する */
 async function boot(saved?: unknown, theme?: string): Promise<void> {
   if (saved !== undefined)
-    localStorage.setItem(STORAGE_KEY, typeof saved === "string" ? saved : JSON.stringify(saved));
+    localStorage.setItem(
+      STORAGE_KEY,
+      typeof saved === "string" ? saved : JSON.stringify(saved),
+    );
   if (theme !== undefined) localStorage.setItem("webtools:theme", theme);
   stop = m.shell.start();
   await flush();
@@ -68,16 +78,26 @@ describe("shell: テーマとタブ", () => {
   it("showTab：about はハッシュ #about、editor はハッシュなし（クエリは保つ）", () => {
     history.replaceState(null, "", "/?q=1");
     m.shell.showTab("about");
-    expect([m.S.tab, location.search, location.hash]).toEqual(["about", "?q=1", "#about"]);
+    expect([m.S.tab, location.search, location.hash]).toEqual([
+      "about",
+      "?q=1",
+      "#about",
+    ]);
     m.shell.showTab("editor");
-    expect([m.S.tab, location.search, location.hash]).toEqual(["editor", "?q=1", ""]);
+    expect([m.S.tab, location.search, location.hash]).toEqual([
+      "editor",
+      "?q=1",
+      "",
+    ]);
   });
 });
 
 describe("shell: ツアー", () => {
   it("driver.js を読み込んでツアーを始める", async () => {
     const drive = vi.fn();
-    const driver = vi.fn<(o: { steps: unknown[] }) => { drive: () => void }>(() => ({ drive }));
+    const driver = vi.fn<(o: { steps: unknown[] }) => { drive: () => void }>(
+      () => ({ drive }),
+    );
     vi.doMock("driver.js", () => ({ driver }));
     vi.doMock("driver.js/dist/driver.css", () => ({}));
     await m.shell.runTour();
@@ -86,9 +106,11 @@ describe("shell: ツアー", () => {
   });
   it("狭い画面では吹き出しの向きと、② 設定の指す先（設定ボタン）を変える", async () => {
     type Step = { element?: string; popover: { title: string; side?: string } };
-    const driver = vi.fn<(o: { steps: Step[] }) => { drive: () => void }>(() => ({
-      drive: () => {},
-    }));
+    const driver = vi.fn<(o: { steps: Step[] }) => { drive: () => void }>(
+      () => ({
+        drive: () => {},
+      }),
+    );
     vi.doMock("driver.js", () => ({ driver }));
     vi.doMock("driver.js/dist/driver.css", () => ({}));
     const sides = async (narrow: boolean) => {
@@ -96,7 +118,11 @@ describe("shell: ツアー", () => {
       await m.shell.runTour();
       const steps = driver.mock.calls.at(-1)![0].steps;
       const by = (t: string) => steps.find((s) => s.popover.title === t)!;
-      return [by("① アイコン").popover.side, by("② 設定").element, by("② 設定").popover.side];
+      return [
+        by("① アイコン").popover.side,
+        by("② 設定").element,
+        by("② 設定").popover.side,
+      ];
     };
     expect(await sides(false)).toEqual(["right", "#inspector", "left"]);
     expect(await sides(true)).toEqual(["top", "#btnSettings", "bottom"]);
@@ -121,7 +147,14 @@ describe("shell: 起動", () => {
   });
   it("保存が JSON として読めなければ初期図", async () => {
     await boot("{");
-    expect(m.S.doc.nodes.map((n) => n.id)).toEqual(["f1", "u", "a", "w", "r", "d"]);
+    expect(m.S.doc.nodes.map((n) => n.id)).toEqual([
+      "f1",
+      "u",
+      "a",
+      "w",
+      "r",
+      "d",
+    ]);
     expect(m.S.issues).toBeNull();
   });
   it("保存された図に使える要素が無ければ初期図にして、読めなかったと知らせる", async () => {
@@ -148,7 +181,10 @@ describe("shell: 起動", () => {
       doc: { nodes: [], edges: [] },
       settings: { iconColor, genericColor: "#123456" },
     });
-    expect(m.S.settings).toMatchObject({ iconColor: "#F38020", genericColor: "#123456" });
+    expect(m.S.settings).toMatchObject({
+      iconColor: "#F38020",
+      genericColor: "#123456",
+    });
   });
   it("表示位置の倍率が数でなければ、全体が収まるように表示する", async () => {
     m.canvas.attachCanvas(canvasEls());
@@ -180,7 +216,9 @@ describe("shell: 起動", () => {
     await boot();
     expect(probes).toHaveLength(3);
     probes[1]!.onerror!();
-    expect(m.S.toast.msg).toBe(`アイコンの読み込みに失敗しました（${probes[1]!.src}）`);
+    expect(m.S.toast.msg).toBe(
+      `アイコンの読み込みに失敗しました（${probes[1]!.src}）`,
+    );
   });
   it("?onBoarding=1 で開いたら、その引数だけ消してツアーを始める", async () => {
     const drive = vi.fn();
@@ -223,7 +261,11 @@ describe("shell: 起動後のイベント", () => {
     history.replaceState(
       null,
       "",
-      "/" + editHash({ v: 1, doc: { nodes: [icon("z", 0, 0)], edges: [] } as DiagramDoc }),
+      "/" +
+        editHash({
+          v: 1,
+          doc: { nodes: [icon("z", 0, 0)], edges: [] } as DiagramDoc,
+        }),
     );
     window.dispatchEvent(new Event("hashchange"));
     expect(m.S.doc.nodes.map((n) => n.id)).toEqual(["z"]);
@@ -236,9 +278,13 @@ describe("shell: 起動後のイベント", () => {
     menu.open = true;
     document.body.append(menu);
     m.actions.setExportMenu(menu);
-    menu.querySelector("button")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    menu
+      .querySelector("button")!
+      .dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     expect(menu.open).toBe(true);
-    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    document.body.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true }),
+    );
     expect(menu.open).toBe(false);
   });
   it("画面の大きさが変わったら、100ms 後にキャンバスの格子を描き直す", () => {
@@ -261,15 +307,29 @@ describe("shell: 起動後のイベント", () => {
 });
 
 describe("shell: キーボード", () => {
-  const key = (k: string, o: KeyboardEventInit = {}, target: EventTarget = document) => {
-    const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...o });
+  const key = (
+    k: string,
+    o: KeyboardEventInit = {},
+    target: EventTarget = document,
+  ) => {
+    const ev = new KeyboardEvent("keydown", {
+      key: k,
+      bubbles: true,
+      cancelable: true,
+      ...o,
+    });
     target.dispatchEvent(ev);
     return ev;
   };
   beforeEach(async () => {
     await boot();
     m.S.doc = {
-      nodes: [icon("a", 0, 0), icon("b", 160, 0), frame("f", -64, -64), icon("c", 400, 400)],
+      nodes: [
+        icon("a", 0, 0),
+        icon("b", 160, 0),
+        frame("f", -64, -64),
+        icon("c", 400, 400),
+      ],
       edges: [{ id: "e", from: "a", to: "b" }],
     } as DiagramDoc;
   });
@@ -337,12 +397,15 @@ describe("shell: キーボード", () => {
     ["↑ で 16px", {}, "ArrowUp", [0, -16]],
     ["Shift+↓ で 64px", { shiftKey: true }, "ArrowDown", [0, 64]],
   ];
-  it.each(arrows)("矢印キー：選んだノードを %s 動かし、元に戻せる", (_, o, k, [dx, dy]) => {
-    m.S.sel = { kind: "node", id: "c" };
-    expect(key(k, o).defaultPrevented).toBe(true);
-    expect(m.S.doc.nodes[3]).toMatchObject({ x: 400 + dx, y: 400 + dy });
-    expect(m.S.undoStack).toHaveLength(1);
-  });
+  it.each(arrows)(
+    "矢印キー：選んだノードを %s 動かし、元に戻せる",
+    (_, o, k, [dx, dy]) => {
+      m.S.sel = { kind: "node", id: "c" };
+      expect(key(k, o).defaultPrevented).toBe(true);
+      expect(m.S.doc.nodes[3]).toMatchObject({ x: 400 + dx, y: 400 + dy });
+      expect(m.S.undoStack).toHaveLength(1);
+    },
+  );
   it("矢印キー：枠なら中のノードも一緒に動かす", () => {
     m.S.sel = { kind: "node", id: "f" };
     key("ArrowRight");

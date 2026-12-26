@@ -1,12 +1,12 @@
-// エディターの状態。図・設定・表示位置などは1つのオブジェクトに持ち、変えた側が notify で知らせる。
-// キャンバスの中身（core が組み立てる SVG 文字列）は canvas.ts が直接差し込むので、ここでは通知しない
-import { useSyncExternalStore } from "hono/jsx";
 import {
   DEFAULT_SETTINGS,
   type DiagramDoc,
   type DiagramSettings,
   type Issue,
 } from "@arch-diagram/diagram-core";
+// エディターの状態。図・設定・表示位置などは1つのオブジェクトに持ち、変えた側が notify で知らせる。
+// キャンバスの中身（core が組み立てる SVG 文字列）は canvas.ts が直接差し込むので、ここでは通知しない
+import { useSyncExternalStore } from "hono/jsx";
 
 export type Selection = { kind: "node" | "edge"; id: string };
 export interface View {
@@ -75,4 +75,6 @@ const subscribe = (l: () => void): (() => void) => {
 
 /** kinds のどれかが変わったら、呼んだ部品を描き直す */
 export const useVersion = (...kinds: Kind[]): string =>
-  useSyncExternalStore(subscribe, () => kinds.map((k) => versions[k]).join(","));
+  useSyncExternalStore(subscribe, () =>
+    kinds.map((k) => versions[k]).join(","),
+  );

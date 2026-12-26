@@ -32,7 +32,8 @@ export interface Rect {
   y1: number;
 }
 
-export const lines = (s: string | undefined): string[] => String(s || "").split("\n");
+export const lines = (s: string | undefined): string[] =>
+  String(s || "").split("\n");
 
 /** 文字幅の概算（全角は fs、半角は 0.6fs）。DOM を使わないので環境によらず同じ値になる */
 export function textWidth(s: string, fs: number): number {
@@ -83,11 +84,13 @@ export function iconLabelRect(n: IconNode): Rect | null {
 
 /** ノードが占める絶対矩形（アイコンはカード＋ラベル幅を含む）。既存の bounds() と同じ範囲 */
 export function nodeRect(n: DiagramNode): Rect {
-  if (n.type === "frame") return { x0: n.x, y0: n.y, x1: n.x + n.w, y1: n.y + n.h };
+  if (n.type === "frame")
+    return { x0: n.x, y0: n.y, x1: n.x + n.w, y1: n.y + n.h };
   const b = nodeBox(n);
   let hw = 0;
   if (n.type !== "text" && n.label)
-    hw = Math.max(...lines(n.label).map((l) => textWidth(l, ICON_LABEL_FS))) / 2;
+    hw =
+      Math.max(...lines(n.label).map((l) => textWidth(l, ICON_LABEL_FS))) / 2;
   return {
     x0: n.x + Math.min(b.l, -hw),
     y0: n.y + b.t,
@@ -101,11 +104,20 @@ export function frameLabelRect(f: FrameNode): Rect | null {
   if (!f.label) return null;
   // 見出しは (12, 22) がベースライン、13px 太字
   const w = textWidth(f.label, FRAME_LABEL_FS) * 1.05;
-  return { x0: f.x + 12, y0: f.y + 22 - FRAME_LABEL_FS, x1: f.x + 12 + w, y1: f.y + 22 + 3 };
+  return {
+    x0: f.x + 12,
+    y0: f.y + 22 - FRAME_LABEL_FS,
+    x1: f.x + 12 + w,
+    y1: f.y + 22 + 3,
+  };
 }
 
 /** 中心 (n.x, n.y) から (tx, ty) へ向かう直線が箱の縁と交わる点 */
-export function rayBox(n: IconNode | TextNode, tx: number, ty: number): { x: number; y: number } {
+export function rayBox(
+  n: IconNode | TextNode,
+  tx: number,
+  ty: number,
+): { x: number; y: number } {
   const b = nodeBox(n),
     dx = tx - n.x,
     dy = ty - n.y;
@@ -156,7 +168,11 @@ export function edgeGeom(e: DiagramEdge, nodeOf: NodeLookup): EdgeGeom | null {
   }
   const p = rayBox(a, b.x, b.y),
     q = rayBox(b, a.x, a.y);
-  return { d: `M${p.x} ${p.y}L${q.x} ${q.y}`, mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 };
+  return {
+    d: `M${p.x} ${p.y}L${q.x} ${q.y}`,
+    mx: (p.x + q.x) / 2,
+    my: (p.y + q.y) / 2,
+  };
 }
 
 /** エッジのラベル板（背景の白い角丸）の寸法。中心からの幅・高さ */
@@ -174,11 +190,18 @@ export function edgeLabelRect(e: DiagramEdge, nodeOf: NodeLookup): Rect | null {
   const g = edgeGeom(e, nodeOf);
   if (!g) return null;
   const { w, h } = edgeLabelSize(e.label);
-  return { x0: g.mx - w / 2, y0: g.my - h / 2, x1: g.mx + w / 2, y1: g.my + h / 2 };
+  return {
+    x0: g.mx - w / 2,
+    y0: g.my - h / 2,
+    x1: g.mx + w / 2,
+    y1: g.my + h / 2,
+  };
 }
 
 /** 図全体の範囲。ノードが無ければ null */
-export function bounds(doc: DiagramDoc): { x: number; y: number; w: number; h: number } | null {
+export function bounds(
+  doc: DiagramDoc,
+): { x: number; y: number; w: number; h: number } | null {
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
@@ -197,7 +220,10 @@ export function bounds(doc: DiagramDoc): { x: number; y: number; w: number; h: n
 /** 枠 f の中にあるか（アイコン・文字は中心、枠は全体で判定。既存エディターと同じ） */
 export function insideFrame(f: FrameNode, n: DiagramNode): boolean {
   return n.type === "frame"
-    ? n.x >= f.x && n.y >= f.y && n.x + n.w <= f.x + f.w && n.y + n.h <= f.y + f.h
+    ? n.x >= f.x &&
+        n.y >= f.y &&
+        n.x + n.w <= f.x + f.w &&
+        n.y + n.h <= f.y + f.h
     : n.x >= f.x && n.x <= f.x + f.w && n.y >= f.y && n.y <= f.y + f.h;
 }
 
@@ -206,7 +232,9 @@ export const nodesInFrame = (doc: DiagramDoc, f: FrameNode): DiagramNode[] =>
 
 /** 枠を大きい順に（小さい枠が上に描かれる） */
 export const sortedFrames = (doc: DiagramDoc): FrameNode[] =>
-  doc.nodes.filter((n): n is FrameNode => n.type === "frame").sort((a, b) => b.w * b.h - a.w * a.h);
+  doc.nodes
+    .filter((n): n is FrameNode => n.type === "frame")
+    .sort((a, b) => b.w * b.h - a.w * a.h);
 
 /** 2つの矩形の隙間（重なっていれば負）。x・y 方向のうち大きい方 */
 export function rectGap(a: Rect, b: Rect): number {

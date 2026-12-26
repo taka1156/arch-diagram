@@ -7,9 +7,15 @@ function utf8Bytes(s: string): number[] {
     const c = ch.codePointAt(0)!;
     if (c < 0x80) out.push(c);
     else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
-    else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else if (c < 0x10000)
+      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
     else
-      out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      out.push(
+        0xf0 | (c >> 18),
+        0x80 | ((c >> 12) & 63),
+        0x80 | ((c >> 6) & 63),
+        0x80 | (c & 63),
+      );
   }
   return out;
 }
@@ -26,4 +32,5 @@ export function base64Utf8(s: string): string {
   return out;
 }
 
-export const svgDataUri = (svg: string): string => "data:image/svg+xml;base64," + base64Utf8(svg);
+export const svgDataUri = (svg: string): string =>
+  "data:image/svg+xml;base64," + base64Utf8(svg);

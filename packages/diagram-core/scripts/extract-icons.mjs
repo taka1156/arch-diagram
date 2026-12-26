@@ -49,7 +49,13 @@ for (const [cat, list] of data.BRAND_GROUPS)
     });
 for (const [cat, list] of data.CATALOG)
   for (const [id, label] of list)
-    icons.push({ id, label, category: cat, family: "cloudflare", file: CF_DIR + id + ".svg" });
+    icons.push({
+      id,
+      label,
+      category: cat,
+      family: "cloudflare",
+      file: CF_DIR + id + ".svg",
+    });
 for (const row of data.OCTICONS.split("|")) {
   const [name, size, kw] = row.split(":");
   icons.push({
@@ -68,6 +74,9 @@ for (const ic of icons) {
   if (ids.has(ic.id)) throw new Error("duplicate icon id: " + ic.id);
   ids.add(ic.id);
 }
-const out = join(dirname(fileURLToPath(import.meta.url)), "../src/catalog/icons.json");
+const out = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "../src/catalog/icons.json",
+);
 writeFileSync(out, JSON.stringify(icons, null, 1) + "\n");
 console.log(`wrote ${icons.length} icons to ${out}`);

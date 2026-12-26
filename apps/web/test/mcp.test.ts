@@ -1,12 +1,12 @@
-// MCP アダプターの契約テスト：ツール一覧・入力スキーマ・結果とエラーの形。
-// 判定の中身は core（packages/diagram-core/test）、報告の並べ方は mcp-report.test.ts で見る
-import { describe, expect, it } from "vite-plus/test";
 import {
   EXAMPLES,
   decodeDiagram,
   editPayloadFromHash,
   searchCatalog,
 } from "@arch-diagram/diagram-core";
+// MCP アダプターの契約テスト：ツール一覧・入力スキーマ・結果とエラーの形。
+// 判定の中身は core（packages/diagram-core/test）、報告の並べ方は mcp-report.test.ts で見る
+import { describe, expect, it } from "vite-plus/test";
 import app from "../src/index";
 
 let seq = 0;
@@ -17,15 +17,25 @@ async function rpc(
 ) {
   const res = await app.request(`${origin}/mcp`, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+    },
     body: JSON.stringify({ jsonrpc: "2.0", id: ++seq, method, params }),
   });
   expect(res.status).toBe(200);
   return (await res.json()) as { result?: any; error?: any };
 }
-async function call(name: string, args: Record<string, unknown>, origin?: string) {
+async function call(
+  name: string,
+  args: Record<string, unknown>,
+  origin?: string,
+) {
   const { result } = await rpc("tools/call", { name, arguments: args }, origin);
-  return { isError: !!result.isError, body: JSON.parse(result.content[0].text) };
+  return {
+    isError: !!result.isError,
+    body: JSON.parse(result.content[0].text),
+  };
 }
 
 describe("MCP: 初期化とツール一覧", () => {
@@ -47,12 +57,9 @@ describe("MCP: 初期化とツール一覧", () => {
       "get_icon_catalog",
       "validate_diagram",
     ]);
-    expect(Object.keys(tools.get_icon_catalog.inputSchema.properties).sort()).toEqual([
-      "category",
-      "family",
-      "include_all_octicons",
-      "query",
-    ]);
+    expect(
+      Object.keys(tools.get_icon_catalog.inputSchema.properties).sort(),
+    ).toEqual(["category", "family", "include_all_octicons", "query"]);
     expect(tools.get_examples.inputSchema.properties).toHaveProperty("id");
     for (const n of ["validate_diagram", "create_edit_url"]) {
       expect(tools[n].inputSchema.required).toEqual(["diagram"]);
@@ -69,21 +76,32 @@ describe("MCP: get_icon_catalog / get_examples", () => {
   it("カタログは件数・使い方・カテゴリ・アイコンを返す", async () => {
     const { isError, body } = await call("get_icon_catalog", {});
     expect(isError).toBe(false);
-    expect(Object.keys(body).sort()).toEqual(["categories", "icons", "total", "usage"]);
+    expect(Object.keys(body).sort()).toEqual([
+      "categories",
+      "icons",
+      "total",
+      "usage",
+    ]);
     expect(body.total).toBe(body.icons.length);
   });
   // 引数（snake_case）が core の searchCatalog の条件（camelCase）にそのまま渡ること
-  const args: [Record<string, unknown>, Parameters<typeof searchCatalog>[0]][] = [
-    [{}, {}],
-    [{ query: "queue" }, { query: "queue" }],
-    [{ category: "AI" }, { category: "AI" }],
-    [{ family: "generic" }, { family: "generic" }],
-    [{ include_all_octicons: true }, { includeAllOcticons: true }],
-  ];
-  it.each(args)("get_icon_catalog %j は searchCatalog と同じ結果", async (a, q) => {
-    const { body } = await call("get_icon_catalog", a);
-    expect(body.icons.map((i: any) => i.id)).toEqual(searchCatalog(q).map((i) => i.id));
-  });
+  const args: [Record<string, unknown>, Parameters<typeof searchCatalog>[0]][] =
+    [
+      [{}, {}],
+      [{ query: "queue" }, { query: "queue" }],
+      [{ category: "AI" }, { category: "AI" }],
+      [{ family: "generic" }, { family: "generic" }],
+      [{ include_all_octicons: true }, { includeAllOcticons: true }],
+    ];
+  it.each(args)(
+    "get_icon_catalog %j は searchCatalog と同じ結果",
+    async (a, q) => {
+      const { body } = await call("get_icon_catalog", a);
+      expect(body.icons.map((i: any) => i.id)).toEqual(
+        searchCatalog(q).map((i) => i.id),
+      );
+    },
+  );
   it("作例と書き方を返す。存在しない ID はエラー", async () => {
     const all = await call("get_examples", {});
     expect(all.body.examples).toHaveLength(EXAMPLES.length);
@@ -145,12 +163,19 @@ describe("MCP: validate_diagram / create_edit_url", () => {
     expect(body.length).toBe(body.url.length);
     const decoded = decodeDiagram(editPayloadFromHash(url.hash)!) as any;
     expect(decoded.v).toBe(1);
-    expect(decoded.doc.nodes.map((n: any) => n.id)).toEqual(good.doc.nodes.map((n) => n.id));
+    expect(decoded.doc.nodes.map((n: any) => n.id)).toEqual(
+      good.doc.nodes.map((n) => n.id),
+    );
   });
   it("create_edit_url はオリジンを含めた URL が上限を超えたら EDIT_URL_TOO_LONG", async () => {
     // validate はオリジンを 100 文字と見込むので、それより長いオリジンで上限を超える図だけがここで止まる
-    const host = Array.from({ length: 130 }, () => "a".repeat(60)).join(".") + ".example";
-    const { isError, body } = await call("create_edit_url", { diagram: good }, `https://${host}`);
+    const host =
+      Array.from({ length: 130 }, () => "a".repeat(60)).join(".") + ".example";
+    const { isError, body } = await call(
+      "create_edit_url",
+      { diagram: good },
+      `https://${host}`,
+    );
     expect(isError).toBe(true);
     expect(body.errors).toEqual([
       {

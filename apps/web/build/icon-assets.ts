@@ -5,7 +5,10 @@ import type { Plugin } from "vite-plus";
 
 // apps/web のディレクトリ（このファイルは apps/web/build/ にある）
 const appDir = join(dirname(fileURLToPath(import.meta.url)), "..");
-const catalogPath = join(appDir, "../../packages/diagram-core/src/catalog/icons.json");
+const catalogPath = join(
+  appDir,
+  "../../packages/diagram-core/src/catalog/icons.json",
+);
 
 const VIRTUAL_ID = "virtual:icon-assets";
 const RESOLVED_ID = "\0" + VIRTUAL_ID;
@@ -13,7 +16,9 @@ const RESOLVED_ID = "\0" + VIRTUAL_ID;
 /** node_modules にあるパッケージの実体のディレクトリ。版が used と違えば止める */
 function packageDir(name: string, used: string): string {
   const dir = realpathSync(join(appDir, "node_modules", name));
-  const { version } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+  const { version } = JSON.parse(
+    readFileSync(join(dir, "package.json"), "utf8"),
+  ) as {
     version: string;
   };
   if (version !== used) {
@@ -37,12 +42,17 @@ export function iconAssets(): Plugin {
     load(id) {
       if (id !== RESOLVED_ID) return undefined;
       this.addWatchFile(catalogPath);
-      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as { file?: string }[];
-      const files = [...new Set(catalog.flatMap((icon) => (icon.file ? [icon.file] : [])))];
+      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
+        file?: string;
+      }[];
+      const files = [
+        ...new Set(catalog.flatMap((icon) => (icon.file ? [icon.file] : []))),
+      ];
 
       const imports: string[] = [];
       const importUrl = (path: string): string => {
-        if (!existsSync(path)) throw new Error(`アイコンのファイルが無い: ${path}`);
+        if (!existsSync(path))
+          throw new Error(`アイコンのファイルが無い: ${path}`);
         const name = `u${imports.length}`;
         imports.push(`import ${name} from ${JSON.stringify(path + "?url")};`);
         return name;
@@ -56,15 +66,27 @@ export function iconAssets(): Plugin {
 
       const entries = files.map((file) => {
         const [family, version, name] = file.split("/");
-        if (!family || !version || !name) throw new Error(`カタログの file の形が違う: ${file}`);
+        if (!family || !version || !name)
+          throw new Error(`カタログの file の形が違う: ${file}`);
         if (family === "octicons") {
           return [
             file,
-            importUrl(join(dirOf(family, "@primer/octicons", version), "build/svg", name)),
+            importUrl(
+              join(
+                dirOf(family, "@primer/octicons", version),
+                "build/svg",
+                name,
+              ),
+            ),
           ];
         }
         if (family === "simple-icons") {
-          return [file, importUrl(join(dirOf(family, "simple-icons", version), "icons", name))];
+          return [
+            file,
+            importUrl(
+              join(dirOf(family, "simple-icons", version), "icons", name),
+            ),
+          ];
         }
         if (family === "cloudflare-icons") {
           if (!existsSync(join(appDir, "public/icons", file))) {
@@ -77,7 +99,8 @@ export function iconAssets(): Plugin {
 
       const octDir = [...dirs].find(([k]) => k.startsWith("octicons/"))?.[1];
       const siDir = [...dirs].find(([k]) => k.startsWith("simple-icons/"))?.[1];
-      if (!octDir || !siDir) throw new Error("カタログに Octicons または Simple Icons が無い");
+      if (!octDir || !siDir)
+        throw new Error("カタログに Octicons または Simple Icons が無い");
       const licenses = [
         ["octicons-license", importUrl(join(octDir, "LICENSE"))],
         ["simple-icons-license", importUrl(join(siDir, "LICENSE.md"))],

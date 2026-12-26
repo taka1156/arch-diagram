@@ -1,10 +1,24 @@
 // @vitest-environment happy-dom
 // 画面の外枠（ヘッダー・タブ・トースト）とキャンバスの部品（接続モードの帯・問題の一覧・ファイルのドロップ・拡大縮小ボタン）
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { $, boot, flush, type Booted } from "./fixtures/boot";
 
 let m: Booted;
-const icon = (id: string, x: number) => ({ id, type: "icon", icon: "workers", label: "", x, y: 0 });
+const icon = (id: string, x: number) => ({
+  id,
+  type: "icon",
+  icon: "workers",
+  label: "",
+  x,
+  y: 0,
+});
 
 beforeEach(async () => {
   m = await boot({ v: 1, doc: { nodes: [icon("a", 0)], edges: [] } });
@@ -28,7 +42,9 @@ describe("App: ヘッダーとタブ", () => {
   });
   it("タブは左右の矢印キーで切り替えてフォーカスを移し、ほかのキーでは切り替えない", async () => {
     const key = (k: string) =>
-      $("nav.tabs").dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+      $("nav.tabs").dispatchEvent(
+        new KeyboardEvent("keydown", { key: k, bubbles: true }),
+      );
     key("Enter");
     await flush();
     expect(m.S.tab).toBe("editor");
@@ -65,8 +81,10 @@ describe("App: ヘッダーとタブ", () => {
 describe("CanvasView", () => {
   it("問題の一覧は 30 件まで。それより多ければ残りの件数を出す（境界値）", async () => {
     const issues = (n: number) =>
-      m.io.checkInput({ v: 1, doc: { nodes: Array.from({ length: n }, () => 1), edges: [] } })
-        .issues;
+      m.io.checkInput({
+        v: 1,
+        doc: { nodes: Array.from({ length: n }, () => 1), edges: [] },
+      }).issues;
     m.io.showIssues("t", issues(30));
     await flush();
     expect(document.querySelectorAll("#issueList li")).toHaveLength(30);
@@ -102,18 +120,27 @@ describe("CanvasView", () => {
   };
   it("ファイルを持ったドラッグのときだけドロップを受け付ける", () => {
     expect(drag("dragover", { types: ["Files"] }).defaultPrevented).toBe(true);
-    expect(drag("dragover", { types: ["text/plain"] }).defaultPrevented).toBe(false);
+    expect(drag("dragover", { types: ["text/plain"] }).defaultPrevented).toBe(
+      false,
+    );
     expect(drag("dragover", null).defaultPrevented).toBe(false);
   });
   it("落としたファイルを開く。ファイルが無ければ何もしない", async () => {
     expect(drag("drop", { files: [] }).defaultPrevented).toBe(false);
     expect(drag("drop", null).defaultPrevented).toBe(false);
     const f = new File(
-      [JSON.stringify({ v: 1, doc: { nodes: [icon("x", 0), icon("y", 160)], edges: [] } })],
+      [
+        JSON.stringify({
+          v: 1,
+          doc: { nodes: [icon("x", 0), icon("y", 160)], edges: [] },
+        }),
+      ],
       "d.json",
     );
     expect(drag("drop", { files: [f] }).defaultPrevented).toBe(true);
-    await vi.waitFor(() => expect(m.S.doc.nodes.map((n) => n.id)).toEqual(["x", "y"]));
+    await vi.waitFor(() =>
+      expect(m.S.doc.nodes.map((n) => n.id)).toEqual(["x", "y"]),
+    );
   });
   it("問題の一覧の ✕ で閉じる", async () => {
     m.io.showIssues("t", m.io.checkInput({ v: 2 }).issues);

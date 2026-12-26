@@ -1,5 +1,5 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { validate, type ValidationResult } from "@arch-diagram/diagram-core";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { jsonResult, toToolIssue } from "../errors";
 import { validateDiagramInput } from "../schemas";
 
@@ -30,7 +30,11 @@ export function registerValidateDiagram(server: McpServer): void {
         "errors の各 message に「何が悪いか・どう直すか」が書いてあるので、それに従って図を直し、ok: true になるまで再度このツールを呼ぶこと。" +
         "ok: true になったら create_edit_url を呼ぶ（このツールは URL を返さない）。",
       inputSchema: validateDiagramInput,
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      annotations: {
+        readOnlyHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ diagram }) => {
       const report = reportOf(validate(diagram));

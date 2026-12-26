@@ -20,7 +20,12 @@ function Header() {
       >
         {THEME_LABEL[S.theme]}
       </button>
-      <button id="btnHelp" type="button" title="使い方ツアー" onClick={() => void runTour()}>
+      <button
+        id="btnHelp"
+        type="button"
+        title="使い方ツアー"
+        onClick={() => void runTour()}
+      >
         ？
       </button>
     </header>
@@ -34,11 +39,18 @@ function Tabs() {
     if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
     const next = about ? "editor" : "about";
     showTab(next);
-    document.getElementById(next === "about" ? "tabAbout" : "tabEditor")?.focus();
+    document
+      .getElementById(next === "about" ? "tabAbout" : "tabEditor")
+      ?.focus();
   };
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- nav に tablist を付けるのは仕様どおり
-    <nav class="tabs" role="tablist" aria-label="表示の切り替え" onKeyDown={onKeyDown}>
+    <nav
+      class="tabs"
+      role="tablist"
+      aria-label="表示の切り替え"
+      onKeyDown={onKeyDown}
+    >
       <button
         type="button"
         role="tab"
@@ -86,7 +98,11 @@ function Toast() {
   if (!S.toast.msg) return null;
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- output は計算結果用。通知なので role="status" を使う
-    <div id="toast" class={"toast" + (S.toast.show ? " show" : "")} role="status">
+    <div
+      id="toast"
+      class={"toast" + (S.toast.show ? " show" : "")}
+      role="status"
+    >
       {S.toast.msg}
     </div>
   );

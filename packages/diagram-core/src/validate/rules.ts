@@ -39,7 +39,8 @@ export const EDGE_LABEL_TOUCH_TOLERANCE = 1;
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isNum = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
 
 const NODE_KEYS: Record<string, readonly string[]> = {
   icon: ["id", "type", "icon", "label", "x", "y", "size"],
@@ -60,7 +61,8 @@ export function checkSettings(
   const settings = { ...raw };
   for (const k of COLOR_KEYS) {
     const v = raw[k];
-    if (v === undefined || (typeof v === "string" && HEX_COLOR.test(v))) continue;
+    if (v === undefined || (typeof v === "string" && HEX_COLOR.test(v)))
+      continue;
     if (k === "ghColor" && v === "auto") continue;
     delete settings[k];
     out.push(
@@ -75,7 +77,11 @@ export function checkSettings(
 }
 
 /** ノード1件の構造検査。問題が無ければ型付きのノードを返す */
-export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | null {
+export function checkNode(
+  raw: unknown,
+  i: number,
+  out: Issue[],
+): DiagramNode | null {
   const p = `doc.nodes[${i}]`;
   if (!isObj(raw)) {
     out.push(
@@ -119,7 +125,10 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
     );
     return null;
   }
-  if (typeof type !== "string" || !(NODE_TYPES as readonly string[]).includes(type)) {
+  if (
+    typeof type !== "string" ||
+    !(NODE_TYPES as readonly string[]).includes(type)
+  ) {
     out.push(
       issue(
         "NODE_TYPE_INVALID",
@@ -190,7 +199,10 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
         ),
       );
     }
-    if (raw.size !== undefined && !(ICON_SIZES as readonly unknown[]).includes(raw.size))
+    if (
+      raw.size !== undefined &&
+      !(ICON_SIZES as readonly unknown[]).includes(raw.size)
+    )
       out.push(
         issue(
           "FIELD_INVALID",
@@ -200,7 +212,10 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
         ),
       );
   } else if (type === "text") {
-    if (raw.size !== undefined && !(TEXT_SIZES as readonly unknown[]).includes(raw.size))
+    if (
+      raw.size !== undefined &&
+      !(TEXT_SIZES as readonly unknown[]).includes(raw.size)
+    )
       out.push(
         issue(
           "FIELD_INVALID",
@@ -230,7 +245,10 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
           ),
         );
     }
-    if (raw.color !== undefined && (typeof raw.color !== "string" || !HEX_COLOR.test(raw.color)))
+    if (
+      raw.color !== undefined &&
+      (typeof raw.color !== "string" || !HEX_COLOR.test(raw.color))
+    )
       out.push(
         issue(
           "FIELD_INVALID",
@@ -267,7 +285,11 @@ export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | 
 }
 
 /** エッジ1件の構造検査（接続先の存在は別に見る） */
-export function checkEdge(raw: unknown, i: number, out: Issue[]): DiagramEdge | null {
+export function checkEdge(
+  raw: unknown,
+  i: number,
+  out: Issue[],
+): DiagramEdge | null {
   const p = `doc.edges[${i}]`;
   if (!isObj(raw)) {
     out.push(
@@ -361,7 +383,10 @@ export function checkIds(
   nodes: { n: DiagramNode; i: number }[],
   edges: { e: DiagramEdge; i: number }[],
   out: Issue[],
-): { nodes: { n: DiagramNode; i: number }[]; edges: { e: DiagramEdge; i: number }[] } {
+): {
+  nodes: { n: DiagramNode; i: number }[];
+  edges: { e: DiagramEdge; i: number }[];
+} {
   const seenN = new Map<string, number>();
   const keptN = nodes.filter(({ n, i }) => {
     const first = seenN.get(n.id);
@@ -494,9 +519,15 @@ const nearestGrid = (v: number) => Math.round(v / GRID) * GRID;
 const ceilGrid = (v: number) => Math.ceil(v / GRID) * GRID;
 const fmt = (v: number) => String(Math.round(v * 10) / 10);
 
-export function checkGrid(nodes: { n: DiagramNode; i: number }[], out: Issue[]): void {
+export function checkGrid(
+  nodes: { n: DiagramNode; i: number }[],
+  out: Issue[],
+): void {
   for (const { n, i } of nodes) {
-    const keys = n.type === "frame" ? (["x", "y", "w", "h"] as const) : (["x", "y"] as const);
+    const keys =
+      n.type === "frame"
+        ? (["x", "y", "w", "h"] as const)
+        : (["x", "y"] as const);
     for (const k of keys) {
       const v = (n as unknown as Record<string, number>)[k]!;
       if (v % GRID !== 0)
@@ -512,7 +543,10 @@ export function checkGrid(nodes: { n: DiagramNode; i: number }[], out: Issue[]):
   }
 }
 
-export function checkFrameSize(nodes: { n: DiagramNode; i: number }[], out: Issue[]): void {
+export function checkFrameSize(
+  nodes: { n: DiagramNode; i: number }[],
+  out: Issue[],
+): void {
   for (const { n, i } of nodes) {
     if (n.type !== "frame") continue;
     if (n.w < FRAME_MIN_W || n.h < FRAME_MIN_H)
@@ -542,7 +576,13 @@ export function checkSpacing(placed: Placed[], out: Issue[]): void {
         gy = Math.max(A.r.y0 - B.r.y1, B.r.y0 - A.r.y1);
       const horiz = gx >= gy;
       const need = ceilGrid(MIN_NODE_GAP - (horiz ? gx : gy));
-      const dir = horiz ? (B.n.x >= A.n.x ? "右" : "左") : B.n.y >= A.n.y ? "下" : "上";
+      const dir = horiz
+        ? B.n.x >= A.n.x
+          ? "右"
+          : "左"
+        : B.n.y >= A.n.y
+          ? "下"
+          : "上";
       out.push(
         issue(
           "NODES_TOO_CLOSE",
@@ -565,9 +605,14 @@ export function checkFrameBorders(
       const fr = nodeRect(f);
       if (!overlaps(inflate(r, TEXT_MARGIN), fr)) continue; // 枠の外で十分離れている
       const inner = inflate(fr, -TEXT_MARGIN);
-      const inside = r.x0 >= inner.x0 && r.x1 <= inner.x1 && r.y0 >= inner.y0 && r.y1 <= inner.y1;
+      const inside =
+        r.x0 >= inner.x0 &&
+        r.x1 <= inner.x1 &&
+        r.y0 >= inner.y0 &&
+        r.y1 <= inner.y1;
       if (inside) continue;
-      const centerIn = n.x > f.x && n.x < f.x + f.w && n.y > f.y && n.y < f.y + f.h;
+      const centerIn =
+        n.x > f.x && n.x < f.x + f.w && n.y > f.y && n.y < f.y + f.h;
       const hint = centerIn
         ? `枠の内側に収めてください（ノードの範囲 x:${fmt(r.x0)}〜${fmt(r.x1)}, y:${fmt(r.y0)}〜${fmt(r.y1)} が、枠の内側 x:${fmt(inner.x0)}〜${fmt(inner.x1)}, y:${fmt(inner.y0)}〜${fmt(inner.y1)} に入るように、ノードを動かすか枠を広げる）`
         : `枠の外に ${TEXT_MARGIN}px 以上離して置くか、枠の内側に入れてください`;
@@ -583,7 +628,10 @@ export function checkFrameBorders(
 }
 
 /** 枠どうしが中途半端に重なっていないか（入れ子は可） */
-export function checkFrameOverlaps(frames: { n: FrameNode; i: number }[], out: Issue[]): void {
+export function checkFrameOverlaps(
+  frames: { n: FrameNode; i: number }[],
+  out: Issue[],
+): void {
   for (let a = 0; a < frames.length; a++)
     for (let b = a + 1; b < frames.length; b++) {
       const A = frames[a]!.n,
@@ -682,5 +730,7 @@ export function checkEdgeLabels(
 
 export const placedOf = (nodes: { n: DiagramNode; i: number }[]): Placed[] =>
   nodes
-    .filter((x): x is { n: IconNode | TextNode; i: number } => x.n.type !== "frame")
+    .filter(
+      (x): x is { n: IconNode | TextNode; i: number } => x.n.type !== "frame",
+    )
     .map(({ n, i }) => ({ n, i, r: nodeRect(n) }));

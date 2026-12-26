@@ -8,16 +8,27 @@ export async function fresh() {
   document.documentElement.removeAttribute("data-theme");
   localStorage.clear();
   history.replaceState(null, "", "/");
-  const [state, util, actions, canvas, icons, io, shell, paletteDrag] = await Promise.all([
-    import("../../../src/client/state"),
-    import("../../../src/client/util"),
-    import("../../../src/client/actions"),
-    import("../../../src/client/canvas"),
-    import("../../../src/client/icons"),
-    import("../../../src/client/io"),
-    import("../../../src/client/shell"),
-    import("../../../src/client/palette-drag"),
-  ]);
-  return { S: state.S, state, util, actions, canvas, icons, io, shell, paletteDrag };
+  const [state, util, actions, canvas, icons, io, shell, paletteDrag] =
+    await Promise.all([
+      import("../../../src/client/state"),
+      import("../../../src/client/util"),
+      import("../../../src/client/actions"),
+      import("../../../src/client/canvas"),
+      import("../../../src/client/icons"),
+      import("../../../src/client/io"),
+      import("../../../src/client/shell"),
+      import("../../../src/client/palette-drag"),
+    ]);
+  return {
+    S: state.S,
+    state,
+    util,
+    actions,
+    canvas,
+    icons,
+    io,
+    shell,
+    paletteDrag,
+  };
 }
 export type Mods = Awaited<ReturnType<typeof fresh>>;

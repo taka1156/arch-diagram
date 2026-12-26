@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 // 保存・トースト・コピー・ダウンロードなどの小さな道具
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { fresh, type Mods } from "./fixtures/fresh";
 
 let m: Mods;
@@ -73,7 +80,9 @@ describe("util: ブラウザ", () => {
   });
   it("copyText：クリップボードに書けたら知らせる（文言は省略時「コピーしました」）", async () => {
     const writeText = vi.fn(() => Promise.resolve());
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({ writeText } as unknown as Clipboard);
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
+      writeText,
+    } as unknown as Clipboard);
     await m.util.copyText("x");
     expect(writeText).toHaveBeenCalledWith("x");
     expect(m.S.toast.msg).toBe("コピーしました");
@@ -108,7 +117,9 @@ describe("util: ブラウザ", () => {
   it("download：Blob の URL を名前つきのリンクで開き、リンクを消して 4000ms 後に URL を捨てる", () => {
     vi.useFakeTimers();
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x");
-    const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const revoke = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => {});
     const clicked: { href: string; download: string }[] = [];
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
       this: HTMLAnchorElement,

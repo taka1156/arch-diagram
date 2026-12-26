@@ -1,11 +1,27 @@
 // @vitest-environment happy-dom
 // 図の編集（追加・削除・複製・接続）と、元に戻す・保存
-import { FRAME_COLORS, type DiagramNode, type IconNode } from "@arch-diagram/diagram-core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  FRAME_COLORS,
+  type DiagramNode,
+  type IconNode,
+} from "@arch-diagram/diagram-core";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { fresh, type Mods } from "./fixtures/fresh";
 
 let m: Mods;
-const icon = (id: string, x: number, y: number, extra: Partial<IconNode> = {}): DiagramNode => ({
+const icon = (
+  id: string,
+  x: number,
+  y: number,
+  extra: Partial<IconNode> = {},
+): DiagramNode => ({
   id,
   type: "icon",
   icon: "workers",
@@ -14,7 +30,13 @@ const icon = (id: string, x: number, y: number, extra: Partial<IconNode> = {}): 
   y,
   ...extra,
 });
-const frame = (id: string, x: number, y: number, w = 320, h = 192): DiagramNode => ({
+const frame = (
+  id: string,
+  x: number,
+  y: number,
+  w = 320,
+  h = 192,
+): DiagramNode => ({
   id,
   type: "frame",
   label: "",
@@ -200,7 +222,8 @@ describe("actions: 追加", () => {
   });
   it("空いている場所が無ければ中央に置く", () => {
     const nodes: DiagramNode[] = [];
-    for (let i = 0; i < 600; i++) nodes.push(icon(`n${i}`, (i % 6) * 96, Math.floor(i / 6) * 112));
+    for (let i = 0; i < 600; i++)
+      nodes.push(icon(`n${i}`, (i % 6) * 96, Math.floor(i / 6) * 112));
     m.S.doc = { nodes, edges: [] };
     m.actions.addIconNode("workers");
     expect(m.S.doc.nodes[600]).toMatchObject({ x: 0, y: 0 });
@@ -353,7 +376,10 @@ describe("actions: 設定", () => {
     ["不明な値はそのまま", "zz", { size: "zz" }, "zz"],
   ];
   it.each(sizes)("applyIconSizeToAll：%s", (_, v, expected, label) => {
-    m.S.doc = { nodes: [icon("a", 0, 0, { size: "l" }), frame("f", 0, 0)], edges: [] };
+    m.S.doc = {
+      nodes: [icon("a", 0, 0, { size: "l" }), frame("f", 0, 0)],
+      edges: [],
+    };
     m.S.settings.iconSize = v as never;
     m.actions.applyIconSizeToAll();
     const { size } = m.S.doc.nodes[0] as IconNode;
@@ -364,6 +390,8 @@ describe("actions: 設定", () => {
   it("applySettings はパレットの色（CSS 変数）を設定に合わせる", () => {
     m.S.settings.iconColor = "#123456";
     m.actions.applySettings();
-    expect(document.documentElement.style.getPropertyValue("--cf-color")).toBe("#123456");
+    expect(document.documentElement.style.getPropertyValue("--cf-color")).toBe(
+      "#123456",
+    );
   });
 });

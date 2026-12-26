@@ -1,5 +1,9 @@
+import {
+  OCTICONS_ALL_CATEGORY,
+  categories,
+  searchCatalog,
+} from "@arch-diagram/diagram-core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { OCTICONS_ALL_CATEGORY, categories, searchCatalog } from "@arch-diagram/diagram-core";
 import { jsonResult } from "../errors";
 import { getIconCatalogInput } from "../schemas";
 
@@ -13,7 +17,11 @@ export function registerGetIconCatalog(server: McpServer): void {
         "系統：cloudflare（Cloudflare 製品）、octicons（GitHub。gh-* と oct-*）、simple-icons（si-*。フレームワーク・言語・AI のロゴ）、generic（g-*。ユーザー・ブラウザ・サーバー・DB など汎用）。" +
         `引数なしでは「${OCTICONS_ALL_CATEGORY}」以外を返す。目的のものが無ければ query で探す。license に注意（note がある項目は利用者が明示的に求めたときだけ使う）。`,
       inputSchema: getIconCatalogInput,
-      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      annotations: {
+        readOnlyHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async (args) => {
       const icons = searchCatalog({

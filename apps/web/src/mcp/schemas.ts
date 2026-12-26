@@ -15,7 +15,10 @@ export const getIconCatalogInput = {
     .describe(
       'ID・名前・カテゴリ・キーワードの部分一致（例: "database", "queue", "react"）。指定すると Octicons 全件からも探す',
     ),
-  category: z.string().optional().describe('カテゴリ名で絞り込む（例: "AI", "GitHub", "汎用"）'),
+  category: z
+    .string()
+    .optional()
+    .describe('カテゴリ名で絞り込む（例: "AI", "GitHub", "汎用"）'),
   family: z
     .enum(["cloudflare", "octicons", "simple-icons", "generic"])
     .optional()

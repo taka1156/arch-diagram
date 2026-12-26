@@ -12,7 +12,8 @@ import { toString } from "mdast-util-to-string";
  * コメントだけの HTML は、表示されないので中身に数えない
  * @param {RootContent} node
  */
-const isComment = (node) => node.type === "html" && /^\s*(<!--[\s\S]*?-->\s*)+$/.test(node.value);
+const isComment = (node) =>
+  node.type === "html" && /^\s*(<!--[\s\S]*?-->\s*)+$/.test(node.value);
 
 /**
  * 見出しごとに、次の同じ階層以上の見出しまでを中身として返す（下の階層の見出しも中身に含む）
@@ -25,8 +26,12 @@ export function sectionsOf(tree) {
   tree.children.forEach((node, i) => {
     if (node.type !== "heading") return;
     const rest = tree.children.slice(i + 1);
-    const end = rest.findIndex((n) => n.type === "heading" && n.depth <= node.depth);
-    const content = (end === -1 ? rest : rest.slice(0, end)).filter((n) => !isComment(n));
+    const end = rest.findIndex(
+      (n) => n.type === "heading" && n.depth <= node.depth,
+    );
+    const content = (end === -1 ? rest : rest.slice(0, end)).filter(
+      (n) => !isComment(n),
+    );
     sections.push({ title: toString(node).trim(), heading: node, content });
   });
   return sections;

@@ -32,7 +32,9 @@ export function toMermaid(doc: DiagramDoc): string {
   }
   const out = ["flowchart LR"];
   const walk = (pid: string, depth: number) => {
-    for (const n of (kids.get(pid) || []).sort((a, b) => a.x - b.x || a.y - b.y)) {
+    for (const n of (kids.get(pid) || []).sort(
+      (a, b) => a.x - b.x || a.y - b.y,
+    )) {
       const pad = "    ".repeat(depth);
       if (n.type === "frame") {
         out.push(`${pad}subgraph ${nid(n.id)}[${q(n.label || "グループ")}]`);
@@ -59,7 +61,9 @@ export function toMermaid(doc: DiagramDoc): string {
           : dashed
             ? "-.->"
             : "-->";
-    out.push(`    ${nid(e.from)} ${op}${e.label ? "|" + q(e.label) + "|" : ""} ${nid(e.to)}`);
+    out.push(
+      `    ${nid(e.from)} ${op}${e.label ? "|" + q(e.label) + "|" : ""} ${nid(e.to)}`,
+    );
   }
   return out.join("\n") + "\n";
 }

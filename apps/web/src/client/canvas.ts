@@ -2,8 +2,6 @@
 // ここだけは要素を直接書き換える（CanvasView が要素を渡す）
 import * as C from "@arch-diagram/diagram-core";
 import type { DiagramNode } from "@arch-diagram/diagram-core";
-import { iconUrl } from "./icons";
-import { S } from "./state";
 import {
   addEdge,
   edgeById,
@@ -17,6 +15,8 @@ import {
   focusLabel,
   closeExportMenu,
 } from "./actions";
+import { iconUrl } from "./icons";
+import { S } from "./state";
 import { toast } from "./util";
 
 const GRID = C.GRID;
@@ -34,10 +34,14 @@ export interface CanvasEls {
 let els: CanvasEls | null = null;
 
 /* ---------- 座標 ---------- */
-const svgRect = (): DOMRect => (els ? els.svg.getBoundingClientRect() : new DOMRect());
+const svgRect = (): DOMRect =>
+  els ? els.svg.getBoundingClientRect() : new DOMRect();
 export function toWorld(cx: number, cy: number): { x: number; y: number } {
   const r = svgRect();
-  return { x: (cx - r.left - S.view.x) / S.view.k, y: (cy - r.top - S.view.y) / S.view.k };
+  return {
+    x: (cx - r.left - S.view.x) / S.view.k,
+    y: (cy - r.top - S.view.y) / S.view.k,
+  };
 }
 export function centerWorld(): { x: number; y: number } {
   const r = svgRect();
@@ -67,7 +71,10 @@ export function renderDefs(): void {
 }
 export function applyView(): void {
   if (!els) return;
-  els.viewport.setAttribute("transform", `translate(${S.view.x} ${S.view.y}) scale(${S.view.k})`);
+  els.viewport.setAttribute(
+    "transform",
+    `translate(${S.view.x} ${S.view.y}) scale(${S.view.k})`,
+  );
   renderDefs();
   save();
 }
@@ -116,7 +123,11 @@ export function fitView(): void {
   }
   const pad = 48;
   S.view.k = clampK(
-    Math.min(1.4, (r.width - pad * 2) / Math.max(b.w, 1), (r.height - pad * 2) / Math.max(b.h, 1)),
+    Math.min(
+      1.4,
+      (r.width - pad * 2) / Math.max(b.w, 1),
+      (r.height - pad * 2) / Math.max(b.h, 1),
+    ),
   );
   S.view.x = r.width / 2 - (b.x + b.w / 2) * S.view.k;
   S.view.y = r.height / 2 - (b.y + b.h / 2) * S.view.k;
@@ -127,9 +138,23 @@ export function fitView(): void {
 type Point = { x: number; y: number };
 type Act =
   | { type: "pinch"; d0: number; k0: number; w: Point }
-  | { type: "pan"; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | {
+      type: "pan";
+      sx: number;
+      sy: number;
+      ox: number;
+      oy: number;
+      moved: boolean;
+    }
   | { type: "connect"; from: string }
-  | { type: "resize"; id: string; start: Point; ow: number; oh: number; moved: boolean }
+  | {
+      type: "resize";
+      id: string;
+      start: Point;
+      ow: number;
+      oh: number;
+      moved: boolean;
+    }
   | {
       type: "move";
       id: string;
@@ -143,7 +168,8 @@ type Act =
 
 const pointers = new Map<number, Point>();
 let act: Act | null = null;
-const nodesInFrame = (f: C.FrameNode): DiagramNode[] => C.nodesInFrame(S.doc, f);
+const nodesInFrame = (f: C.FrameNode): DiagramNode[] =>
+  C.nodesInFrame(S.doc, f);
 /** 枠なら中のノードも一緒に動かす */
 export const moveGroup = (n: DiagramNode): DiagramNode[] =>
   n.type === "frame" ? [n, ...nodesInFrame(n)] : [n];
@@ -186,10 +212,18 @@ function onPointerDown(ev: PointerEvent): void {
   const t = ev.target as Element,
     w = toWorld(ev.clientX, ev.clientY);
   if (ev.button === 1) {
-    act = { type: "pan", sx: ev.clientX, sy: ev.clientY, ox: S.view.x, oy: S.view.y, moved: true };
+    act = {
+      type: "pan",
+      sx: ev.clientX,
+      sy: ev.clientY,
+      ox: S.view.x,
+      oy: S.view.y,
+      moved: true,
+    };
     return;
   }
-  const handleNode = S.sel && t.closest("[data-handle]") ? nodeById(S.sel.id) : undefined;
+  const handleNode =
+    S.sel && t.closest("[data-handle]") ? nodeById(S.sel.id) : undefined;
   if (handleNode) {
     act = { type: "connect", from: handleNode.id };
     S.tmpLine = { x1: handleNode.x, y1: handleNode.y, x2: w.x, y2: w.y };
@@ -197,9 +231,18 @@ function onPointerDown(ev: PointerEvent): void {
     return;
   }
   const rz = t.closest("[data-resize]");
-  const rzNode = rz ? nodeById(rz.closest<SVGGElement>(".frame")?.dataset.id ?? "") : undefined;
+  const rzNode = rz
+    ? nodeById(rz.closest<SVGGElement>(".frame")?.dataset.id ?? "")
+    : undefined;
   if (rzNode && rzNode.type === "frame") {
-    act = { type: "resize", id: rzNode.id, start: w, ow: rzNode.w, oh: rzNode.h, moved: false };
+    act = {
+      type: "resize",
+      id: rzNode.id,
+      start: w,
+      ow: rzNode.w,
+      oh: rzNode.h,
+      moved: false,
+    };
     return;
   }
   const ng = t.closest<SVGGElement>(".node, .frame");
@@ -226,7 +269,14 @@ function onPointerDown(ev: PointerEvent): void {
     act = { type: "tap", wasSel };
     return;
   }
-  act = { type: "pan", sx: ev.clientX, sy: ev.clientY, ox: S.view.x, oy: S.view.y, moved: false };
+  act = {
+    type: "pan",
+    sx: ev.clientX,
+    sy: ev.clientY,
+    ox: S.view.x,
+    oy: S.view.y,
+    moved: false,
+  };
 }
 
 function onPointerMove(ev: PointerEvent): void {
@@ -348,14 +398,21 @@ function onPointerEnd(ev: PointerEvent): void {
 function onDblClick(ev: MouseEvent): void {
   const g = (ev.target as Element).closest<SVGGElement>(".node, .frame, .edge");
   if (!g || !g.dataset.id) return;
-  select({ kind: g.classList.contains("edge") ? "edge" : "node", id: g.dataset.id });
+  select({
+    kind: g.classList.contains("edge") ? "edge" : "node",
+    id: g.dataset.id,
+  });
   focusLabel();
 }
 
 function onWheel(ev: WheelEvent): void {
   ev.preventDefault();
   if (ev.ctrlKey || ev.metaKey)
-    zoomAt(Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0025)), ev.clientX, ev.clientY);
+    zoomAt(
+      Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0025)),
+      ev.clientX,
+      ev.clientY,
+    );
   else {
     const m = ev.deltaMode ? 16 : 1;
     S.view.x -= ev.deltaX * m;

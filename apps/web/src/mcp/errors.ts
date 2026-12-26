@@ -1,6 +1,6 @@
+import type { Issue } from "@arch-diagram/diagram-core";
 // core の検証結果・エラーを MCP のツール結果に変換する
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import type { Issue } from "@arch-diagram/diagram-core";
 
 /** AI に返すエラー1件（キーは snake_case で安定させる） */
 export interface ToolIssue {
@@ -22,11 +22,17 @@ export const toToolIssue = (i: Issue): ToolIssue => ({
 });
 
 /** JSON を本文にしたツール結果 */
-export const jsonResult = (value: unknown, isError = false): CallToolResult => ({
+export const jsonResult = (
+  value: unknown,
+  isError = false,
+): CallToolResult => ({
   content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
   ...(isError ? { isError: true } : {}),
 });
 
 /** 1件のエラー（ツールの使い方の誤りなど） */
 export const errorResult = (code: string, message: string): CallToolResult =>
-  jsonResult({ ok: false, errors: [{ code, kind: "structure", path: "$", message }] }, true);
+  jsonResult(
+    { ok: false, errors: [{ code, kind: "structure", path: "$", message }] },
+    true,
+  );

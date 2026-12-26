@@ -1,5 +1,9 @@
 // draw.io（.drawio）とアイコンライブラリ（.xml）の XML 組み立て（既存の exportDrawio / exportLibrary を移植）
-import { ICONS, OCTICONS_ALL_CATEGORY, type IconEntry } from "../catalog/catalog";
+import {
+  ICONS,
+  OCTICONS_ALL_CATEGORY,
+  type IconEntry,
+} from "../catalog/catalog";
 import { creditLine, creditsFor } from "../catalog/credits";
 import {
   DEFAULT_SETTINGS,
@@ -8,7 +12,12 @@ import {
   type DiagramSettings,
 } from "../diagram/schema";
 import { bounds, iconScale, nodeBox, sortedFrames } from "../render/geometry";
-import { coloredIconSvg, esc, iconOrFallback, usedIconIds } from "../render/svg";
+import {
+  coloredIconSvg,
+  esc,
+  iconOrFallback,
+  usedIconIds,
+} from "../render/svg";
 import { base64Utf8 } from "../util/base64";
 
 const xmlAttr = (s: unknown): string =>
@@ -18,7 +27,8 @@ const xmlAttr = (s: unknown): string =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\n/g, "&#10;");
-const htmlLabel = (s: string | undefined): string => esc(s || "").replace(/\n/g, "<br>");
+const htmlLabel = (s: string | undefined): string =>
+  esc(s || "").replace(/\n/g, "<br>");
 
 export interface DrawioOptions {
   settings?: Partial<DiagramSettings>;
@@ -49,7 +59,9 @@ export function buildDrawio(doc: DiagramDoc, opts: DrawioOptions): string {
       continue;
     }
     const id = iconOrFallback(n.icon).id;
-    const img = "data:image/svg+xml," + base64Utf8(coloredIconSvg(id, opts.dataOf(id), st));
+    const img =
+      "data:image/svg+xml," +
+      base64Utf8(coloredIconSvg(id, opts.dataOf(id), st));
     const style = `shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=none;fontSize=12;fontColor=#1f2328;image=${img};`;
     const k = iconScale(n);
     cells.push(
@@ -91,7 +103,9 @@ export function buildDrawioLibrary(opts: DrawioOptions): string {
     .sort((a, b) => libraryRank(a.ic) - libraryRank(b.ic) || a.i - b.i)
     .map((x) => x.ic);
   const items = ordered.map((ic) => ({
-    data: "data:image/svg+xml;base64," + base64Utf8(coloredIconSvg(ic.id, opts.dataOf(ic.id), st)),
+    data:
+      "data:image/svg+xml;base64," +
+      base64Utf8(coloredIconSvg(ic.id, opts.dataOf(ic.id), st)),
     w: 48,
     h: 48,
     title: ic.label,

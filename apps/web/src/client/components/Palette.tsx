@@ -1,6 +1,13 @@
 import { memo } from "hono/jsx";
 import { addIconNode } from "../actions";
-import { ICONS, OCT_CAT, OCT_IDS, PAL_GROUPS, brandScreen, iconUrl } from "../icons";
+import {
+  ICONS,
+  OCT_CAT,
+  OCT_IDS,
+  PAL_GROUPS,
+  brandScreen,
+  iconUrl,
+} from "../icons";
 import { onPalettePointerDown } from "../palette-drag";
 import { showTab } from "../shell";
 import { S, notify, useVersion } from "../state";
@@ -15,17 +22,34 @@ const GROUPS = PAL_GROUPS.map(([cat, items]) => ({
   cat,
   items: items.map(([id, label]) => toItem(id, label, cat)),
 }));
-const OCT_ITEMS = OCT_IDS.map((id) => toItem(id, ICONS[id]?.label ?? id, "octicons"));
+const OCT_ITEMS = OCT_IDS.map((id) =>
+  toItem(id, ICONS[id]?.label ?? id, "octicons"),
+);
 
 function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
   const ic = ICONS[item.id];
   if (!ic) return null;
   const cls =
-    ic.group === "cf" ? "" : ic.group === "brand" ? " brand" : ic.logo ? " logo" : " " + ic.group;
+    ic.group === "cf"
+      ? ""
+      : ic.group === "brand"
+        ? " brand"
+        : ic.logo
+          ? " logo"
+          : " " + ic.group;
   const bg = ic.group === "brand" ? `;background-color:${brandScreen(ic)}` : "";
   return (
-    <button type="button" class="pal-item" data-icon={item.id} title={item.label} hidden={hidden}>
-      <span class={"pi" + cls} style={`--src:url('${iconUrl(item.id)}')${bg}`}></span>
+    <button
+      type="button"
+      class="pal-item"
+      data-icon={item.id}
+      title={item.label}
+      hidden={hidden}
+    >
+      <span
+        class={"pi" + cls}
+        style={`--src:url('${iconUrl(item.id)}')${bg}`}
+      ></span>
       <span>{item.label}</span>
     </button>
   );

@@ -1,7 +1,7 @@
 // 作例（座標あり）。全作例が validate を通ることはテストで保証する
 import type { DiagramFile } from "../diagram/schema";
-import cloudflareBasic from "./cloudflare-basic.json" with { type: "json" };
 import ciDeployWorkers from "./ci-deploy-workers.json" with { type: "json" };
+import cloudflareBasic from "./cloudflare-basic.json" with { type: "json" };
 
 export interface Example {
   id: string;
@@ -27,4 +27,5 @@ export const EXAMPLES: readonly Example[] = [
   },
 ];
 
-export const getExample = (id: string): Example | undefined => EXAMPLES.find((x) => x.id === id);
+export const getExample = (id: string): Example | undefined =>
+  EXAMPLES.find((x) => x.id === id);
