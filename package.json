@@ -10,16 +10,17 @@
     "fmt": "vp fmt",
     "typecheck": "vp run -r typecheck",
     "lint:adr": "remark docs/adr --frail --quiet && madr-lint",
-    "check": "vp run lint && vp fmt --check && vp run typecheck && vp test run"
+    "check": "vp check && vp run typecheck && vp test run",
+    "prepare": "vp config --no-agent"
   },
   "devDependencies": {
     "@taka1156/remark-preset-lint-adr": "workspace:*",
-    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/coverage-v8": "catalog:",
     "happy-dom": "21.0.4",
     "madr-lint": "0.6.2",
     "remark-cli": "12.0.1",
     "typescript": "^7.0.2",
-    "vite-plus": "^1.11.0"
+    "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@12.29.0"
 }

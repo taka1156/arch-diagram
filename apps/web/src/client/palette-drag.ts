@@ -1,6 +1,6 @@
 // パレットからのドラッグ・フリック・タップ。指を離す位置はパレットの外なので、window で受ける
-import { addIconNode } from './actions';
-import { toWorld } from './canvas';
+import { addIconNode } from "./actions";
+import { toWorld } from "./canvas";
 
 type Drag = {
   id: string;
@@ -13,15 +13,20 @@ type Drag = {
 };
 let palDrag: Drag | null = null;
 
-const ghost = (): HTMLElement | null => document.getElementById('ghost');
+const ghost = (): HTMLElement | null => document.getElementById("ghost");
 function overCanvas(x: number, y: number): boolean {
   const el = document.elementFromPoint(x, y);
-  return !!(el && el.closest('#canvasWrap') && !el.closest('.zoomBox') && !el.closest('#inspector'));
+  return !!(
+    el &&
+    el.closest("#canvasWrap") &&
+    !el.closest(".zoomBox") &&
+    !el.closest("#inspector")
+  );
 }
 
 export function onPalettePointerDown(ev: PointerEvent): void {
-  const it = (ev.target as Element).closest<HTMLElement>('.pal-item');
-  if (!it || !it.dataset.icon || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
+  if (!it || !it.dataset.icon || (ev.pointerType === "mouse" && ev.button !== 0)) return;
   palDrag = {
     id: it.dataset.icon,
     el: it,
@@ -46,16 +51,16 @@ function onMove(ev: PointerEvent): void {
       // 取れなくてもドラッグは続ける
     }
     // ドラッグ中だけの一時的な表示なので、部品にせず直接置く
-    const g = document.createElement('div');
-    g.id = 'ghost';
-    g.innerHTML = palDrag.el.querySelector('.pi')?.outerHTML ?? '';
+    const g = document.createElement("div");
+    g.id = "ghost";
+    g.innerHTML = palDrag.el.querySelector(".pi")?.outerHTML ?? "";
     document.body.appendChild(g);
   }
   if (palDrag.moved) {
     const g = ghost();
     if (g) {
-      g.style.left = ev.clientX + 'px';
-      g.style.top = ev.clientY + 'px';
+      g.style.left = ev.clientX + "px";
+      g.style.top = ev.clientY + "px";
     }
   }
 }
@@ -83,7 +88,7 @@ function endDrag(ev: PointerEvent, cancelled: boolean): void {
 }
 
 export function installPaletteDrag(signal: AbortSignal): void {
-  window.addEventListener('pointermove', onMove, { signal });
-  window.addEventListener('pointerup', (ev) => endDrag(ev, false), { signal });
-  window.addEventListener('pointercancel', (ev) => endDrag(ev, true), { signal });
+  window.addEventListener("pointermove", onMove, { signal });
+  window.addEventListener("pointerup", (ev) => endDrag(ev, false), { signal });
+  window.addEventListener("pointercancel", (ev) => endDrag(ev, true), { signal });
 }

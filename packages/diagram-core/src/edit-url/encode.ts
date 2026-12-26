@@ -1,9 +1,9 @@
 // 編集URLのハッシュに入れる文字列を作る（オリジン・URL の組み立ては呼び出し側）
-import { compressToEncodedURIComponent } from 'lz-string';
-import type { DiagramFile } from '../diagram/schema';
+import { compressToEncodedURIComponent } from "lz-string";
+import type { DiagramFile } from "../diagram/schema";
 
 /** ハッシュのキー。既存の #about と衝突しないように `d=` を付ける */
-export const EDIT_HASH_KEY = 'd';
+export const EDIT_HASH_KEY = "d";
 /** 編集URL全体の長さの上限（暫定値。実測で見直す） */
 export const MAX_EDIT_URL_LENGTH = 8000;
 /** オリジンとパス（https://example.com/#d=）に見込む長さ */

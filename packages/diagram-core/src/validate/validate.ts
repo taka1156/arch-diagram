@@ -6,9 +6,9 @@ import {
   type DiagramFile,
   type DiagramNode,
   type FrameNode,
-} from '../diagram/schema';
-import { EDIT_URL_PREFIX_ALLOWANCE, MAX_EDIT_URL_LENGTH, encodeDiagram } from '../edit-url/encode';
-import { issue, show, type Issue } from './messages';
+} from "../diagram/schema";
+import { EDIT_URL_PREFIX_ALLOWANCE, MAX_EDIT_URL_LENGTH, encodeDiagram } from "../edit-url/encode";
+import { issue, show, type Issue } from "./messages";
 import {
   checkEdge,
   checkEdgeLabels,
@@ -23,7 +23,7 @@ import {
   checkSettings,
   checkSpacing,
   placedOf,
-} from './rules';
+} from "./rules";
 
 export interface ValidateOptions {
   /** レイアウトのルール（グリッド・間隔・余白・URL長）も見る（既定 true） */
@@ -43,63 +43,79 @@ export interface ValidationResult {
   usable: DiagramFile | null;
 }
 
-const ROOT_KEYS = ['app', 'v', 'doc', 'settings', 'view'];
+const ROOT_KEYS = ["app", "v", "doc", "settings", "view"];
 const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+  typeof v === "object" && v !== null && !Array.isArray(v);
 
 const SHAPE_HINT =
   '{ "v": 1, "doc": { "nodes": [...], "edges": [...] } } の形にしてください（get_examples の作例を参照）。';
 
 export function validate(input: unknown, opts: ValidateOptions = {}): ValidationResult {
   const issues: Issue[] = [];
-  const fail = (it: Issue): ValidationResult => ({ ok: false, issues: [...issues, it], usable: null });
+  const fail = (it: Issue): ValidationResult => ({
+    ok: false,
+    issues: [...issues, it],
+    usable: null,
+  });
 
-  if (typeof input === 'string') {
+  if (typeof input === "string") {
     try {
       input = JSON.parse(input);
     } catch (e) {
       return fail(
-        issue('JSON_PARSE_ERROR', '$', `JSON として読めません（${(e as Error).message}）。${SHAPE_HINT}`),
+        issue(
+          "JSON_PARSE_ERROR",
+          "$",
+          `JSON として読めません（${(e as Error).message}）。${SHAPE_HINT}`,
+        ),
       );
     }
   }
   if (!isObj(input))
     return fail(
-      issue('ROOT_INVALID', '$', `図がオブジェクトではありません（値: ${show(input)}）。${SHAPE_HINT}`),
+      issue(
+        "ROOT_INVALID",
+        "$",
+        `図がオブジェクトではありません（値: ${show(input)}）。${SHAPE_HINT}`,
+      ),
     );
-  if (!('doc' in input)) {
+  if (!("doc" in input)) {
     const bare = Array.isArray(input.nodes) || Array.isArray(input.edges);
     return fail(
       issue(
-        'ROOT_INVALID',
-        '$.doc',
-        bare ? `nodes / edges を doc の中に入れてください。${SHAPE_HINT}` : `doc がありません。${SHAPE_HINT}`,
+        "ROOT_INVALID",
+        "$.doc",
+        bare
+          ? `nodes / edges を doc の中に入れてください。${SHAPE_HINT}`
+          : `doc がありません。${SHAPE_HINT}`,
       ),
     );
   }
   if (input.v !== SCHEMA_VERSION)
     return fail(
       issue(
-        'VERSION_UNSUPPORTED',
-        '$.v',
+        "VERSION_UNSUPPORTED",
+        "$.v",
         `スキーマ版 v が ${show(input.v)} です。対応しているのは v: ${SCHEMA_VERSION} だけです。"v": ${SCHEMA_VERSION} にしてください。`,
       ),
     );
   if (input.app !== undefined && input.app !== APP_ID)
     issues.push(
       issue(
-        'FIELD_INVALID',
-        '$.app',
+        "FIELD_INVALID",
+        "$.app",
         `app は "${APP_ID}" にするか、省略してください（値: ${show(input.app)}）。`,
       ),
     );
   if (input.settings !== undefined && !isObj(input.settings))
-    issues.push(issue('FIELD_INVALID', '$.settings', `settings はオブジェクトにするか、省略してください。`));
+    issues.push(
+      issue("FIELD_INVALID", "$.settings", `settings はオブジェクトにするか、省略してください。`),
+    );
   for (const k of Object.keys(input))
     if (!ROOT_KEYS.includes(k))
       issues.push(
         issue(
-          'FIELD_UNKNOWN',
+          "FIELD_UNKNOWN",
           `$.${k}`,
           `図のいちばん外側に使えない項目 ${show(k)} があります。使えるのは v, doc（と app, settings）です。消してください。`,
         ),
@@ -107,28 +123,28 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
 
   const doc = input.doc;
   if (!isObj(doc))
-    return fail(issue('ROOT_INVALID', '$.doc', `doc がオブジェクトではありません。${SHAPE_HINT}`));
+    return fail(issue("ROOT_INVALID", "$.doc", `doc がオブジェクトではありません。${SHAPE_HINT}`));
   if (!Array.isArray(doc.nodes))
     return fail(
       issue(
-        doc.nodes === undefined ? 'FIELD_MISSING' : 'FIELD_INVALID',
-        'doc.nodes',
+        doc.nodes === undefined ? "FIELD_MISSING" : "FIELD_INVALID",
+        "doc.nodes",
         `doc.nodes はノードの配列にしてください。${SHAPE_HINT}`,
       ),
     );
   if (!Array.isArray(doc.edges))
     return fail(
       issue(
-        doc.edges === undefined ? 'FIELD_MISSING' : 'FIELD_INVALID',
-        'doc.edges',
+        doc.edges === undefined ? "FIELD_MISSING" : "FIELD_INVALID",
+        "doc.edges",
         `doc.edges はエッジの配列にしてください（線が無ければ []）。${SHAPE_HINT}`,
       ),
     );
   for (const k of Object.keys(doc))
-    if (k !== 'nodes' && k !== 'edges')
+    if (k !== "nodes" && k !== "edges")
       issues.push(
         issue(
-          'FIELD_UNKNOWN',
+          "FIELD_UNKNOWN",
           `doc.${k}`,
           `doc に使えない項目 ${show(k)} があります。doc には nodes と edges だけを入れてください。`,
         ),
@@ -150,7 +166,7 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
   const kept = new Set(nodes.map((x) => x.n.id));
   const brokenIds = new Set(
     (doc.nodes as unknown[])
-      .map((raw) => (isObj(raw) && typeof raw.id === 'string' ? raw.id : ''))
+      .map((raw) => (isObj(raw) && typeof raw.id === "string" ? raw.id : ""))
       .filter((id) => id && !kept.has(id)),
   );
   const edges = checkEndpoints(
@@ -168,7 +184,7 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
 
   // --- レイアウト（構造が正しい要素だけ）
   if (opts.layout !== false) {
-    const frames = nodes.filter((x): x is { n: FrameNode; i: number } => x.n.type === 'frame');
+    const frames = nodes.filter((x): x is { n: FrameNode; i: number } => x.n.type === "frame");
     const placed = placedOf(nodes);
     checkGrid(nodes, issues);
     checkFrameSize(nodes, issues);
@@ -177,14 +193,14 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
     checkFrameOverlaps(frames, issues);
     checkFrameLabels(placed, frames, issues);
     checkEdgeLabels(usable.doc.nodes, placed, edges, issues);
-    if (!issues.some((x) => x.kind === 'structure')) {
+    if (!issues.some((x) => x.kind === "structure")) {
       const max = opts.maxEditUrlLength ?? MAX_EDIT_URL_LENGTH;
       const len = EDIT_URL_PREFIX_ALLOWANCE + 3 + encodeDiagram(usable).length;
       if (len > max)
         issues.push(
           issue(
-            'EDIT_URL_TOO_LONG',
-            '$',
+            "EDIT_URL_TOO_LONG",
+            "$",
             `図が大きすぎて編集URLに入りません（約 ${len} 文字、上限 ${max} 文字）。ノード・エッジ・ラベルを減らすか、図を分けてください。`,
           ),
         );
@@ -195,4 +211,4 @@ export function validate(input: unknown, opts: ValidateOptions = {}): Validation
 
 /** 構造の問題があるか（エディターが「読み込めない要素がある」と伝えるのに使う） */
 export const hasStructureIssues = (r: ValidationResult): boolean =>
-  r.issues.some((x) => x.kind === 'structure');
+  r.issues.some((x) => x.kind === "structure");

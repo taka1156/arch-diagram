@@ -1,9 +1,9 @@
 // アイコン（メタデータは core のカタログ。画像は npm パッケージと public/icons/ の無加工のファイル）
-import * as C from '@arch-diagram/diagram-core';
-import { ICON_URLS } from 'virtual:icon-assets';
-import { S } from './state';
+import * as C from "@arch-diagram/diagram-core";
+import { ICON_URLS } from "virtual:icon-assets";
+import { S } from "./state";
 
-export type IconGroup = 'cf' | 'gh' | 'brand' | 'gen';
+export type IconGroup = "cf" | "gh" | "brand" | "gen";
 export interface EditorIcon {
   id: string;
   label: string;
@@ -20,31 +20,31 @@ export interface EditorIcon {
 /** カタログの file → 配信 URL（virtual:icon-assets が作る） */
 const fileUrl = (file: string | undefined): string => {
   const u = file ? ICON_URLS[file] : undefined;
-  if (!u) throw new Error('アイコンの URL がありません: ' + file);
+  if (!u) throw new Error("アイコンの URL がありません: " + file);
   return u;
 };
 const fileOf = (id: string): string | undefined => C.getIcon(id)?.file;
 
 /** 読み込み確認に使う、各素材の代表のアイコン */
 export const PROBES = [
-  fileUrl(fileOf('workers')),
-  fileUrl(fileOf('gh-github')),
-  fileUrl(fileOf('si-react')),
+  fileUrl(fileOf("workers")),
+  fileUrl(fileOf("gh-github")),
+  fileUrl(fileOf("si-react")),
 ] as const;
 
 export const OCT_CAT = C.OCTICONS_ALL_CATEGORY;
 const GROUP_OF: Record<C.IconFamily, IconGroup> = {
-  cloudflare: 'cf',
-  octicons: 'gh',
-  'simple-icons': 'brand',
-  generic: 'gen',
+  cloudflare: "cf",
+  octicons: "gh",
+  "simple-icons": "brand",
+  generic: "gen",
 };
 export const ICONS: Record<string, EditorIcon> = {};
 /** [カテゴリ, [[id, label], ...]]（カタログの並び順のまま。Octicons のすべては OCT_IDS） */
 export const PAL_GROUPS: [string, [string, string][]][] = [];
 export const OCT_IDS: string[] = [];
 for (const ic of C.ICONS) {
-  const generic = ic.family === 'generic';
+  const generic = ic.family === "generic";
   ICONS[ic.id] = {
     id: ic.id,
     label: ic.label,
@@ -69,8 +69,8 @@ for (const ic of C.ICONS) {
 export const iconOf = (id: string): EditorIcon | undefined => ICONS[id];
 export const iconUrl = (id: string): string => {
   const ic = ICONS[id];
-  if (!ic) return '';
-  return ic.generic ? C.svgDataUri(ic.svg ?? '') : (ic.url ?? '');
+  if (!ic) return "";
+  return ic.generic ? C.svgDataUri(ic.svg ?? "") : (ic.url ?? "");
 };
 
 // 書き出し用：アイコンを data: URI にする（同じサイトから fetch。ファイルを直接開いた場合は失敗する）
@@ -79,10 +79,10 @@ async function iconData(id: string): Promise<string> {
   const cached = dataCache[id];
   if (cached) return cached;
   const ic = ICONS[id];
-  if (!ic) throw new Error('不明なアイコン: ' + id);
+  if (!ic) throw new Error("不明なアイコン: " + id);
   if (ic.generic) return (dataCache[id] = iconUrl(id));
-  const r = await fetch(ic.url ?? '');
-  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const r = await fetch(ic.url ?? "");
+  if (!r.ok) throw new Error("HTTP " + r.status);
   return (dataCache[id] = C.svgDataUri(await r.text()));
 }
 export async function loadAllIcons(ids: string[]): Promise<void> {
@@ -90,27 +90,27 @@ export async function loadAllIcons(ids: string[]): Promise<void> {
     await Promise.all([...new Set(ids)].map(iconData));
   } catch (e) {
     throw new Error(
-      location.protocol === 'file:'
-        ? 'アイコンを読み込めません。ファイルを直接開いている場合は、Web サーバー経由（公開ページなど）で開いてください'
-        : 'アイコンの読み込みに失敗しました（' + (e as Error).message + '）',
+      location.protocol === "file:"
+        ? "アイコンを読み込めません。ファイルを直接開いている場合は、Web サーバー経由（公開ページなど）で開いてください"
+        : "アイコンの読み込みに失敗しました（" + (e as Error).message + "）",
       { cause: e },
     );
   }
 }
-export const dataOf = (id: string): string => dataCache[id] ?? '';
+export const dataOf = (id: string): string => dataCache[id] ?? "";
 
 export const ghColorScreen = (): string =>
-  S.settings.ghColor === 'auto' ? 'var(--text)' : S.settings.ghColor;
+  S.settings.ghColor === "auto" ? "var(--text)" : S.settings.ghColor;
 // ブランドのロゴ：ほぼ黒のロゴはダーク表示で白にする。それ以外はブランドの色
 export const brandScreen = (ic: EditorIcon): string => {
-  const hex = ic.hex ?? '#000000';
-  return C.isDarkHex(hex) ? 'var(--logo)' : hex;
+  const hex = ic.hex ?? "#000000";
+  return C.isDarkHex(hex) ? "var(--logo)" : hex;
 };
 
 /** パレットの色（CSS 変数）を設定に合わせる */
 export function applyPaletteColors(): void {
   const st = document.documentElement.style;
-  st.setProperty('--cf-color', S.settings.iconColor);
-  st.setProperty('--gen-color', S.settings.genericColor);
-  st.setProperty('--gh-color', ghColorScreen());
+  st.setProperty("--cf-color", S.settings.iconColor);
+  st.setProperty("--gen-color", S.settings.genericColor);
+  st.setProperty("--gh-color", ghColorScreen());
 }

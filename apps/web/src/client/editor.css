@@ -26,7 +26,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #0d1117;
     --panel: #161b22;
@@ -45,7 +45,7 @@
   }
 }
 
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0d1117;
   --panel: #161b22;
@@ -75,7 +75,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, sans-serif;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", Meiryo,
+    sans-serif;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -152,8 +153,8 @@ button.on {
   outline-offset: 1px;
 }
 
-input[type='text'],
-input[type='search'],
+input[type="text"],
+input[type="search"],
 select,
 textarea {
   font: inherit;
@@ -185,7 +186,7 @@ textarea {
   border-bottom: 1px solid var(--border);
 }
 
-.tabs [role='tab'] {
+.tabs [role="tab"] {
   border: none;
   border-bottom: 2px solid transparent;
   border-radius: 0;
@@ -194,7 +195,7 @@ textarea {
   color: var(--muted);
 }
 
-.tabs [role='tab'][aria-selected='true'] {
+.tabs [role="tab"][aria-selected="true"] {
   color: var(--text);
   border-bottom-color: var(--accent);
   font-weight: 700;
@@ -286,8 +287,8 @@ textarea {
   grid-template-columns: 228px minmax(0, 1fr) 264px;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    'palette tools inspector'
-    'palette canvas inspector';
+    "palette tools inspector"
+    "palette canvas inspector";
 }
 
 #palette {
@@ -647,7 +648,7 @@ details.menu .menu-body hr {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-input[type='color'] {
+input[type="color"] {
   width: 30px;
   height: 26px;
   padding: 0;
@@ -886,9 +887,9 @@ ul.ops {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'tools'
-      'canvas'
-      'palette';
+      "tools"
+      "canvas"
+      "palette";
   }
 
   #palette {

@@ -1,15 +1,15 @@
 // diagram-core の公開入口（ここ以外から import しない）。ブラウザでも Worker でも動く
 
 // diagram
-export * from './diagram/schema';
-export { migrate } from './diagram/migrate';
+export * from "./diagram/schema";
+export { migrate } from "./diagram/migrate";
 export {
   normalizeDoc,
   normalizeEdge,
   normalizeFile,
   normalizeNode,
   type NormalizeOptions,
-} from './diagram/normalize';
+} from "./diagram/normalize";
 
 // validate
 export {
@@ -17,9 +17,9 @@ export {
   hasStructureIssues,
   type ValidateOptions,
   type ValidationResult,
-} from './validate/validate';
-export { ISSUE_CODES, type Issue, type IssueCode, type IssueKind } from './validate/messages';
-export { MIN_NODE_GAP, TEXT_MARGIN } from './validate/rules';
+} from "./validate/validate";
+export { ISSUE_CODES, type Issue, type IssueCode, type IssueKind } from "./validate/messages";
+export { MIN_NODE_GAP, TEXT_MARGIN } from "./validate/rules";
 
 // catalog
 export {
@@ -40,7 +40,7 @@ export {
   type IconFamily,
   type IconLicense,
   type TintGroup,
-} from './catalog/catalog';
+} from "./catalog/catalog";
 export {
   CF_ICON_SOURCE,
   CREDITS,
@@ -48,18 +48,18 @@ export {
   creditsFor,
   type Credit,
   type CreditKey,
-} from './catalog/credits';
+} from "./catalog/credits";
 
 // examples
-export { EXAMPLES, getExample, type Example } from './examples/index';
+export { EXAMPLES, getExample, type Example } from "./examples/index";
 
 // render
-export * from './render/geometry';
-export * from './render/svg';
+export * from "./render/geometry";
+export * from "./render/svg";
 
 // export
-export { buildDrawio, buildDrawioLibrary, type DrawioOptions } from './export/drawio';
-export { toMermaid } from './export/mermaid';
+export { buildDrawio, buildDrawioLibrary, type DrawioOptions } from "./export/drawio";
+export { toMermaid } from "./export/mermaid";
 
 // edit-url
 export {
@@ -68,8 +68,8 @@ export {
   MAX_EDIT_URL_LENGTH,
   editHash,
   encodeDiagram,
-} from './edit-url/encode';
-export { decodeDiagram, editPayloadFromHash } from './edit-url/decode';
+} from "./edit-url/encode";
+export { decodeDiagram, editPayloadFromHash } from "./edit-url/decode";
 
 // util
-export { base64Utf8, svgDataUri } from './util/base64';
+export { base64Utf8, svgDataUri } from "./util/base64";

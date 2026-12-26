@@ -15,16 +15,13 @@
         "terminal.integrated.defaultProfile.linux": "bash",
         "editor.formatOnSave": true,
         "files.insertFinalNewline": true,
-        "errorLens.enabledDiagnosticLevels": [
-          "error",
-          "warning"
-        ]
+        "errorLens.enabledDiagnosticLevels": ["error", "warning"]
       },
       "extensions": [
         "MS-CEINTL.vscode-language-pack-ja",
         "streetsidesoftware.code-spell-checker",
         "usernamehw.errorlens",
-        "oxc.oxc-vscode",
+        "VoidZero.vite-plus-extension-pack",
         "anthropic.claude-code"
       ]
     }

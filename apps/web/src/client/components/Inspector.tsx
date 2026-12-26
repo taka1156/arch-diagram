@@ -1,5 +1,10 @@
-import * as C from '@arch-diagram/diagram-core';
-import type { DiagramEdge, DiagramNode, DiagramSettings, FrameNode } from '@arch-diagram/diagram-core';
+import * as C from "@arch-diagram/diagram-core";
+import type {
+  DiagramEdge,
+  DiagramNode,
+  DiagramSettings,
+  FrameNode,
+} from "@arch-diagram/diagram-core";
 import {
   ICON_SIZE_OPTS,
   applyIconSizeToAll,
@@ -14,10 +19,10 @@ import {
   selectedNode,
   setInspectorClosed,
   snapshot,
-} from '../actions';
-import { renderScene } from '../canvas';
-import { iconOf } from '../icons';
-import { S, useVersion } from '../state';
+} from "../actions";
+import { renderScene } from "../canvas";
+import { iconOf } from "../icons";
+import { S, useVersion } from "../state";
 
 function Seg<T extends string>(props: {
   name: string;
@@ -28,7 +33,12 @@ function Seg<T extends string>(props: {
   return (
     <div class="seg" data-seg={props.name}>
       {props.opts.map(([v, l]) => (
-        <button type="button" data-v={v} class={props.cur === v ? 'on' : ''} onClick={() => props.onPick(v)}>
+        <button
+          type="button"
+          data-v={v}
+          class={props.cur === v ? "on" : ""}
+          onClick={() => props.onPick(v)}
+        >
           {l}
         </button>
       ))}
@@ -77,7 +87,13 @@ function FrameForm({ n }: { n: FrameNode }) {
     <>
       <div class="field">
         <label for="fLabel">見出し</label>
-        <input type="text" id="fLabel" value={n.label || ''} onFocus={snapshot} onInput={onLabelInput} />
+        <input
+          type="text"
+          id="fLabel"
+          value={n.label || ""}
+          onFocus={snapshot}
+          onInput={onLabelInput}
+        />
       </div>
       <div class="field">
         <span class="lbl">色</span>
@@ -85,13 +101,14 @@ function FrameForm({ n }: { n: FrameNode }) {
           {C.FRAME_COLORS.map((c) => (
             <button
               type="button"
-              class={'swatch' + (n.color === c ? ' on' : '')}
+              class={"swatch" + (n.color === c ? " on" : "")}
               data-color={c}
               style={`background:${c}`}
               title={c}
+              aria-label={`色 ${c}`}
               onClick={() =>
                 editNode((m) => {
-                  if (m.type === 'frame') m.color = c;
+                  if (m.type === "frame") m.color = c;
                 })
               }
             ></button>
@@ -106,10 +123,10 @@ function FrameForm({ n }: { n: FrameNode }) {
           onInput={(ev: Event) => {
             const on = checkedOf(ev);
             editNode((m) => {
-              if (m.type === 'frame') m.fill = on;
+              if (m.type === "frame") m.fill = on;
             }, false);
           }}
-        />{' '}
+        />{" "}
         薄く塗る
       </label>
       <p class="hint">
@@ -123,44 +140,44 @@ function FrameForm({ n }: { n: FrameNode }) {
 }
 
 function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
-  const isText = n.type === 'text';
+  const isText = n.type === "text";
   return (
     <>
       <div class="field">
-        <label for="fLabel">{isText ? 'テキスト' : 'ラベル'}（改行できます）</label>
+        <label for="fLabel">{isText ? "テキスト" : "ラベル"}（改行できます）</label>
         <textarea
           id="fLabel"
           rows={2}
-          value={n.label || ''}
+          value={n.label || ""}
           onFocus={snapshot}
           onInput={onLabelInput}
         ></textarea>
       </div>
       <div class="field">
-        <span class="lbl">{isText ? '文字の大きさ' : 'アイコンの大きさ'}</span>
+        <span class="lbl">{isText ? "文字の大きさ" : "アイコンの大きさ"}</span>
         {isText ? (
           <Seg
             name="size"
-            cur={n.size || 'm'}
+            cur={n.size || "m"}
             opts={[
-              ['s', '小'],
-              ['m', '中'],
-              ['l', '大'],
+              ["s", "小"],
+              ["m", "中"],
+              ["l", "大"],
             ]}
             onPick={(v) =>
               editNode((m) => {
-                if (m.type === 'text') m.size = v as C.TextSize;
+                if (m.type === "text") m.size = v as C.TextSize;
               })
             }
           />
         ) : (
           <Seg
             name="size"
-            cur={n.size || 'm'}
+            cur={n.size || "m"}
             opts={ICON_SIZE_OPTS}
             onPick={(v) =>
               editNode((m) => {
-                if (m.type === 'icon') m.size = v;
+                if (m.type === "icon") m.size = v;
               })
             }
           />
@@ -182,7 +199,7 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
 
 function EdgeForm({ e }: { e: DiagramEdge }) {
   const nm = (x: DiagramNode | undefined) =>
-    x ? (x.label || (x.type === 'icon' ? iconOf(x.icon)?.label : '') || '?').split('\n')[0] : '?';
+    x ? (x.label || (x.type === "icon" ? iconOf(x.icon)?.label : "") || "?").split("\n")[0] : "?";
   return (
     <>
       <p class="hint" style="margin:0 0 8px">
@@ -193,7 +210,7 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         <input
           type="text"
           id="fLabel"
-          value={e.label || ''}
+          value={e.label || ""}
           placeholder="例: HTTPS / Binding"
           onFocus={snapshot}
           onInput={onLabelInput}
@@ -203,10 +220,10 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         <span class="lbl">線</span>
         <Seg
           name="style"
-          cur={e.style ?? 'solid'}
+          cur={e.style ?? "solid"}
           opts={[
-            ['solid', '実線'],
-            ['dashed', '破線'],
+            ["solid", "実線"],
+            ["dashed", "破線"],
           ]}
           onPick={(v) => editEdge((x) => (x.style = v))}
         />
@@ -215,11 +232,11 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         <span class="lbl">矢印</span>
         <Seg
           name="arrow"
-          cur={e.arrow ?? 'end'}
+          cur={e.arrow ?? "end"}
           opts={[
-            ['end', '→'],
-            ['both', '↔'],
-            ['none', 'なし'],
+            ["end", "→"],
+            ["both", "↔"],
+            ["none", "なし"],
           ]}
           onPick={(v) => editEdge((x) => (x.arrow = v))}
         />
@@ -228,16 +245,20 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         <span class="lbl">経路</span>
         <Seg
           name="route"
-          cur={e.route || 'straight'}
+          cur={e.route || "straight"}
           opts={[
-            ['straight', '直線'],
-            ['elbow', 'カギ線'],
+            ["straight", "直線"],
+            ["elbow", "カギ線"],
           ]}
           onPick={(v) => editEdge((x) => (x.route = v))}
         />
       </div>
       <div class="row">
-        <button type="button" id="bFlip" onClick={() => editEdge((x) => ([x.from, x.to] = [x.to, x.from]))}>
+        <button
+          type="button"
+          id="bFlip"
+          onClick={() => editEdge((x) => ([x.from, x.to] = [x.to, x.from]))}
+        >
           向きを反転
         </button>
         <DelButton />
@@ -246,7 +267,7 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
   );
 }
 
-type ColorKey = 'iconColor' | 'genericColor' | 'ghColor';
+type ColorKey = "iconColor" | "genericColor" | "ghColor";
 function setColor(k: ColorKey, v: string): void {
   S.settings[k] = v;
   applySettings();
@@ -268,9 +289,10 @@ function Swatches({
       {colors.map((c) => (
         <button
           type="button"
-          class={'swatch' + (same(cur, c) ? ' on' : '')}
+          class={"swatch" + (same(cur, c) ? " on" : "")}
           style={`background:${c}`}
           title={c}
+          aria-label={`色 ${c}`}
           onClick={() => setColor(k, c)}
         ></button>
       ))}
@@ -284,7 +306,7 @@ function Swatches({
     </>
   );
 }
-function setFlag(k: keyof Pick<DiagramSettings, 'snap' | 'credit'>, v: boolean): void {
+function setFlag(k: keyof Pick<DiagramSettings, "snap" | "credit">, v: boolean): void {
   S.settings[k] = v;
   save();
 }
@@ -298,8 +320,8 @@ function SettingsForm() {
         <div class="swatches">
           <Swatches
             k="iconColor"
-            colors={['#F38020', '#1f2328', '#2563eb', '#8c959f']}
-            input={{ id: 'fIconColor', value: st.iconColor }}
+            colors={["#F38020", "#1f2328", "#2563eb", "#8c959f"]}
+            input={{ id: "fIconColor", value: st.iconColor }}
           />
         </div>
       </div>
@@ -308,8 +330,8 @@ function SettingsForm() {
         <div class="swatches">
           <Swatches
             k="genericColor"
-            colors={['#57606a', '#1f2328', '#2563eb', '#F38020']}
-            input={{ id: 'fGenColor', value: st.genericColor }}
+            colors={["#57606a", "#1f2328", "#2563eb", "#F38020"]}
+            input={{ id: "fGenColor", value: st.genericColor }}
           />
         </div>
       </div>
@@ -318,19 +340,21 @@ function SettingsForm() {
         <div class="swatches">
           <button
             type="button"
-            class={'swatch' + (st.ghColor === 'auto' ? ' on' : '')}
+            class={"swatch" + (st.ghColor === "auto" ? " on" : "")}
             style="background:linear-gradient(135deg,#1f2328 50%,#e6edf3 50%)"
             title="自動（文字色）"
-            onClick={() => setColor('ghColor', 'auto')}
+            aria-label="自動（文字色）"
+            onClick={() => setColor("ghColor", "auto")}
           ></button>
           <Swatches
             k="ghColor"
-            colors={['#57606a', '#2563eb', '#8250df']}
-            input={{ id: 'fGhColor', value: st.ghColor === 'auto' ? C.GH_AUTO_EXPORT : st.ghColor }}
+            colors={["#57606a", "#2563eb", "#8250df"]}
+            input={{ id: "fGhColor", value: st.ghColor === "auto" ? C.GH_AUTO_EXPORT : st.ghColor }}
           />
         </div>
         <span class="hint">
-          GitHub のロゴとフレームワーク・言語・AI などのロゴは色を変えません（黒のロゴはダーク表示では白）。
+          GitHub のロゴとフレームワーク・言語・AI
+          などのロゴは色を変えません（黒のロゴはダーク表示では白）。
         </span>
       </div>
       <div class="field">
@@ -338,7 +362,7 @@ function SettingsForm() {
         <div class="row">
           <Seg
             name="gsize"
-            cur={st.iconSize || 'm'}
+            cur={st.iconSize || "m"}
             opts={ICON_SIZE_OPTS}
             onPick={(v) => {
               snapshot();
@@ -362,8 +386,8 @@ function SettingsForm() {
           type="checkbox"
           id="fSnap"
           checked={st.snap}
-          onInput={(ev: Event) => setFlag('snap', checkedOf(ev))}
-        />{' '}
+          onInput={(ev: Event) => setFlag("snap", checkedOf(ev))}
+        />{" "}
         グリッドに吸着
       </label>
       <label class="check">
@@ -371,8 +395,8 @@ function SettingsForm() {
           type="checkbox"
           id="fCredit"
           checked={st.credit}
-          onInput={(ev: Event) => setFlag('credit', checkedOf(ev))}
-        />{' '}
+          onInput={(ev: Event) => setFlag("credit", checkedOf(ev))}
+        />{" "}
         書き出す図にアイコンの出典を入れる
       </label>
       <div class="field" style="margin-top:12px">
@@ -396,34 +420,39 @@ function SettingsForm() {
 
 /** ② プロパティ。選んだもの（枠・アイコン・テキスト・線）か、何も選んでいなければ全体設定 */
 export function Inspector() {
-  useVersion('inspector', 'panel');
+  useVersion("inspector", "panel");
   const n = selectedNode();
   const e = selectedEdge();
   let title: string;
   let body;
-  if (n && n.type === 'frame') {
-    title = '② 枠';
+  if (n && n.type === "frame") {
+    title = "② 枠";
     body = <FrameForm n={n} />;
   } else if (n) {
-    title = n.type === 'text' ? '② テキスト' : '② ' + (iconOf(n.icon)?.label ?? 'アイコン');
+    title = n.type === "text" ? "② テキスト" : "② " + (iconOf(n.icon)?.label ?? "アイコン");
     body = <NodeForm n={n} />;
   } else if (e) {
-    title = '② 線';
+    title = "② 線";
     body = <EdgeForm e={e} />;
   } else {
-    title = '② 設定';
+    title = "② 設定";
     body = <SettingsForm />;
   }
   return (
-    <aside id="inspector" aria-label="プロパティ" class={S.inspectorClosed ? 'closed' : undefined}>
+    <aside id="inspector" aria-label="プロパティ" class={S.inspectorClosed ? "closed" : undefined}>
       <div class="insp-head">
         <h2 id="inspTitle">{title}</h2>
-        <button id="btnInspClose" type="button" title="閉じる" onClick={() => setInspectorClosed(true)}>
+        <button
+          id="btnInspClose"
+          type="button"
+          title="閉じる"
+          onClick={() => setInspectorClosed(true)}
+        >
           ✕
         </button>
       </div>
       {/* 選ぶものが変わったら入力欄を作り直す（打ちかけの値を持ち越さない） */}
-      <div id="inspBody" key={S.sel ? S.sel.kind + ':' + S.sel.id : 'settings'}>
+      <div id="inspBody" key={S.sel ? S.sel.kind + ":" + S.sel.id : "settings"}>
         {body}
       </div>
     </aside>

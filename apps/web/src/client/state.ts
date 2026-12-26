@@ -1,21 +1,21 @@
 // エディターの状態。図・設定・表示位置などは1つのオブジェクトに持ち、変えた側が notify で知らせる。
 // キャンバスの中身（core が組み立てる SVG 文字列）は canvas.ts が直接差し込むので、ここでは通知しない
-import { useSyncExternalStore } from 'hono/jsx';
+import { useSyncExternalStore } from "hono/jsx";
 import {
   DEFAULT_SETTINGS,
   type DiagramDoc,
   type DiagramSettings,
   type Issue,
-} from '@arch-diagram/diagram-core';
+} from "@arch-diagram/diagram-core";
 
-export type Selection = { kind: 'node' | 'edge'; id: string };
+export type Selection = { kind: "node" | "edge"; id: string };
 export interface View {
   x: number;
   y: number;
   k: number;
 }
-export type Theme = 'auto' | 'light' | 'dark';
-export type Tab = 'editor' | 'about';
+export type Theme = "auto" | "light" | "dark";
+export type Tab = "editor" | "about";
 
 export const S = {
   doc: { nodes: [], edges: [] } as DiagramDoc,
@@ -29,26 +29,26 @@ export const S = {
   tmpLine: null as { x1: number; y1: number; x2: number; y2: number } | null,
   undoStack: [] as string[],
   redoStack: [] as string[],
-  theme: 'auto' as Theme,
-  tab: 'editor' as Tab,
+  theme: "auto" as Theme,
+  tab: "editor" as Tab,
   /** スマホ表示でプロパティ欄を閉じているか（PC では CSS が無視する） */
   inspectorClosed: true,
   issues: null as { title: string; list: Issue[] } | null,
-  toast: { msg: '', show: false },
-  palette: { query: '', moreOpen: false },
+  toast: { msg: "", show: false },
+  palette: { query: "", moreOpen: false },
 };
 
 /** 画面のどの部分が変わったか。部品は見たい種類だけを購読する */
 export type Kind =
-  | 'inspector'
-  | 'history'
-  | 'mode'
-  | 'issues'
-  | 'toast'
-  | 'tab'
-  | 'theme'
-  | 'panel'
-  | 'palette';
+  | "inspector"
+  | "history"
+  | "mode"
+  | "issues"
+  | "toast"
+  | "tab"
+  | "theme"
+  | "panel"
+  | "palette";
 
 const versions: Record<Kind, number> = {
   inspector: 0,
@@ -75,4 +75,4 @@ const subscribe = (l: () => void): (() => void) => {
 
 /** kinds のどれかが変わったら、呼んだ部品を描き直す */
 export const useVersion = (...kinds: Kind[]): string =>
-  useSyncExternalStore(subscribe, () => kinds.map((k) => versions[k]).join(','));
+  useSyncExternalStore(subscribe, () => kinds.map((k) => versions[k]).join(","));
