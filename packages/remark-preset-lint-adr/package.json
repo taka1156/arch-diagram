@@ -1,0 +1,30 @@
+{
+  "name": "@taka1156/remark-preset-lint-adr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "日本語のADR（MADRの構成）を検査する remark-lint のプリセットと、madr-lint の共通設定",
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./madr-lint": "./src/madr-lint.js"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "mdast-util-to-string": "4.0.0",
+    "remark-frontmatter": "5.0.0",
+    "remark-lint": "10.0.1",
+    "remark-lint-no-multiple-toplevel-headings": "4.0.1",
+    "remark-lint-unordered-list-marker-style": "4.0.1",
+    "unified-lint-rule": "3.0.1"
+  },
+  "devDependencies": {
+    "@types/mdast": "4.0.4",
+    "remark": "15.0.1",
+    "vfile": "6.0.3"
+  }
+}
