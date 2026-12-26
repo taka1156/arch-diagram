@@ -23,8 +23,8 @@ export const S = {
   pending: null as string | null,
   hoverId: null as string | null,
   tmpLine: null as { x1: number; y1: number; x2: number; y2: number } | null,
-  undoStack: [] as Array<string>,
-  redoStack: [] as Array<string>,
+  undoStack: [] as Array<DiagramDoc>,
+  redoStack: [] as Array<DiagramDoc>,
   theme: "auto" as Theme,
   tab: "editor" as Tab,
   /** スマホ表示でプロパティ欄を閉じているか（PC では CSS が無視する） */

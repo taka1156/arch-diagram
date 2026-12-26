@@ -21,6 +21,7 @@ import {
   snapshot,
 } from "../actions";
 import { renderScene } from "../canvas";
+import { isInput, isTextField } from "../dom";
 import { iconOf } from "../icons";
 import { S, useVersion } from "../state";
 
@@ -48,12 +49,10 @@ function Seg<T extends string>(props: {
 
 const valueOf = (ev: Event): string => {
   const t = ev.currentTarget;
-  return t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement
-    ? t.value
-    : "";
+  return isTextField(t) ? t.value : "";
 };
 const checkedOf = (ev: Event): boolean =>
-  ev.currentTarget instanceof HTMLInputElement && ev.currentTarget.checked;
+  isInput(ev.currentTarget) && ev.currentTarget.checked;
 
 /* ---------- 選んだものを変える（いま選んでいるものを、押した時点で引き直す） ---------- */
 const labelTarget = (): DiagramNode | DiagramEdge | undefined =>

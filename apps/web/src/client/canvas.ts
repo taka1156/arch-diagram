@@ -29,6 +29,7 @@ import {
   focusLabel,
   closeExportMenu,
 } from "./actions";
+import { isElement } from "./dom";
 import { iconUrl } from "./icons";
 import { S } from "./state";
 import { toast } from "./util";
@@ -239,7 +240,7 @@ function onPointerDown(ev: PointerEvent): void {
   if (pointers.size > 2) {
     return;
   }
-  if (!(ev.target instanceof Element)) {
+  if (!isElement(ev.target)) {
     return;
   }
   const t = ev.target,
@@ -462,10 +463,9 @@ function onPointerEnd(ev: PointerEvent): void {
 }
 
 function onDblClick(ev: MouseEvent): void {
-  const g =
-    ev.target instanceof Element
-      ? ev.target.closest<SVGGElement>(".node, .frame, .edge")
-      : null;
+  const g = isElement(ev.target)
+    ? ev.target.closest<SVGGElement>(".node, .frame, .edge")
+    : null;
   if (!g || !g.dataset.id) {
     return;
   }

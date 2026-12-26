@@ -87,7 +87,7 @@ describe("actions: 取り出し", () => {
 
 describe("actions: 元に戻す", () => {
   it("snapshot：直前と同じ図は積まず、やり直しは捨てる", () => {
-    m.S.redoStack.push("x");
+    m.S.redoStack.push({ nodes: [], edges: [] });
     m.actions.snapshot();
     m.actions.snapshot();
     expect(m.S.undoStack).toHaveLength(1);
@@ -102,7 +102,7 @@ describe("actions: 元に戻す", () => {
     m.S.doc = { nodes: [icon("last", 0, 0)], edges: [] };
     m.actions.snapshot();
     expect(m.S.undoStack).toHaveLength(120);
-    expect(m.S.undoStack[0]).toContain('"n1"');
+    expect(m.S.undoStack[0]?.nodes[0]?.id).toBe("n1");
   });
   it("積まれていなければ undo / redo は何もしない", () => {
     m.S.doc = { nodes: [icon("a", 0, 0)], edges: [] };

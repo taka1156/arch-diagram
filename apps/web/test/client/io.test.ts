@@ -45,7 +45,7 @@ beforeEach(async () => {
   saved = [];
   vi.stubGlobal("confirm", () => true);
   vi.spyOn(URL, "createObjectURL").mockImplementation((b) => {
-    if (b instanceof Blob) {
+    if ("arrayBuffer" in b) {
       saved.push({ name: "", blob: b });
     }
     return "blob:x";

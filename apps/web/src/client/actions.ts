@@ -1,6 +1,7 @@
 // 図の編集（追加・削除・複製・接続）と、元に戻す・保存
 import { FRAME_COLORS, GRID } from "@arch-diagram/diagram-core";
 import type {
+  DiagramDoc,
   DiagramEdge,
   DiagramNode,
   FrameNode,
@@ -9,6 +10,7 @@ import type {
   TextNode,
 } from "@arch-diagram/diagram-core";
 import { centerWorld, renderDefs, renderScene } from "./canvas";
+import { isTextField } from "./dom";
 import { applyPaletteColors, iconOf } from "./icons";
 import { S, notify } from "./state";
 import type { Selection } from "./state";
@@ -48,9 +50,9 @@ export function renderAll(): void {
 
 /* ---------- 元に戻す・保存 ---------- */
 export function snapshot(): void {
-  const s = JSON.stringify(S.doc);
-  if (S.undoStack.at(-1) !== s) {
-    S.undoStack.push(s);
+  const last = S.undoStack.at(-1);
+  if (last === undefined || JSON.stringify(last) !== JSON.stringify(S.doc)) {
+    S.undoStack.push(structuredClone(S.doc));
   }
   if (S.undoStack.length > 120) {
     S.undoStack.shift();
@@ -58,13 +60,13 @@ export function snapshot(): void {
   S.redoStack.length = 0;
   updateUndoButtons();
 }
-function restore(from: Array<string>, to: Array<string>): void {
+function restore(from: Array<DiagramDoc>, to: Array<DiagramDoc>): void {
   const prev = from.pop();
   if (prev === undefined) {
     return;
   }
-  to.push(JSON.stringify(S.doc));
-  S.doc = JSON.parse(prev);
+  to.push(structuredClone(S.doc));
+  S.doc = prev;
   if (
     S.sel &&
     !(S.sel.kind === "node" ? nodeById(S.sel.id) : edgeById(S.sel.id))
@@ -109,7 +111,7 @@ export function focusLabel(): void {
   openInspector();
   setTimeout(() => {
     const el = document.getElementById("fLabel");
-    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+    if (isTextField(el)) {
       el.focus();
       el.select();
     }
@@ -255,7 +257,7 @@ export function duplicateSelection(): void {
   }
   snapshot();
   const c: DiagramNode = {
-    ...JSON.parse(JSON.stringify(n)),
+    ...structuredClone(n),
     id: uid(),
     x: n.x + GRID * 2,
     y: n.y + GRID * 2,

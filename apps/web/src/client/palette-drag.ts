@@ -1,6 +1,7 @@
 // パレットからのドラッグ・フリック・タップ。指を離す位置はパレットの外なので、window で受ける
 import { addIconNode } from "./actions";
 import { toWorld } from "./canvas";
+import { isElement } from "./dom";
 
 type Drag = {
   id: string;
@@ -25,10 +26,9 @@ function overCanvas(x: number, y: number): boolean {
 }
 
 export function onPalettePointerDown(ev: PointerEvent): void {
-  const it =
-    ev.target instanceof Element
-      ? ev.target.closest<HTMLElement>(".pal-item")
-      : null;
+  const it = isElement(ev.target)
+    ? ev.target.closest<HTMLElement>(".pal-item")
+    : null;
   if (
     !it ||
     !it.dataset.icon ||

@@ -5,7 +5,9 @@ import {
   editPayloadFromHash,
   getExample,
   normalizeDoc,
+  parseJson,
 } from "@arch-diagram/diagram-core";
+import type { JsonObject, JsonValue } from "@arch-diagram/diagram-core";
 import type { DriveStep, driver as createDriver } from "driver.js";
 import {
   STORAGE_KEY,
@@ -29,6 +31,7 @@ import {
   renderDefs,
   renderScene,
 } from "./canvas";
+import { canBlur, isElement } from "./dom";
 import { PROBES, applyPaletteColors } from "./icons";
 import { checkInput, dropNote, openFromHash, showIssues } from "./io";
 import { installPaletteDrag } from "./palette-drag";
@@ -203,11 +206,11 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 function onKeyDown(ev: KeyboardEvent): void {
-  const target = ev.target instanceof Element ? ev.target : null;
+  const target = isElement(ev.target) ? ev.target : null;
   const typing = target?.closest("input, textarea, select, [contenteditable]");
   if (ev.key === "Escape") {
     if (typing) {
-      if (target instanceof HTMLElement) {
+      if (target && canBlur(target)) {
         target.blur();
       }
       return;
@@ -279,6 +282,17 @@ const sampleDoc = () => {
     : { nodes: [], edges: [] };
 };
 
+/** 保存されている図（読めなければ null） */
+function readSaved(): JsonValue {
+  try {
+    return parseJson(lsGet(STORAGE_KEY, "null"));
+  } catch {
+    return null;
+  }
+}
+const isJsonObject = (v: JsonValue | undefined): v is JsonObject =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
 /** App を描いたあとに1回呼ぶ。戻り値で document・window に付けたリスナーを外す（テスト・HMR 用） */
 export function start(): () => void {
   const ac = new AbortController();
@@ -290,7 +304,7 @@ export function start(): () => void {
   document.addEventListener(
     "pointerdown",
     (ev) => {
-      if (!(ev.target instanceof Element && ev.target.closest("#exportMenu"))) {
+      if (!(isElement(ev.target) && ev.target.closest("#exportMenu"))) {
         closeExportMenu();
       }
     },
@@ -316,23 +330,17 @@ export function start(): () => void {
   );
   installPaletteDrag(signal);
 
-  let saved: {
-    settings?: Partial<typeof S.settings>;
-    view?: Partial<typeof S.view>;
-  } | null = null;
-  try {
-    saved = JSON.parse(lsGet(STORAGE_KEY, "null"));
-  } catch {
-    saved = null;
-  }
+  const saved = readSaved();
+  const savedObj = isJsonObject(saved) ? saved : undefined;
   const r = saved ? checkInput(saved) : null;
   S.doc = r && r.doc ? r.doc : sampleDoc();
   // 図が壊れていても設定は引き継ぐので、空の図に載せて設定だけを検査する
-  if (saved && saved.settings) {
+  const savedSettings = savedObj?.["settings"];
+  if (savedSettings) {
     const checked = checkInput({
       v: 1,
       doc: { nodes: [], edges: [] },
-      settings: saved.settings,
+      settings: savedSettings,
     });
     if (checked.doc) {
       S.settings = { ...DEFAULT_SETTINGS, ...checked.settings };
@@ -350,12 +358,13 @@ export function start(): () => void {
   }
   // 編集URL（#d=...）で開いたとき。保存されている図が無ければ確認しない
   const fromUrl = openFromHash({ ask: !!(r && r.doc) });
-  const v = saved?.view;
-  if (!fromUrl && v && Number.isFinite(Number(v.k))) {
+  const savedView = savedObj?.["view"];
+  const v = isJsonObject(savedView) ? savedView : undefined;
+  if (!fromUrl && v && Number.isFinite(Number(v["k"]))) {
     S.view = {
-      x: Number(v.x) || 0,
-      y: Number(v.y) || 0,
-      k: clampK(Number(v.k)),
+      x: Number(v["x"]) || 0,
+      y: Number(v["y"]) || 0,
+      k: clampK(Number(v["k"])),
     };
     applyView();
   } else if (!fromUrl) {

@@ -8,6 +8,7 @@ import {
   setInspectorClosed,
   undo,
 } from "../actions";
+import { isInput } from "../dom";
 import { openJSON, runExportAction } from "../io";
 import type { ExportAction } from "../io";
 import { S, useVersion } from "../state";
@@ -130,7 +131,7 @@ export function Toolbar() {
         }}
         onChange={(ev: Event) => {
           const input = ev.currentTarget;
-          if (!(input instanceof HTMLInputElement)) {
+          if (!isInput(input)) {
             return;
           }
           const f = input.files?.[0];
