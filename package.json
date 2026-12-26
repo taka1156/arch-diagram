@@ -9,11 +9,15 @@
     "lint": "vp lint",
     "fmt": "vp fmt",
     "typecheck": "vp run -r typecheck",
+    "lint:adr": "remark docs/adr --frail --quiet && madr-lint",
     "check": "vp run lint && vp fmt --check && vp run typecheck && vp test run"
   },
   "devDependencies": {
+    "@taka1156/remark-preset-lint-adr": "workspace:*",
     "@vitest/coverage-v8": "5.1.2",
     "happy-dom": "21.0.4",
+    "madr-lint": "0.6.2",
+    "remark-cli": "12.0.1",
     "typescript": "^7.0.2",
     "vite-plus": "^1.11.0"
   },
