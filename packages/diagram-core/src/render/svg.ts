@@ -56,7 +56,8 @@ export const iconOrFallback = (id: string | undefined): IconEntry =>
 /** 色付け：黒い部分を指定色に、白い部分は透明にする（元の SVG は書き換えない）
  *  color に 'var(--x)' を渡すと画面のテーマに合わせて色が変わる（画面表示用） */
 export function tintFilter(id: string, color: string): string {
-  const flood = color.startsWith('var(')
+  // 後ろに HTML を続けた値を通さないよう、var(--名前) の形だけをそのまま入れる
+  const flood = /^var\(--[\w-]+\)$/.test(color)
     ? `flood-color="currentColor" style="color:${color}"`
     : `flood-color="${esc(color)}"`;
   return `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 1 0" result="a"/><feFlood ${flood}/><feComposite in2="a" operator="in"/></filter>`;

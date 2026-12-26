@@ -95,6 +95,16 @@ describe('io: JSON を開く', () => {
     expect(m.S.settings).toMatchObject({ iconColor: '#123456', genericColor: generic });
     expect(m.S.toast.msg).toBe('読み込みました');
   });
+  it('色に HTML を入れた JSON は、色を取り込まずに知らせる', async () => {
+    const before = { ...m.S.settings };
+    const iconColor = 'var(--x)"/><image href="x" onerror="alert(1)"/>';
+    await m.io.openJSON(
+      jsonFile({ v: 1, doc: { nodes: [icon('x', 0, 0)], edges: [] }, settings: { iconColor } }),
+    );
+    expect(m.S.doc.nodes.map((n) => n.id)).toEqual(['x']);
+    expect(m.S.settings).toEqual(before);
+    expect(m.S.issues?.list).toMatchObject([{ path: '$.settings.iconColor' }]);
+  });
   it('settings に無い色は今のまま（genericColor だけ取り込む）', async () => {
     const icon0 = m.S.settings.iconColor;
     await m.io.openJSON(
