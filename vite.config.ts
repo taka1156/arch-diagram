@@ -15,7 +15,7 @@ export default defineConfig({
       "**/icons.json",
       // 作例は1ノード1行で読めるように手で整える
       "packages/diagram-core/src/examples/*.json",
-      // リポジトリ既存の文書・設定は対象外
+      // 文書は手で整える
       "**/*.md",
     ],
   },
