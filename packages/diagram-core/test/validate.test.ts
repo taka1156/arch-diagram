@@ -56,6 +56,30 @@ describe('validate: ルート', () => {
   });
 });
 
+describe('validate: 設定の色', () => {
+  const evil = 'var(--x)"/><image href="x" onerror="alert(1)"/>';
+  it('#rrggbb と、ghColor の auto は ok', () => {
+    const settings = { iconColor: '#F38020', genericColor: '#57606a', ghColor: 'auto', credit: false };
+    const r = validate({ ...okPair(), settings });
+    expect(r.issues).toEqual([]);
+    expect(r.usable!.settings).toEqual(settings);
+    expect(validate({ ...okPair(), settings: { ghColor: '#333333' } }).ok).toBe(true);
+  });
+  const bad: [string, string, unknown][] = [
+    ['iconColor に HTML', 'iconColor', evil],
+    ['genericColor に HTML', 'genericColor', evil],
+    ['ghColor に HTML', 'ghColor', evil],
+    ['iconColor に auto', 'iconColor', 'auto'],
+    ['文字列でない', 'iconColor', 1],
+    ['null', 'ghColor', null],
+  ];
+  it.each(bad)('%s → その色だけ除いて知らせる', (_, key, value) => {
+    const r = validate({ ...okPair(), settings: { credit: false, [key]: value } });
+    expect(r.issues).toMatchObject([{ code: 'FIELD_INVALID', path: `$.settings.${key}` }]);
+    expect(r.usable!.settings).toEqual({ credit: false });
+  });
+});
+
 describe('validate: ノードの構造', () => {
   const table: [string, unknown, IssueCode[]][] = [
     ['オブジェクトでない', 'a', ['FIELD_INVALID']],

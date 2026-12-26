@@ -137,6 +137,11 @@ describe('shell: 起動', () => {
     expect(m.S.settings).toMatchObject({ iconColor: '#123456', snap: true });
     expect(m.S.view).toEqual({ x: 10, y: 0, k: 3 });
   });
+  it('保存された設定の不正な色は使わず、図が壊れていてもほかの設定は引き継ぐ', async () => {
+    const iconColor = 'var(--x)"/><image href="x" onerror="alert(1)"/>';
+    await boot({ v: 2, doc: { nodes: [], edges: [] }, settings: { iconColor, genericColor: '#123456' } });
+    expect(m.S.settings).toMatchObject({ iconColor: '#F38020', genericColor: '#123456' });
+  });
   it('表示位置の倍率が数でなければ、全体が収まるように表示する', async () => {
     m.canvas.attachCanvas(canvasEls());
     await boot({ v: 1, doc: { nodes: [icon('a', 0, 0)], edges: [] }, view: { x: 10, y: 20, k: 'x' } });

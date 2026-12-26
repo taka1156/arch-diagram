@@ -13,6 +13,7 @@ import {
   TEXT_SIZES,
   type DiagramEdge,
   type DiagramNode,
+  type DiagramSettings,
   type FrameNode,
   type IconNode,
   type TextNode,
@@ -48,6 +49,27 @@ const NODE_KEYS: Record<string, readonly string[]> = {
 const EDGE_KEYS = ['id', 'from', 'to', 'label', 'style', 'arrow', 'route'];
 
 // ---------------------------------------------------------------- structure
+
+const COLOR_KEYS = ['iconColor', 'genericColor', 'ghColor'] as const;
+
+/** 表示設定の色の検査。色はそのまま描画に使うので、正しくない色は除いて返す */
+export function checkSettings(raw: Record<string, unknown>, out: Issue[]): Partial<DiagramSettings> {
+  const settings = { ...raw };
+  for (const k of COLOR_KEYS) {
+    const v = raw[k];
+    if (v === undefined || (typeof v === 'string' && HEX_COLOR.test(v))) continue;
+    if (k === 'ghColor' && v === 'auto') continue;
+    delete settings[k];
+    out.push(
+      issue(
+        'FIELD_INVALID',
+        `$.settings.${k}`,
+        `settings の ${k} は #rrggbb の形${k === 'ghColor' ? 'か "auto" ' : ''}にするか、省略してください（値: ${show(v)}）。`,
+      ),
+    );
+  }
+  return settings as Partial<DiagramSettings>;
+}
 
 /** ノード1件の構造検査。問題が無ければ型付きのノードを返す */
 export function checkNode(raw: unknown, i: number, out: Issue[]): DiagramNode | null {

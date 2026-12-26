@@ -60,6 +60,8 @@ describe('svg: 色と部品', () => {
     expect(tintFilter('t', 'var(--text)')).toContain('flood-color="currentColor" style="color:var(--text)"');
     expect(tintFilter('t', '#123456')).toContain('flood-color="#123456"');
     expect(tintFilter('t', '"x')).toContain('flood-color="&quot;x"');
+    // var( で始まっていても、後ろに HTML が続く値はエスケープする
+    expect(tintFilter('t', 'var(--x)"/><image onerror="alert(1)"/>')).not.toContain('<image');
     expect(tintFilter('t', '#123456')).toMatch(/^<filter id="t"/);
   });
 
