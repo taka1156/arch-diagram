@@ -26,7 +26,7 @@ Do not check the same thing in more than one layer. Example: each branch of a va
 
 - In: exported functions and modules with logic, e.g. core `validate` rules, `migrate` / `normalize`, edit-url encode / decode, drawio / mermaid export, render geometry, catalog search; web `src/client` helpers (`actions.ts`, `state.ts`, `util.ts`, ...), `src/mcp` (`errors.ts`, tool handlers); display branches and state of hono/jsx components.
 - Out: pass-through code, config (`vite.config.ts`, `wrangler.jsonc`, `tsconfig*.json`), data files (`icons.json`, `examples/*.json`; the existing "every example passes validate" test already covers them).
-- Render: assert computed results (node boxes, edge paths), not SVG string snapshots (spec.md "テストと評価").
+- Render: assert computed results (node boxes, edge paths), not SVG string snapshots (docs/spec.md "テストと評価").
 
 ## Procedure
 
