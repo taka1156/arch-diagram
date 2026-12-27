@@ -60,8 +60,8 @@ export default defineConfig({
         files: ["**/*.tsx"],
         rules: {
           // React 専用で hono/jsx には関係ないルール
-          // hono/jsx は class・for など HTML の属性名を使う
-          "react/no-unknown-property": "off",
+          // hono/jsx は HTML の属性名 class・for を使うので、この2つだけ許す
+          "react/no-unknown-property": ["error", { ignore: ["class", "for"] }],
           // hono/jsx には制御コンポーネントがなく、onChange なしの checked でよい
           "react/checked-requires-onchange-or-readonly": "off",
           // React DevTools 向けの名前
