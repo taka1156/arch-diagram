@@ -38,7 +38,7 @@ https://<オリジン>/mcp
 
 ## ドキュメント
 
-- [spec.md](spec.md)：開発計画、設計方針、フェーズごとのスコープ、未決定事項
+- [docs/spec.md](docs/spec.md)：開発計画、設計方針、フェーズごとのスコープ、未決定事項
 - [docs/diagram-json.md](docs/diagram-json.md)：図JSON（v1）の形、検証のエラーコード
 - [docs/mcp-tools.md](docs/mcp-tools.md)：MCPツールの入出力、エラーの形、編集URL
 - [docs/adr/](docs/adr/)：設計判断の記録（ADR）
