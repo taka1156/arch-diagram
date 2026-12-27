@@ -9,7 +9,8 @@ import {
   vi,
 } from "vite-plus/test";
 import { canvasEls } from "./fixtures/canvas";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 let ac: AbortController;
@@ -62,7 +63,7 @@ afterEach(() => {
 });
 
 describe("palette-drag: 始まり", () => {
-  const ignored: [string, () => Element, PointerEventInit][] = [
+  const ignored: Array<[string, () => Element, PointerEventInit]> = [
     ["パレットの項目の外", () => document.body, {}],
     ["アイコンIDの無い項目", () => (delete item.dataset.icon, item), {}],
     ["マウスの右ボタン", () => item, { pointerType: "mouse", button: 2 }],
@@ -123,7 +124,7 @@ describe("palette-drag: 離したとき", () => {
     expect(ghost()).not.toBeNull();
   });
 
-  const outside: [string, () => Element | null][] = [
+  const outside: Array<[string, () => Element | null]> = [
     ["キャンバスの外", () => null],
     [
       "拡大縮小ボタンの上",
@@ -139,7 +140,9 @@ describe("palette-drag: 離したとき", () => {
     "%s で離したら、素早く払ったときだけ中央に追加する",
     (_, el) => {
       const target = el();
-      if (target) document.getElementById("canvasWrap")!.append(target);
+      if (target) {
+        document.getElementById("canvasWrap")!.append(target);
+      }
       over(target);
       // 速さは押した位置から最後の動きまで（離した位置は含めない）。0.5px/ms を超えたら速い
       now = 0;
@@ -157,10 +160,13 @@ describe("palette-drag: 離したとき", () => {
   it("速さは直近 8 回の動きで測る（前半がゆっくりでも最後が速ければフリック）", () => {
     over(null);
     press(item);
-    for (let i = 1; i <= 12; i++) send("pointermove", i * 10, 0, i * 1000);
-    for (let i = 1; i <= 8; i++)
-      send("pointermove", 120 + i * 40, 0, 12000 + i * 10);
-    send("pointerup", 480, 0, 12090);
+    for (let i = 1; i <= 12; i++) {
+      send("pointermove", i * 10, 0, i * 1000);
+    }
+    for (let i = 1; i <= 8; i++) {
+      send("pointermove", 120 + i * 40, 0, 12_000 + i * 10);
+    }
+    send("pointerup", 480, 0, 12_090);
     expect(m.S.doc.nodes).toHaveLength(1);
   });
   it("ブラウザに取られた（pointercancel）ら何もせず影を消す", () => {

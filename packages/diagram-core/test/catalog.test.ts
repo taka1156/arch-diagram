@@ -23,8 +23,9 @@ describe("catalog", () => {
     ).toBe(408);
   });
   it("汎用以外はファイルを持ち、汎用は SVG を持つ", () => {
-    for (const ic of ICONS)
+    for (const ic of ICONS) {
       expect(ic.family === "generic" ? !!ic.svg : !!ic.file).toBe(true);
+    }
   });
   it("既定では Octicons 全件を返さない。検索・指定すれば返す", () => {
     expect(
@@ -62,7 +63,7 @@ describe("catalog", () => {
 });
 
 describe("catalog: 系統とライセンス", () => {
-  const licenses: [string, string, string, boolean][] = [
+  const licenses: Array<[string, string, string, boolean]> = [
     ["Cloudflare", "workers", "CC-BY-4.0", true],
     ["Octicons", "gh-actions", "MIT", false],
     ["汎用", "g-user", "none", false],
@@ -80,7 +81,7 @@ describe("catalog: 系統とライセンス", () => {
     },
   );
 
-  const groups: [string, string][] = [
+  const groups: Array<[string, string]> = [
     ["workers", "cf"],
     ["gh-actions", "gh"],
     ["si-react", "brand"],
@@ -120,10 +121,9 @@ describe("catalog: 検索", () => {
     );
     const kw = ICONS.find(
       (ic) =>
-        ic.keywords &&
-        !ic.id.includes(ic.keywords.split(" ")[0]!.toLowerCase()),
+        ic.keywords && !ic.id.includes(ic.keywords.split(" ")[0].toLowerCase()),
     )!;
-    const word = kw.keywords!.split(" ")[0]!;
+    const word = kw.keywords!.split(" ")[0];
     expect(searchCatalog({ query: word }).map((i) => i.id)).toContain(kw.id);
   });
   it("family と category が食い違えば 0 件", () => {

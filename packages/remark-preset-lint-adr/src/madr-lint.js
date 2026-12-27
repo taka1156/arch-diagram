@@ -15,7 +15,7 @@ export const madrLintConfig = {
     "madr/date-iso8601": "error",
     "madr/filename-format": [
       "error",
-      { pattern: "^[0-9]{4}-[a-z0-9-]+\\.md$" },
+      { pattern: String.raw`^[0-9]{4}-[a-z0-9-]+\.md$` },
     ],
     "madr/no-duplicate-numbering": "error",
     "madr/no-numbering-gap": "error",

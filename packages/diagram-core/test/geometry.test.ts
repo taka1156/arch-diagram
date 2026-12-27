@@ -20,13 +20,8 @@ import {
   sortedFrames,
   textFontSize,
   textWidth,
-  type DiagramDoc,
-  type DiagramNode,
-  type FrameNode,
-  type IconNode,
-  type Rect,
-  type TextNode,
 } from "../src/index";
+import type { DiagramDoc, DiagramNode, Rect } from "../src/index";
 import { edge, frame, icon, text } from "./fixtures/build";
 
 const doc = (
@@ -39,8 +34,9 @@ const doc = (
 /** 小数の誤差を許して矩形を比べる */
 const expectRect = (r: Rect | null, e: Rect) => {
   expect(r).not.toBeNull();
-  for (const k of ["x0", "y0", "x1", "y1"] as const)
+  for (const k of ["x0", "y0", "x1", "y1"] as const) {
     expect(r![k]).toBeCloseTo(e[k]);
+  }
 };
 
 describe("geometry", () => {
@@ -49,19 +45,15 @@ describe("geometry", () => {
     expect(textWidth("あい", 10)).toBe(20);
   });
   it("アイコンの箱：ラベル無し／1行／2行／大きさ", () => {
-    expect(nodeBox(icon("a", 0, 0) as IconNode)).toEqual({
+    expect(nodeBox(icon("a", 0, 0))).toEqual({
       l: -36,
       r: 36,
       t: -36,
       b: 34,
     });
-    expect(nodeBox(icon("a", 0, 0, { label: "x" }) as IconNode).b).toBe(
-      34 + 19,
-    );
-    expect(nodeBox(icon("a", 0, 0, { label: "x\ny" }) as IconNode).b).toBe(
-      34 + 34,
-    );
-    expect(nodeBox(icon("a", 0, 0, { size: "xl" }) as IconNode)).toEqual({
+    expect(nodeBox(icon("a", 0, 0, { label: "x" })).b).toBe(34 + 19);
+    expect(nodeBox(icon("a", 0, 0, { label: "x\ny" })).b).toBe(34 + 34);
+    expect(nodeBox(icon("a", 0, 0, { size: "xl" }))).toEqual({
       l: -68,
       r: 68,
       t: -68,
@@ -69,15 +61,13 @@ describe("geometry", () => {
     });
   });
   it("テキストの箱は文字数と大きさで決まる", () => {
-    const b = nodeBox(
-      text("t", 0, 0, { label: "abcd", size: "l" }) as TextNode,
-    );
+    const b = nodeBox(text("t", 0, 0, { label: "abcd", size: "l" }));
     // 幅 4*0.6*20=48、高さ 20*1.35=27
     expect(b).toEqual({ l: -32, r: 32, t: -19.5, b: 19.5, fs: 20 });
   });
   it("直線のエッジは箱の縁から縁へ", () => {
     const d = doc([icon("a", 0, 0), icon("b", 200, 0)], [edge("e", "a", "b")]);
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toEqual({
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toEqual({
       d: "M36 0L164 0",
       mx: 100,
       my: 0,
@@ -88,7 +78,7 @@ describe("geometry", () => {
       [icon("a", 0, 0), icon("b", 200, 100)],
       [edge("e", "a", "b", { route: "elbow" })],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toEqual({
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toEqual({
       d: "M36 0H100V100H164",
       mx: 100,
       my: 50,
@@ -99,7 +89,7 @@ describe("geometry", () => {
       [icon("a", 0, 0), icon("b", 50, 200)],
       [edge("e", "a", "b", { route: "elbow" })],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toEqual({
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toEqual({
       d: "M0 34V99H50V164",
       mx: 25,
       my: 99,
@@ -110,8 +100,8 @@ describe("geometry", () => {
       [icon("a", 0, 0), frame("f", 100, 100, 96, 64)],
       [edge("e", "a", "x"), edge("g", "a", "f")],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toBeNull();
-    expect(edgeGeom(d.edges[1]!, nodeLookup(d))).toBeNull();
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toBeNull();
+    expect(edgeGeom(d.edges[1], nodeLookup(d))).toBeNull();
   });
   it("全体範囲は枠とラベル幅を含む", () => {
     expect(bounds(doc([]))).toBeNull();
@@ -121,7 +111,7 @@ describe("geometry", () => {
     ]);
     // ラベル幅 8*12/2 = 48 > 36
     expect(bounds(d)).toEqual({ x: -48, y: -36, w: 244, h: 200 });
-    expect(nodeRect(d.nodes[0]!).x0).toBe(-48);
+    expect(nodeRect(d.nodes[0]).x0).toBe(-48);
   });
 });
 
@@ -138,8 +128,8 @@ describe("geometry: 文字と大きさ", () => {
     expect(iconScale({})).toBe(1);
     expect(iconScale({ size: "zz" })).toBe(1);
     expect(iconScale({ size: "l" })).toBe(1.5);
-    expect(textFontSize(text("t", 0, 0) as TextNode)).toBe(15);
-    expect(textFontSize(text("t", 0, 0, { size: "s" }) as TextNode)).toBe(12);
+    expect(textFontSize(text("t", 0, 0))).toBe(15);
+    expect(textFontSize(text("t", 0, 0, { size: "s" }))).toBe(12);
   });
   it("エッジのラベル板は最も長い行の幅＋10、行数×14＋4", () => {
     expect(edgeLabelSize("あ\nあい")).toEqual({ w: 32, h: 32 });
@@ -148,42 +138,31 @@ describe("geometry: 文字と大きさ", () => {
 
 describe("geometry: ラベルの矩形", () => {
   it("アイコンのラベル：無ければ null、あれば最も長い行の幅と行数で決まる", () => {
-    expect(iconLabelRect(icon("a", 0, 0) as IconNode)).toBeNull();
+    expect(iconLabelRect(icon("a", 0, 0))).toBeNull();
     // 幅 max(12, 24)/2 = 12。上端 32+18-12 = 38、下端 38 + 1行*15 + 12 + 3 = 68
-    expectRect(
-      iconLabelRect(icon("a", 0, 0, { label: "あ\nあい" }) as IconNode),
-      {
-        x0: -12,
-        y0: 38,
-        x1: 12,
-        y1: 68,
-      },
-    );
+    expectRect(iconLabelRect(icon("a", 0, 0, { label: "あ\nあい" })), {
+      x0: -12,
+      y0: 38,
+      x1: 12,
+      y1: 68,
+    });
     // 特大は c = 64。上端 32 + 64+18-12 = 102
-    expectRect(
-      iconLabelRect(icon("a", 16, 32, { label: "あ", size: "xl" }) as IconNode),
-      {
-        x0: 10,
-        y0: 102,
-        x1: 22,
-        y1: 117,
-      },
-    );
+    expectRect(iconLabelRect(icon("a", 16, 32, { label: "あ", size: "xl" })), {
+      x0: 10,
+      y0: 102,
+      x1: 22,
+      y1: 117,
+    });
   });
   it("枠の見出し：無ければ null、あれば左上 (12, 22) から 13px 太字の幅", () => {
-    expect(frameLabelRect(frame("f", 0, 0, 160, 96) as FrameNode)).toBeNull();
+    expect(frameLabelRect(frame("f", 0, 0, 160, 96))).toBeNull();
     // 幅 2*13*1.05 = 27.3
-    expectRect(
-      frameLabelRect(
-        frame("f", 32, 48, 160, 96, { label: "あい" }) as FrameNode,
-      ),
-      {
-        x0: 44,
-        y0: 57,
-        x1: 71.3,
-        y1: 73,
-      },
-    );
+    expectRect(frameLabelRect(frame("f", 32, 48, 160, 96, { label: "あい" })), {
+      x0: 44,
+      y0: 57,
+      x1: 71.3,
+      y1: 73,
+    });
   });
   it("エッジのラベル板：ラベルが無い・経路が引けないときは null、あれば中点が中心", () => {
     const d = doc(
@@ -195,10 +174,10 @@ describe("geometry: ラベルの矩形", () => {
       ],
     );
     const nodeOf = nodeLookup(d);
-    expect(edgeLabelRect(d.edges[0]!, nodeOf)).toBeNull();
-    expect(edgeLabelRect(d.edges[1]!, nodeOf)).toBeNull();
+    expect(edgeLabelRect(d.edges[0], nodeOf)).toBeNull();
+    expect(edgeLabelRect(d.edges[1], nodeOf)).toBeNull();
     // 中点 (100, 0)、板は 21×18
-    expectRect(edgeLabelRect(d.edges[2]!, nodeOf), {
+    expectRect(edgeLabelRect(d.edges[2], nodeOf), {
       x0: 89.5,
       y0: -9,
       x1: 110.5,
@@ -209,8 +188,8 @@ describe("geometry: ラベルの矩形", () => {
 
 describe("geometry: 線の端", () => {
   // アイコンの箱は l:-36 r:36 t:-36 b:34
-  const a = icon("a", 0, 0) as IconNode;
-  const table: [string, number, number, { x: number; y: number }][] = [
+  const a = icon("a", 0, 0);
+  const table: Array<[string, number, number, { x: number; y: number }]> = [
     ["同じ点なら中心", 0, 0, { x: 0, y: 0 }],
     ["右へは右の縁", 200, 0, { x: 36, y: 0 }],
     ["左へは左の縁", -200, 0, { x: -36, y: 0 }],
@@ -229,7 +208,7 @@ describe("geometry: 線の端", () => {
       [icon("a", 200, 0), icon("b", 0, 100)],
       [edge("e", "a", "b", { route: "elbow" })],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toEqual({
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toEqual({
       d: "M164 0H100V100H36",
       mx: 100,
       my: 50,
@@ -240,7 +219,7 @@ describe("geometry: 線の端", () => {
       [icon("a", 50, 200), icon("b", 0, 0)],
       [edge("e", "a", "b", { route: "elbow" })],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toEqual({
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toEqual({
       d: "M50 164V99H0V34",
       mx: 25,
       my: 99,
@@ -251,7 +230,7 @@ describe("geometry: 線の端", () => {
       [icon("a", 0, 0), icon("b", 100, 100)],
       [edge("e", "a", "b", { route: "elbow" })],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toEqual({
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toEqual({
       d: "M36 0H50V100H64",
       mx: 50,
       my: 50,
@@ -262,15 +241,15 @@ describe("geometry: 線の端", () => {
       [icon("a", 0, 0), frame("f", 100, 100, 96, 64)],
       [edge("e", "x", "a"), edge("g", "f", "a")],
     );
-    expect(edgeGeom(d.edges[0]!, nodeLookup(d))).toBeNull();
-    expect(edgeGeom(d.edges[1]!, nodeLookup(d))).toBeNull();
+    expect(edgeGeom(d.edges[0], nodeLookup(d))).toBeNull();
+    expect(edgeGeom(d.edges[1], nodeLookup(d))).toBeNull();
   });
 });
 
 describe("geometry: 枠の中", () => {
-  const f = frame("f", 0, 0, 320, 192) as FrameNode;
+  const f = frame("f", 0, 0, 320, 192);
   // アイコン・文字は中心で、枠は全体で判定する。境界ちょうどは内側
-  const table: [string, DiagramNode, boolean][] = [
+  const table: Array<[string, DiagramNode, boolean]> = [
     ["アイコンの中心が内側", icon("a", 160, 96), true],
     ["アイコンの中心が左上の角", icon("a", 0, 0), true],
     ["アイコンの中心が右下の角", icon("a", 320, 192), true],
@@ -320,7 +299,7 @@ describe("geometry: 矩形の計算", () => {
     expect(inflate(a, 2)).toEqual({ x0: -2, y0: -2, x1: 12, y1: 12 });
     expect(inflate(a, -2)).toEqual({ x0: 2, y0: 2, x1: 8, y1: 8 });
   });
-  const table: [string, Rect, boolean][] = [
+  const table: Array<[string, Rect, boolean]> = [
     ["一部が重なる", { x0: 5, y0: 5, x1: 15, y1: 15 }, true],
     ["右に辺で接する", { x0: 10, y0: 0, x1: 20, y1: 10 }, false],
     ["左に離れる", { x0: -20, y0: 0, x1: -10, y1: 10 }, false],

@@ -11,7 +11,8 @@ import {
 // キャンバス：座標の変換・拡大縮小・描画の差し込みと、ポインター操作（選択・移動・接続・リサイズ・パン・ピンチ）
 import type { CanvasEls } from "../../src/client/canvas";
 import { canvasEls } from "./fixtures/canvas";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
 let els: CanvasEls;
@@ -37,7 +38,9 @@ const node = (id: string) => m.S.doc.nodes.find((n) => n.id === id)!;
 /** 描かれた要素 */
 const $ = (sel: string) => {
   const el = els.svg.querySelector(sel);
-  if (!el) throw new Error("見つからない: " + sel);
+  if (!el) {
+    throw new Error("見つからない: " + sel);
+  }
   return el;
 };
 const card = (id: string) => $(`#layerNodes .node[data-id="${id}"] .n-card`);
@@ -72,15 +75,16 @@ function wheel(init: WheelEventInit) {
     cancelable: true,
     ...init,
   });
-  for (const k of ["ctrlKey", "metaKey", "clientX", "clientY"] as const)
+  for (const k of ["ctrlKey", "metaKey", "clientX", "clientY"] as const) {
     Object.defineProperty(ev, k, {
       value: init[k] ?? (k.endsWith("Key") ? false : 0),
     });
+  }
   els.svg.dispatchEvent(ev);
   return ev;
 }
 const setDoc = (doc: Partial<DiagramDoc>) => {
-  m.S.doc = { nodes: [], edges: [], ...doc } as DiagramDoc;
+  m.S.doc = { nodes: [], edges: [], ...doc };
   m.canvas.renderScene();
 };
 
@@ -98,7 +102,7 @@ afterEach(() => {
 });
 
 describe("canvas: 座標と拡大縮小", () => {
-  const ks: [number, number][] = [
+  const ks: Array<[number, number]> = [
     [0.1, 0.2],
     [0.2, 0.2],
     [1, 1],
@@ -119,7 +123,7 @@ describe("canvas: 座標と拡大縮小", () => {
   it("キャンバスが無いときは原点の大きさ 0 として計算し、描画は何もしない", () => {
     detach();
     expect(m.canvas.toWorld(10, 10)).toEqual({ x: 10, y: 10 });
-    m.S.doc = { nodes: [icon("a", 0, 0)], edges: [] } as DiagramDoc;
+    m.S.doc = { nodes: [icon("a", 0, 0)], edges: [] };
     m.S.tmpLine = { x1: 0, y1: 0, x2: 1, y2: 1 };
     expect(() => {
       m.canvas.renderScene();
@@ -177,22 +181,30 @@ describe("canvas: 座標と拡大縮小", () => {
 });
 
 describe("canvas: 描画", () => {
-  const grid: [string, { x: number; k: number }, string[], string][] = [
-    ["等倍は点の半径 1", { x: 0, k: 1 }, ['width="16"', 'r="1"', 'x="0"'], ""],
+  const grid: Array<[string, { x: number; k: number }, Array<string>, string]> =
     [
-      "倍率 0.6 以下は点の半径 0.7（境界値）",
-      { x: 0, k: 0.6 },
-      ['r="0.7"'],
-      "",
-    ],
-    ["負の表示位置でも格子のずれは 0 以上", { x: -5, k: 1 }, ['x="11"'], ""],
-    ["倍率 0.35 ちょうどは格子を出す（境界値）", { x: 0, k: 0.35 }, [], ""],
-    ["倍率 0.35 未満は格子を消す", { x: 0, k: 0.34 }, [], "none"],
-  ];
+      [
+        "等倍は点の半径 1",
+        { x: 0, k: 1 },
+        ['width="16"', 'r="1"', 'x="0"'],
+        "",
+      ],
+      [
+        "倍率 0.6 以下は点の半径 0.7（境界値）",
+        { x: 0, k: 0.6 },
+        ['r="0.7"'],
+        "",
+      ],
+      ["負の表示位置でも格子のずれは 0 以上", { x: -5, k: 1 }, ['x="11"'], ""],
+      ["倍率 0.35 ちょうどは格子を出す（境界値）", { x: 0, k: 0.35 }, [], ""],
+      ["倍率 0.35 未満は格子を消す", { x: 0, k: 0.34 }, [], "none"],
+    ];
   it.each(grid)("renderDefs：%s", (_, v, has, display) => {
     m.S.view = { x: v.x, y: 0, k: v.k };
     m.canvas.renderDefs();
-    for (const x of has) expect(els.defs.innerHTML).toContain(x);
+    for (const x of has) {
+      expect(els.defs.innerHTML).toContain(x);
+    }
     expect(els.defs.innerHTML).toContain('id="tint-cf"');
     expect(els.gridRect.style.display).toBe(display);
   });
@@ -330,16 +342,16 @@ describe("canvas: 接続モードのタップ", () => {
   });
 });
 
+// 描き直すと要素が入れ替わるので、呼ばれたときの要素を返す
+const over = (id: string | null) =>
+  vi
+    .spyOn(document, "elementFromPoint")
+    .mockImplementation(() => (id ? card(id) : null));
 describe("canvas: つまみをドラッグして繋ぐ", () => {
   beforeEach(() => {
     setDoc({ nodes: [icon("a", 0, 0), icon("b", 160, 0)] });
     tap(card("a"));
   });
-  // 描き直すと要素が入れ替わるので、呼ばれたときの要素を返す
-  const over = (id: string | null) =>
-    vi
-      .spyOn(document, "elementFromPoint")
-      .mockImplementation(() => (id ? card(id) : null));
 
   it("つまみから引いた線を、離した位置のノードに繋ぐ。重なっているノードは強調する", () => {
     ptr($("[data-handle] .h-conn"), "pointerdown", 40, 0);
@@ -490,11 +502,9 @@ describe("canvas: 線の選択・パン・ピンチ・ホイール", () => {
     ).toBe(32);
     expect(m.S.tmpLine).toBeNull();
   });
-  const wheels: [
-    string,
-    WheelEventInit,
-    Partial<{ x: number; y: number; k: number }>,
-  ][] = [
+  const wheels: Array<
+    [string, WheelEventInit, Partial<{ x: number; y: number; k: number }>]
+  > = [
     [
       "ホイールは表示を動かす",
       { deltaX: 10, deltaY: 20 },
@@ -519,8 +529,13 @@ describe("canvas: 線の選択・パン・ピンチ・ホイール", () => {
   it.each(wheels)("%s", (_, init, expected) => {
     const ev = wheel(init);
     expect(ev.defaultPrevented).toBe(true);
-    for (const [k, v] of Object.entries(expected))
-      expect(m.S.view[k as "x"]).toBeCloseTo(v);
+    expect(m.S.view).toEqual(
+      expect.objectContaining(
+        Object.fromEntries(
+          Object.entries(expected).map(([k, v]) => [k, expect.closeTo(v)]),
+        ),
+      ),
+    );
   });
   it("外したあとはポインター操作を受けない", () => {
     detach();

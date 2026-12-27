@@ -13,10 +13,15 @@ import {
 const STORAGE_KEY = "webtools:cf_diagram";
 const $ = <T extends Element = HTMLElement>(s: string): T => {
   const el = document.querySelector<T>(s);
-  if (!el) throw new Error("見つからない: " + s);
+  if (!el) {
+    throw new Error("見つからない: " + s);
+  }
   return el;
 };
-const flush = () => new Promise((r) => setTimeout(r, 30));
+const flush = () =>
+  new Promise((r) => {
+    setTimeout(r, 30);
+  });
 const ids = (sel: string) =>
   [...document.querySelectorAll<HTMLElement>(sel)].map((g) => g.dataset.id);
 const nodeIds = () => ids("#layerNodes .node");
@@ -32,7 +37,9 @@ async function boot(
   document.body.innerHTML = "";
   const { mount } = await import("../../src/client/main");
   localStorage.clear();
-  if (opts.saved) localStorage.setItem(STORAGE_KEY, JSON.stringify(opts.saved));
+  if (opts.saved) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(opts.saved));
+  }
   history.replaceState(null, "", "/" + (opts.hash ?? ""));
   const root = document.createElement("div");
   root.id = "app";
@@ -72,7 +79,9 @@ afterEach(async () => {
   stop?.();
   stop = null;
   // 前の回の保存（300ms 遅らせて書く）が次の回の localStorage に混ざらないように待つ
-  await new Promise((r) => setTimeout(r, 350));
+  await new Promise((r) => {
+    setTimeout(r, 350);
+  });
   vi.unstubAllGlobals();
 });
 
@@ -112,7 +121,9 @@ describe("起動", () => {
 
 describe("編集URL", () => {
   const ex = getExample("ci-deploy-workers");
-  if (!ex) throw new Error("作例がない");
+  if (!ex) {
+    throw new Error("作例がない");
+  }
   const hash = editHash(ex.diagram);
 
   test("URL の図を開き、ハッシュを消す", async () => {
@@ -249,7 +260,7 @@ describe("画面", () => {
   });
 
   test("JSON で保存する", async () => {
-    const blobs: Blob[] = [];
+    const blobs: Array<Blob> = [];
     vi.stubGlobal(
       "URL",
       Object.assign(URL, {
@@ -261,7 +272,7 @@ describe("画面", () => {
     $('#exportMenu button[data-act="json"]').click();
     await flush();
     expect(toastText()).toBe("JSON を保存しました");
-    const saved = JSON.parse(await blobs[0]!.text());
+    const saved = JSON.parse(await blobs[0].text());
     expect(saved.doc.nodes).toHaveLength(6);
   });
 });

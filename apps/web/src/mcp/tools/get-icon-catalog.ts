@@ -25,12 +25,12 @@ export function registerGetIconCatalog(server: McpServer): void {
     },
     async (args) => {
       const icons = searchCatalog({
-        ...(args.query !== undefined ? { query: args.query } : {}),
-        ...(args.category !== undefined ? { category: args.category } : {}),
-        ...(args.family !== undefined ? { family: args.family } : {}),
+        ...(args.query !== undefined ? { query: args.query } : null),
+        ...(args.category !== undefined ? { category: args.category } : null),
+        ...(args.family !== undefined ? { family: args.family } : null),
         ...(args.include_all_octicons !== undefined
           ? { includeAllOcticons: args.include_all_octicons }
-          : {}),
+          : null),
       });
       return jsonResult({
         total: icons.length,

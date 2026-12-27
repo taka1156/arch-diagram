@@ -1,6 +1,6 @@
 import type { Issue, IssueKind } from "@arch-diagram/diagram-core";
 // MCP アダプターの変換ロジック：core の検証結果・エラー → ツール結果
-import { describe, expect, it } from "vite-plus/test";
+import { assert, describe, expect, it } from "vite-plus/test";
 import { errorResult, jsonResult, toToolIssue } from "../src/mcp/errors";
 import { buildEditUrl } from "../src/mcp/tools/create-edit-url";
 import {
@@ -14,14 +14,14 @@ const iss = (kind: IssueKind, path: string): Issue => ({
   path,
   message: "m",
 });
-const result = (issues: Issue[]) => ({
+const result = (issues: Array<Issue>) => ({
   ok: issues.length === 0,
   issues,
   usable: null,
 });
 
 describe("MCP: エラーの変換", () => {
-  const table: [string, Partial<Issue>, Record<string, unknown>][] = [
+  const table: Array<[string, Partial<Issue>, object]> = [
     ["対象IDなし", {}, {}],
     ["ノードID", { nodeId: "n" }, { node_id: "n" }],
     ["エッジID", { edgeId: "e" }, { edge_id: "e" }],
@@ -50,7 +50,9 @@ describe("MCP: エラーの変換", () => {
   it("errorResult：1件の構造エラーとして返す", () => {
     const r = errorResult("X", "msg");
     expect(r.isError).toBe(true);
-    expect(JSON.parse((r.content[0] as { text: string }).text)).toEqual({
+    const c = r.content[0];
+    assert(c?.type === "text");
+    expect(JSON.parse(c.text)).toEqual({
       ok: false,
       errors: [{ code: "X", kind: "structure", path: "$", message: "msg" }],
     });

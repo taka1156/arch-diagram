@@ -8,11 +8,13 @@ import {
   setInspectorClosed,
   undo,
 } from "../actions";
-import { openJSON, runExportAction, type ExportAction } from "../io";
+import { isInput } from "../dom";
+import { openJSON, runExportAction } from "../io";
+import type { ExportAction } from "../io";
 import { S, useVersion } from "../state";
 import { toast } from "../util";
 
-const MENU: (readonly [ExportAction, string] | "hr")[] = [
+const MENU: Array<readonly [ExportAction, string] | "hr"> = [
   ["svg", "SVG で保存"],
   ["png", "PNG で保存（2 倍）"],
   ["drawio", "draw.io ファイル（.drawio）で保存"],
@@ -104,11 +106,12 @@ export function Toolbar() {
           ⬇<span class="tl"> 書き出し</span>
         </summary>
         <div class="menu-body">
-          {MENU.map((m) =>
+          {MENU.map((m, i) =>
             m === "hr" ? (
-              <hr />
+              <hr key={`hr-${i}`} />
             ) : (
               <button
+                key={m[0]}
                 type="button"
                 data-act={m[0]}
                 onClick={() => void runExportAction(m[0], openFile)}
@@ -128,9 +131,14 @@ export function Toolbar() {
           fileInput = el;
         }}
         onChange={(ev: Event) => {
-          const input = ev.currentTarget as HTMLInputElement;
+          const input = ev.currentTarget;
+          if (!isInput(input)) {
+            return;
+          }
           const f = input.files?.[0];
-          if (f) void openJSON(f);
+          if (f) {
+            void openJSON(f);
+          }
           input.value = "";
         }}
       />

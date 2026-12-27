@@ -24,7 +24,9 @@ export function sectionsOf(tree) {
   /** @type {Section[]} */
   const sections = [];
   tree.children.forEach((node, i) => {
-    if (node.type !== "heading") return;
+    if (node.type !== "heading") {
+      return;
+    }
     const rest = tree.children.slice(i + 1);
     const end = rest.findIndex(
       (n) => n.type === "heading" && n.depth <= node.depth,

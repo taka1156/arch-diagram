@@ -1,5 +1,6 @@
 import { memo } from "hono/jsx";
-import { attachCanvas, fitView, zoomAt, type CanvasEls } from "../canvas";
+import { attachCanvas, fitView, zoomAt } from "../canvas";
+import type { CanvasEls } from "../canvas";
 import { closeIssues, openDroppedFile } from "../io";
 import { S, useVersion } from "../state";
 
@@ -30,8 +31,8 @@ function IssueBox() {
         </button>
       </div>
       <ul id="issueList">
-        {(box?.list ?? []).slice(0, max).map((i) => (
-          <li>
+        {(box?.list ?? []).slice(0, max).map((i, idx) => (
+          <li key={idx}>
             {i.message} <code>{i.code}</code>
           </li>
         ))}
@@ -46,16 +47,6 @@ function IssueBox() {
 // レイヤーの中身は canvas.ts が core の SVG 文字列で書き換える。要素がそろったら渡す
 const found: Partial<CanvasEls> = {};
 let detach: (() => void) | null = null;
-const KEYS: (keyof CanvasEls)[] = [
-  "svg",
-  "defs",
-  "gridRect",
-  "viewport",
-  "frames",
-  "edges",
-  "nodes",
-  "overlay",
-];
 const refOf = (key: keyof CanvasEls) => (el: Element | null) => {
   (found as Record<string, Element | undefined>)[key] = el ?? undefined;
   if (!el) {
@@ -63,19 +54,42 @@ const refOf = (key: keyof CanvasEls) => (el: Element | null) => {
     detach = null;
     return;
   }
-  if (KEYS.every((k) => found[k])) {
+  const { svg, defs, gridRect, viewport, frames, edges, nodes, overlay } =
+    found;
+  if (
+    svg &&
+    defs &&
+    gridRect &&
+    viewport &&
+    frames &&
+    edges &&
+    nodes &&
+    overlay
+  ) {
     detach?.();
-    detach = attachCanvas(found as CanvasEls);
+    detach = attachCanvas({
+      svg,
+      defs,
+      gridRect,
+      viewport,
+      frames,
+      edges,
+      nodes,
+      overlay,
+    });
   }
 };
 
 const onDragOver = (ev: DragEvent) => {
-  if ([...(ev.dataTransfer?.types ?? [])].includes("Files"))
+  if ([...(ev.dataTransfer?.types ?? [])].includes("Files")) {
     ev.preventDefault();
+  }
 };
 const onDrop = (ev: DragEvent) => {
   const f = ev.dataTransfer?.files?.[0];
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   ev.preventDefault();
   openDroppedFile(f);
 };

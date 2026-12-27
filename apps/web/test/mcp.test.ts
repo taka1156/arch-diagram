@@ -12,7 +12,7 @@ import app from "../src/index";
 let seq = 0;
 async function rpc(
   method: string,
-  params: Record<string, unknown> = {},
+  params: object = {},
   origin = "https://diagram.example",
 ) {
   const res = await app.request(`${origin}/mcp`, {
@@ -24,13 +24,17 @@ async function rpc(
     body: JSON.stringify({ jsonrpc: "2.0", id: ++seq, method, params }),
   });
   expect(res.status).toBe(200);
-  return (await res.json()) as { result?: any; error?: any };
+  const json: unknown = await res.json();
+  if (typeof json !== "object" || json === null) {
+    throw new Error("JSON-RPC の応答がオブジェクトではない");
+  }
+  const out: { result?: any; error?: any } = {
+    result: "result" in json ? json.result : undefined,
+    error: "error" in json ? json.error : undefined,
+  };
+  return out;
 }
-async function call(
-  name: string,
-  args: Record<string, unknown>,
-  origin?: string,
-) {
+async function call(name: string, args: object, origin?: string) {
   const { result } = await rpc("tools/call", { name, arguments: args }, origin);
   return {
     isError: !!result.isError,
@@ -50,22 +54,49 @@ describe("MCP: 初期化とツール一覧", () => {
   });
   it("4つのツールと入力スキーマ", async () => {
     const { result } = await rpc("tools/list");
-    const tools = Object.fromEntries(result.tools.map((t: any) => [t.name, t]));
-    expect(Object.keys(tools).sort()).toEqual([
-      "create_edit_url",
-      "get_examples",
-      "get_icon_catalog",
-      "validate_diagram",
-    ]);
-    expect(
-      Object.keys(tools.get_icon_catalog.inputSchema.properties).sort(),
-    ).toEqual(["category", "family", "include_all_octicons", "query"]);
-    expect(tools.get_examples.inputSchema.properties).toHaveProperty("id");
-    for (const n of ["validate_diagram", "create_edit_url"]) {
-      expect(tools[n].inputSchema.required).toEqual(["diagram"]);
-      expect(tools[n].inputSchema.properties.diagram.type).toBe("object");
+    expect(result.tools).toHaveLength(4);
+    expect(result.tools).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "create_edit_url",
+          inputSchema: expect.objectContaining({
+            required: ["diagram"],
+            properties: expect.objectContaining({
+              diagram: expect.objectContaining({ type: "object" }),
+            }),
+          }),
+        }),
+        expect.objectContaining({
+          name: "get_examples",
+          inputSchema: expect.objectContaining({
+            properties: expect.objectContaining({ id: expect.anything() }),
+          }),
+        }),
+        expect.objectContaining({
+          name: "get_icon_catalog",
+          inputSchema: expect.objectContaining({
+            properties: {
+              category: expect.anything(),
+              family: expect.anything(),
+              include_all_octicons: expect.anything(),
+              query: expect.anything(),
+            },
+          }),
+        }),
+        expect.objectContaining({
+          name: "validate_diagram",
+          inputSchema: expect.objectContaining({
+            required: ["diagram"],
+            properties: expect.objectContaining({
+              diagram: expect.objectContaining({ type: "object" }),
+            }),
+          }),
+        }),
+      ]),
+    );
+    for (const t of result.tools) {
+      expect(t.annotations.readOnlyHint).toBe(true);
     }
-    for (const t of result.tools) expect(t.annotations.readOnlyHint).toBe(true);
   });
   it("GET /healthz", async () => {
     expect(await (await app.request("/healthz")).json()).toEqual({ ok: true });
@@ -85,20 +116,19 @@ describe("MCP: get_icon_catalog / get_examples", () => {
     expect(body.total).toBe(body.icons.length);
   });
   // 引数（snake_case）が core の searchCatalog の条件（camelCase）にそのまま渡ること
-  const args: [Record<string, unknown>, Parameters<typeof searchCatalog>[0]][] =
-    [
-      [{}, {}],
-      [{ query: "queue" }, { query: "queue" }],
-      [{ category: "AI" }, { category: "AI" }],
-      [{ family: "generic" }, { family: "generic" }],
-      [{ include_all_octicons: true }, { includeAllOcticons: true }],
-    ];
+  const args: Array<[object, Parameters<typeof searchCatalog>[0]]> = [
+    [{}, {}],
+    [{ query: "queue" }, { query: "queue" }],
+    [{ category: "AI" }, { category: "AI" }],
+    [{ family: "generic" }, { family: "generic" }],
+    [{ include_all_octicons: true }, { includeAllOcticons: true }],
+  ];
   it.each(args)(
     "get_icon_catalog %j は searchCatalog と同じ結果",
     async (a, q) => {
       const { body } = await call("get_icon_catalog", a);
-      expect(body.icons.map((i: any) => i.id)).toEqual(
-        searchCatalog(q).map((i) => i.id),
+      expect(body.icons).toMatchObject(
+        searchCatalog(q).map((i) => ({ id: i.id })),
       );
     },
   );
@@ -145,7 +175,9 @@ describe("MCP: validate_diagram / create_edit_url", () => {
       node_id: "a",
       message: expect.stringContaining("get_icon_catalog"),
     });
-    expect(body.errors.find((e: any) => e.edge_id === "e")).toBeDefined();
+    expect(body.errors).toContainEqual(
+      expect.objectContaining({ edge_id: "e" }),
+    );
   });
   it("diagram がオブジェクトでなければ入力エラー", async () => {
     const { result } = await rpc("tools/call", {
@@ -161,11 +193,11 @@ describe("MCP: validate_diagram / create_edit_url", () => {
     expect(url.origin).toBe("https://diagram.example");
     expect(url.pathname).toBe("/");
     expect(body.length).toBe(body.url.length);
-    const decoded = decodeDiagram(editPayloadFromHash(url.hash)!) as any;
-    expect(decoded.v).toBe(1);
-    expect(decoded.doc.nodes.map((n: any) => n.id)).toEqual(
-      good.doc.nodes.map((n) => n.id),
-    );
+    const decoded = decodeDiagram(editPayloadFromHash(url.hash)!);
+    expect(decoded).toMatchObject({
+      v: 1,
+      doc: { nodes: good.doc.nodes.map((n) => ({ id: n.id })) },
+    });
   });
   it("create_edit_url はオリジンを含めた URL が上限を超えたら EDIT_URL_TOO_LONG", async () => {
     // validate はオリジンを 100 文字と見込むので、それより長いオリジンで上限を超える図だけがここで止まる

@@ -8,7 +8,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { $, boot, flush, type Booted } from "./fixtures/boot";
+import { $, boot, flush } from "./fixtures/boot";
+import type { Booted } from "./fixtures/boot";
 
 let m: Booted;
 const click = async (s: string) => {
@@ -29,7 +30,9 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   m.stop();
-  await new Promise((r) => setTimeout(r, 350));
+  await new Promise((r) => {
+    setTimeout(r, 350);
+  });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });

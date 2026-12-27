@@ -1,22 +1,17 @@
 // SVG 文字列の組み立て（DOM に依存しない）。画面表示と書き出しで共通
 // 既存エディターの drawFrame / drawNode / drawEdge / markerDefs / tintFilter / buildSVG を移植
-import {
-  FALLBACK_ICON,
-  ICONS,
-  getIcon,
-  tintGroup,
-  type IconEntry,
-} from "../catalog/catalog";
-import { creditsFor, type Credit } from "../catalog/credits";
-import {
-  DEFAULT_SETTINGS,
-  FRAME_COLORS,
-  type DiagramDoc,
-  type DiagramEdge,
-  type DiagramSettings,
-  type FrameNode,
-  type IconNode,
-  type TextNode,
+import { FALLBACK_ICON, ICONS, getIcon, tintGroup } from "../catalog/catalog";
+import type { BrandIconEntry, IconEntry } from "../catalog/catalog";
+import { creditsFor } from "../catalog/credits";
+import type { Credit } from "../catalog/credits";
+import { DEFAULT_SETTINGS, FRAME_COLORS } from "../diagram/schema";
+import type {
+  DiagramDoc,
+  DiagramEdge,
+  DiagramSettings,
+  FrameNode,
+  IconNode,
+  TextNode,
 } from "../diagram/schema";
 import {
   EDGE_LABEL_LH,
@@ -29,9 +24,10 @@ import {
   nodeBox,
   nodeLookup,
   sortedFrames,
+  textFontSize,
   textWidth,
-  type NodeLookup,
 } from "./geometry";
+import type { NodeLookup } from "./geometry";
 
 export const SVGNS = "http://www.w3.org/2000/svg";
 export const FONT =
@@ -50,17 +46,21 @@ export const LOGO_EXPORT = "#000000";
 export const GH_AUTO_EXPORT = "#1f2328";
 
 export const esc = (s: unknown): string =>
-  String(s).replace(
+  String(s).replaceAll(
     /[&<>"']/g,
     (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
         c
-      ]!,
+      ] ?? c,
   );
 
 /** アイコンID → 描画に使うアイコン（無ければ代わりのアイコン） */
+const fallbackIcon = getIcon(FALLBACK_ICON);
+if (!fallbackIcon) {
+  throw new Error(`代わりのアイコン ${FALLBACK_ICON} がカタログに無い`);
+}
 export const iconOrFallback = (id: string | undefined): IconEntry =>
-  (id && getIcon(id)) || getIcon(FALLBACK_ICON)!;
+  (id && getIcon(id)) || fallbackIcon;
 
 /** 色付け：黒い部分を指定色に、白い部分は透明にする（元の SVG は書き換えない）
  *  color に 'var(--x)' を渡すと画面のテーマに合わせて色が変わる（画面表示用） */
@@ -87,14 +87,14 @@ export const filterIdOf = (ic: IconEntry): string => {
 
 /** ほぼ黒のロゴ（ダーク表示で白にする） */
 export const isDarkHex = (hex: string): boolean => {
-  const n = parseInt(hex.slice(1), 16);
+  const n = Number.parseInt(hex.slice(1), 16);
   return (
     0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 40
   );
 };
 
-export const brandIcons = (): IconEntry[] =>
-  ICONS.filter((ic) => ic.family === "simple-icons");
+export const brandIcons = (): Array<BrandIconEntry> =>
+  ICONS.filter((ic): ic is BrandIconEntry => ic.family === "simple-icons");
 
 type ColorSettings = Pick<
   DiagramSettings,
@@ -122,7 +122,7 @@ export function tintDefs(s: ColorSettings, mode: "screen" | "export"): string {
       .map((ic) =>
         tintFilter(
           "tint-" + ic.id,
-          screen && isDarkHex(ic.hex!) ? "var(--logo)" : ic.hex!,
+          screen && isDarkHex(ic.hex) ? "var(--logo)" : ic.hex,
         ),
       )
       .join("")
@@ -131,16 +131,17 @@ export function tintDefs(s: ColorSettings, mode: "screen" | "export"): string {
 
 /** 1アイコン分の書き出し色 */
 export function exportColorOf(ic: IconEntry, s: ColorSettings): string {
+  if (ic.family === "simple-icons") {
+    return ic.hex;
+  }
   const g = tintGroup(ic);
   return g === "gen"
     ? s.genericColor
-    : g === "brand"
-      ? ic.hex!
-      : g === "gh"
-        ? ic.logo
-          ? LOGO_EXPORT
-          : ghColorExport(s)
-        : s.iconColor;
+    : g === "gh"
+      ? ic.logo
+        ? LOGO_EXPORT
+        : ghColorExport(s)
+      : s.iconColor;
 }
 
 /** 描画の状態。export: true なら書き出し用（固定色・操作用の要素なし） */
@@ -166,27 +167,38 @@ export function drawFrame(n: FrameNode, ctx: DrawContext): string {
   const fill = n.fill ? c : "none";
   let s = `<g class="frame${isSel ? " sel" : ""}" data-id="${esc(n.id)}" transform="translate(${n.x} ${n.y})">`;
   s += `<rect class="f-rect" width="${n.w}" height="${n.h}" rx="10" fill="${esc(fill)}" fill-opacity="0.07" stroke="${esc(c)}" stroke-width="1.5" stroke-dasharray="7 5"/>`;
-  if (!ex) s += `<rect class="f-hit" width="${n.w}" height="${n.h}" rx="10"/>`;
-  if (n.label)
+  if (!ex) {
+    s += `<rect class="f-hit" width="${n.w}" height="${n.h}" rx="10"/>`;
+  }
+  if (n.label) {
     s += `<text class="f-label" x="12" y="22" fill="${esc(c)}"${ex ? ' font-size="13" font-weight="700"' : ""}>${esc(n.label)}</text>`;
-  if (isSel)
+  }
+  if (isSel) {
     s += `<rect class="f-resize" data-resize="1" x="${n.w - 9}" y="${n.h - 9}" width="18" height="18" rx="4"/>`;
+  }
   return s + "</g>";
 }
 
 export function drawNode(n: IconNode | TextNode, ctx: DrawContext): string {
   const ex = ctx.export;
   const cls = ["node", n.type === "text" ? "text" : "icon"];
-  if (!ex && ctx.selectedId === n.id) cls.push("sel");
-  if (!ex && ctx.pendingId === n.id) cls.push("pending");
-  if (!ex && ctx.hoverId === n.id) cls.push("hover");
+  if (!ex && ctx.selectedId === n.id) {
+    cls.push("sel");
+  }
+  if (!ex && ctx.pendingId === n.id) {
+    cls.push("pending");
+  }
+  if (!ex && ctx.hoverId === n.id) {
+    cls.push("hover");
+  }
   let s = `<g class="${cls.join(" ")}" data-id="${esc(n.id)}" transform="translate(${n.x} ${n.y})">`;
   if (n.type === "text") {
     const b = nodeBox(n),
-      fs = b.fs!,
+      fs = textFontSize(n),
       ls = lines(n.label);
-    if (!ex)
+    if (!ex) {
       s += `<rect class="t-box" x="${b.l}" y="${b.t}" width="${b.r - b.l}" height="${b.b - b.t}" rx="4"/>`;
+    }
     s += `<text class="t-text" text-anchor="middle" y="${-((ls.length - 1) * fs * 1.35) / 2 + fs * 0.35}" style="font-size:${fs}px"${ex ? ` fill="${EXPORT_COLORS.text}" font-size="${fs}"` : ""}>${labelTspans(n.label, fs * 1.35)}</text>`;
     return s + "</g>";
   }
@@ -196,8 +208,9 @@ export function drawNode(n: IconNode | TextNode, ctx: DrawContext): string {
     im = 20 * k;
   s += `<rect class="n-card" x="${-c}" y="${-c}" width="${c * 2}" height="${c * 2}" rx="${12 * Math.min(k, 1.5)}"${ex ? ` fill="${EXPORT_COLORS.card}" stroke="${EXPORT_COLORS.cardStroke}"` : ""}/>`;
   s += `<image href="${esc(ctx.hrefOf(ic.id))}" x="${-im}" y="${-im}" width="${im * 2}" height="${im * 2}" filter="url(#${filterIdOf(ic)})" preserveAspectRatio="xMidYMid meet"/>`;
-  if (n.label)
+  if (n.label) {
     s += `<text class="n-label" text-anchor="middle" y="${c + 18}"${ex ? ` fill="${EXPORT_COLORS.text}" font-size="12"` : ""}>${labelTspans(n.label, ICON_LABEL_LH)}</text>`;
+  }
   return s + "</g>";
 }
 
@@ -210,9 +223,13 @@ export function drawEdge(
 ): string {
   const ex = ctx.export;
   const g = edgeGeom(e, nodeOf);
-  if (!g) return "";
+  if (!g) {
+    return "";
+  }
   if (part === "label") {
-    if (!e.label) return "";
+    if (!e.label) {
+      return "";
+    }
     const ls = lines(e.label),
       { w: lw, h: lh } = edgeLabelSize(e.label);
     return (
@@ -227,14 +244,16 @@ export function drawEdge(
   const ms = arrow === "both" ? ` marker-start="url(#${m})"` : "";
   const dash = e.style === "dashed" ? ' stroke-dasharray="7 5"' : "";
   let s = `<g class="edge${isSel ? " sel" : ""}" data-id="${esc(e.id)}">`;
-  if (!ex) s += `<path class="e-hit" d="${g.d}"/>`;
+  if (!ex) {
+    s += `<path class="e-hit" d="${g.d}"/>`;
+  }
   s += `<path class="e-line" d="${g.d}"${dash}${me}${ms}${ex ? ` fill="none" stroke="${EXPORT_COLORS.edge}" stroke-width="1.6"` : ""}/>`;
   return s + "</g>";
 }
 
+const mk = (id: string, cls: string, color?: string) =>
+  `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="${cls}"${color ? ` fill="${color}"` : ""}/></marker>`;
 export function markerDefs(ex: boolean): string {
-  const mk = (id: string, cls: string, color?: string) =>
-    `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="strokeWidth" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="${cls}"${color ? ` fill="${color}"` : ""}/></marker>`;
   return ex
     ? mk("arrow", "m-fill", EXPORT_COLORS.edge)
     : mk("arrow", "m-fill") + mk("arrowSel", "m-fill-sel");
@@ -261,7 +280,7 @@ export function drawLayers(
 }
 
 /** 図で使っているアイコンID（見つからないものは代わりのアイコン） */
-export const usedIconIds = (doc: DiagramDoc): string[] =>
+export const usedIconIds = (doc: DiagramDoc): Array<string> =>
   doc.nodes
     .filter((n): n is IconNode => n.type === "icon")
     .map((n) => iconOrFallback(n.icon).id);
@@ -279,8 +298,10 @@ export function buildExportSvg(
 ): { svg: string; w: number; h: number } {
   const st = { ...DEFAULT_SETTINGS, ...opts.settings };
   const b = bounds(doc);
-  if (!b) throw new Error("図が空です");
-  const cs: Credit[] = st.credit ? creditsFor(usedIconIds(doc)) : [];
+  if (!b) {
+    throw new Error("図が空です");
+  }
+  const cs: Array<Credit> = st.credit ? creditsFor(usedIconIds(doc)) : [];
   const pad = 32,
     creditH = cs.length ? cs.length * 14 + 10 : 0;
   const x = Math.floor(b.x - pad),
@@ -293,7 +314,9 @@ export function buildExportSvg(
   const layers = drawLayers(doc, ctx);
   let s = `<svg xmlns="${SVGNS}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" font-family="${esc(FONT)}">`;
   s += `<title>構成図</title>`;
-  if (cs.length) s += `<desc>${esc(cs.map((c) => c.long).join(" "))}</desc>`;
+  if (cs.length) {
+    s += `<desc>${esc(cs.map((c) => c.long).join(" "))}</desc>`;
+  }
   s += `<defs>${tintDefs(st, "export")}${markerDefs(true)}</defs>`;
   s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`;
   s += layers.frames + layers.edges + layers.nodes;

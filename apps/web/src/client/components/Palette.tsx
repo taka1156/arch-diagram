@@ -1,5 +1,6 @@
 import { memo } from "hono/jsx";
 import { addIconNode } from "../actions";
+import { isElement, isInput } from "../dom";
 import {
   ICONS,
   OCT_CAT,
@@ -28,7 +29,9 @@ const OCT_ITEMS = OCT_IDS.map((id) =>
 
 function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
   const ic = ICONS[item.id];
-  if (!ic) return null;
+  if (!ic) {
+    return null;
+  }
   const cls =
     ic.group === "cf"
       ? ""
@@ -57,12 +60,20 @@ function PalItem({ item, hidden }: { item: Item; hidden: boolean }) {
 
 // キーボードで押したとき（ポインター操作は palette-drag.ts が受ける）
 const onKeyboardClick = (ev: MouseEvent) => {
-  if (ev.detail !== 0) return;
-  const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
-  if (it?.dataset.icon) addIconNode(it.dataset.icon);
+  if (ev.detail !== 0) {
+    return;
+  }
+  const it = isElement(ev.target)
+    ? ev.target.closest<HTMLElement>(".pal-item")
+    : null;
+  if (it?.dataset.icon) {
+    addIconNode(it.dataset.icon);
+  }
 };
 const onContextMenu = (ev: MouseEvent) => {
-  if ((ev.target as Element).closest(".pal-item")) ev.preventDefault();
+  if (isElement(ev.target) && ev.target.closest(".pal-item")) {
+    ev.preventDefault();
+  }
 };
 
 /** ① アイコン。Octicons のすべては数が多いので、開いたときか検索したときだけ出す（画像も表示されるまで読み込まない） */
@@ -82,8 +93,10 @@ export const Palette = memo(() => {
           placeholder="サービス名・アイコン名で絞り込み"
           aria-label="サービス名・アイコン名で絞り込み"
           onInput={(ev: Event) => {
-            S.palette.query = (ev.currentTarget as HTMLInputElement).value;
-            notify("palette");
+            if (isInput(ev.currentTarget)) {
+              S.palette.query = ev.currentTarget.value;
+              notify("palette");
+            }
           }}
         />
       </div>
@@ -104,7 +117,7 @@ export const Palette = memo(() => {
               </div>
               <div class="pal-grid" hidden={!any}>
                 {items.map((it) => (
-                  <PalItem item={it} hidden={!hit(it)} />
+                  <PalItem key={it.id} item={it} hidden={!hit(it)} />
                 ))}
               </div>
             </>
@@ -125,7 +138,7 @@ export const Palette = memo(() => {
         </button>
         <div class="pal-grid pal-more" hidden={!octOpen}>
           {OCT_ITEMS.map((it) => (
-            <PalItem item={it} hidden={!hit(it)} />
+            <PalItem key={it.id} item={it} hidden={!hit(it)} />
           ))}
         </div>
       </div>
