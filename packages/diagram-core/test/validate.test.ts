@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
+import { EXAMPLES, hasStructureIssues, validate } from "../src/index";
+import type { IssueCode } from "../src/index";
 import {
-  EXAMPLES,
-  hasStructureIssues,
-  validate,
-  type IssueCode,
-} from "../src/index";
-import { edge, file, frame, icon, okPair, text } from "./fixtures/build";
+  edge,
+  file,
+  frame,
+  icon,
+  okPair,
+  rawFile,
+  text,
+} from "./fixtures/build";
 
 const codes = (input: unknown, opts = {}) =>
   validate(input, opts).issues.map((i) => i.code);
@@ -42,7 +46,7 @@ describe("validate: 合格", () => {
 
 // ルートの判定（分岐をすべて通す）
 describe("validate: ルート", () => {
-  const table: [string, unknown, IssueCode][] = [
+  const table: Array<[string, unknown, IssueCode]> = [
     ["壊れた JSON 文字列", "{", "JSON_PARSE_ERROR"],
     ["null", null, "ROOT_INVALID"],
     ["配列", [], "ROOT_INVALID"],
@@ -105,7 +109,7 @@ describe("validate: 設定の色", () => {
       true,
     );
   });
-  const bad: [string, string, unknown][] = [
+  const bad: Array<[string, string, unknown]> = [
     ["iconColor に HTML", "iconColor", evil],
     ["genericColor に HTML", "genericColor", evil],
     ["ghColor に HTML", "ghColor", evil],
@@ -126,7 +130,7 @@ describe("validate: 設定の色", () => {
 });
 
 describe("validate: ノードの構造", () => {
-  const table: [string, unknown, IssueCode[]][] = [
+  const table: Array<[string, unknown, Array<IssueCode>]> = [
     ["オブジェクトでない", "a", ["FIELD_INVALID"]],
     [
       "id が無い",
@@ -213,12 +217,12 @@ describe("validate: ノードの構造", () => {
     ],
   ];
   it.each(table)("%s", (_, node, expected) => {
-    expect(codes(file([node]))).toEqual(expected);
+    expect(codes(rawFile([node]))).toEqual(expected);
   });
 
   it("FIELD_UNKNOWN だけのノードは usable に残し、それ以外は落とす", () => {
     const r = validate(
-      file([
+      rawFile([
         { id: "a", type: "icon", icon: "r2", x: 0, y: 0, w: 1 },
         { id: "b", type: "icon", x: 160, y: 0 },
       ]),
@@ -229,9 +233,9 @@ describe("validate: ノードの構造", () => {
     const r = validate(
       file([{ id: "n", type: "icon", icon: "worker", x: 0, y: 0 }]),
     );
-    expect(r.issues[0]!.message).toContain("workers");
-    expect(r.issues[0]!.nodeId).toBe("n");
-    expect(r.issues[0]!.path).toBe("doc.nodes[0].icon");
+    expect(r.issues[0].message).toContain("workers");
+    expect(r.issues[0].nodeId).toBe("n");
+    expect(r.issues[0].path).toBe("doc.nodes[0].icon");
   });
 });
 
@@ -241,7 +245,7 @@ describe("validate: エッジの構造", () => {
     icon("b", 160, 0),
     frame("f", -64, 160, 320, 160),
   ];
-  const table: [string, unknown, IssueCode[]][] = [
+  const table: Array<[string, unknown, Array<IssueCode>]> = [
     ["オブジェクトでない", 1, ["FIELD_INVALID"]],
     ["id が無い", { from: "a", to: "b" }, ["FIELD_MISSING"]],
     ["id が空", { id: "", from: "a", to: "b" }, ["FIELD_INVALID"]],
@@ -286,7 +290,7 @@ describe("validate: エッジの構造", () => {
     ["自分自身へ", { id: "e", from: "a", to: "a" }, ["EDGE_SELF_LOOP"]],
   ];
   it.each(table)("%s", (_, e, expected) => {
-    expect(codes(file(nodes, [e]))).toEqual(expected);
+    expect(codes(rawFile(nodes, [e]))).toEqual(expected);
   });
   it("同じ向きの重複は EDGE_DUPLICATE、逆向きは可", () => {
     expect(
@@ -310,7 +314,7 @@ describe("validate: エッジの構造", () => {
       "ICON_UNKNOWN",
       "EDGE_ENDPOINT_INVALID",
     ]);
-    expect(r.issues[1]!.message).toContain("エッジ側は直さなくてよい");
+    expect(r.issues[1].message).toContain("エッジ側は直さなくてよい");
   });
   it("接続先の無いエッジを黙って捨てず、usable から外して issue にする", () => {
     const r = validate(
@@ -343,7 +347,7 @@ describe("validate: ID", () => {
 });
 
 describe("validate: グリッドと枠の大きさ", () => {
-  const table: [string, unknown[], IssueCode[]][] = [
+  const table: Array<[string, Array<unknown>, Array<IssueCode>]> = [
     ["x がグリッド外", [icon("a", 8, 0)], ["OFF_GRID"]],
     ["x と y がグリッド外", [icon("a", 8, 8)], ["OFF_GRID", "OFF_GRID"]],
     ["負のグリッド座標は可", [icon("a", -160, -32)], []],
@@ -353,10 +357,10 @@ describe("validate: グリッドと枠の大きさ", () => {
     ["枠の w・h がちょうど最小は可", [frame("f", 0, 0, 96, 64)], []],
   ];
   it.each(table)("%s", (_, nodes, expected) => {
-    expect(codes(file(nodes))).toEqual(expected);
+    expect(codes(rawFile(nodes))).toEqual(expected);
   });
   it("提案する値は最寄りのグリッド", () => {
-    expect(validate(file([icon("a", 130, 0)])).issues[0]!.message).toContain(
+    expect(validate(file([icon("a", 130, 0)])).issues[0].message).toContain(
       "128 にしてください",
     );
   });
@@ -484,11 +488,11 @@ describe("validate: 編集URLの長さとオプション", () => {
   });
 });
 
+const msgs = (input: unknown) =>
+  validate(input).issues.map((i) => [i.code, i.message] as const);
 describe("validate: id の無い要素の文言と型の誤り", () => {
-  const msgs = (input: unknown) =>
-    validate(input).issues.map((i) => [i.code, i.message] as const);
   it("id も type も無いノードは、番号で呼ぶ", () => {
-    expect(msgs(file([{ x: 0, y: 0 }]))).toEqual([
+    expect(msgs(rawFile([{ x: 0, y: 0 }]))).toEqual([
       [
         "FIELD_MISSING",
         expect.stringContaining("doc.nodes[0] に id がありません"),
@@ -500,28 +504,28 @@ describe("validate: id の無い要素の文言と型の誤り", () => {
     ]);
   });
   it("id が無く type が不正なノードも、番号で呼ぶ", () => {
-    expect(msgs(file([{ type: "box", x: 0, y: 0 }]))[1]).toEqual([
+    expect(msgs(rawFile([{ type: "box", x: 0, y: 0 }]))[1]).toEqual([
       "NODE_TYPE_INVALID",
       expect.stringContaining('ノード 0 の type "box"'),
     ]);
   });
   it("type が文字列でなければ NODE_TYPE_INVALID", () => {
-    expect(codes(file([{ id: "n", type: 1, x: 0, y: 0 }]))).toEqual([
+    expect(codes(rawFile([{ id: "n", type: 1, x: 0, y: 0 }]))).toEqual([
       "NODE_TYPE_INVALID",
     ]);
   });
   it("id の無いエッジは番号で呼ぶ（from が無い・from が文字列でない）", () => {
     const nodes = [icon("a", 0, 0), icon("b", 160, 0)];
-    expect(msgs(file(nodes, [{ to: "b" }]))[1]).toEqual([
+    expect(msgs(rawFile(nodes, [{ to: "b" }]))[1]).toEqual([
       "FIELD_MISSING",
       expect.stringContaining("エッジ 0 に from がありません"),
     ]);
-    expect(msgs(file(nodes, [{ from: 1, to: "b" }]))[1]).toEqual([
+    expect(msgs(rawFile(nodes, [{ from: 1, to: "b" }]))[1]).toEqual([
       "FIELD_INVALID",
       expect.stringContaining("エッジ 0 の from はノードの id"),
     ]);
   });
-  const unknown: [string, unknown, IssueCode[]][] = [
+  const unknown: Array<[string, unknown, Array<IssueCode>]> = [
     [
       "text に icon",
       { id: "n", type: "text", x: 0, y: 0, icon: "r2" },
@@ -544,7 +548,7 @@ describe("validate: id の無い要素の文言と型の誤り", () => {
     ],
   ];
   it.each(unknown)("%s", (_, node, expected) => {
-    expect(codes(file([node]))).toEqual(expected);
+    expect(codes(rawFile([node]))).toEqual(expected);
   });
 });
 
@@ -553,24 +557,24 @@ describe("validate: 文言の中の値", () => {
     const [i] = validate(
       file([icon("a", 0, 0, { icon: "q".repeat(44) })]),
     ).issues;
-    expect(i!.code).toBe("ICON_UNKNOWN");
-    expect(i!.message).not.toContain("近い候補");
-    expect(i!.message).toContain(`"${"q".repeat(40)}…"`);
+    expect(i.code).toBe("ICON_UNKNOWN");
+    expect(i.message).not.toContain("近い候補");
+    expect(i.message).toContain(`"${"q".repeat(40)}…"`);
   });
   it("40 文字を超える JSON の値も省略する", () => {
     const long = Array.from({ length: 30 }, (_, i) => i);
-    expect(validate(file([long])).issues[0]!.message).toContain(
+    expect(validate(rawFile([long])).issues[0].message).toContain(
       `${JSON.stringify(long).slice(0, 40)}…）`,
     );
   });
   it("JSON にできない値（BigInt）は String で表示する", () => {
-    expect(validate(file([1n])).issues[0]!.message).toContain("（値: 1）");
+    expect(validate(rawFile([1n])).issues[0].message).toContain("（値: 1）");
   });
 });
 
 describe("validate: 直し方の提案", () => {
   // 後ろのノード b を、隙間 16px に足りない分だけグリッド単位で離す向きに動かす
-  const table: [string, [number, number], string][] = [
+  const table: Array<[string, [number, number], string]> = [
     ["右にある", [80, 0], '"b" を右へ 16px 以上動かしてください（x を 96 に）'],
     [
       "左にある",
@@ -586,17 +590,17 @@ describe("validate: 直し方の提案", () => {
   ];
   it.each(table)("NODES_TOO_CLOSE：b が a の%s", (_, [x, y], hint) => {
     const [i] = validate(file([icon("a", 0, 0), icon("b", x, y)])).issues;
-    expect(i!.code).toBe("NODES_TOO_CLOSE");
-    expect(i!.message).toContain(hint);
+    expect(i.code).toBe("NODES_TOO_CLOSE");
+    expect(i.message).toContain(hint);
   });
   it("NODE_ON_FRAME_BORDER：中心が枠の内側なら内側に収める、外側なら離す提案", () => {
     const f = frame("f", 0, 0, 320, 192);
-    expect(validate(file([f, icon("a", 16, 64)])).issues[0]!.message).toContain(
+    expect(validate(file([f, icon("a", 16, 64)])).issues[0].message).toContain(
       "枠の内側に収めてください",
     );
-    expect(
-      validate(file([f, icon("a", -32, 64)])).issues[0]!.message,
-    ).toContain("枠の外に 5px 以上離して置く");
+    expect(validate(file([f, icon("a", -32, 64)])).issues[0].message).toContain(
+      "枠の外に 5px 以上離して置く",
+    );
   });
 });
 

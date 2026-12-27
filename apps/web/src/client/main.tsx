@@ -11,4 +11,6 @@ export function mount(root: HTMLElement): () => void {
 }
 
 const root = document.getElementById("app");
-if (root) mount(root);
+if (root) {
+  mount(root);
+}

@@ -9,7 +9,7 @@ import {
 } from "../src/index";
 
 describe("edit-url", () => {
-  const f = EXAMPLES[1]!.diagram;
+  const f = EXAMPLES[1].diagram;
   it("encode → decode で元に戻る（v と doc だけを入れる）", () => {
     const withExtra = { ...f, settings: { credit: false } };
     expect(decodeDiagram(encodeDiagram(withExtra))).toEqual({

@@ -1,6 +1,7 @@
 // パレットからのドラッグ・フリック・タップ。指を離す位置はパレットの外なので、window で受ける
 import { addIconNode } from "./actions";
 import { toWorld } from "./canvas";
+import { isElement } from "./dom";
 
 type Drag = {
   id: string;
@@ -9,7 +10,7 @@ type Drag = {
   x0: number;
   y0: number;
   moved: boolean;
-  trail: { x: number; y: number; t: number }[];
+  trail: Array<{ x: number; y: number; t: number }>;
 };
 let palDrag: Drag | null = null;
 
@@ -25,13 +26,16 @@ function overCanvas(x: number, y: number): boolean {
 }
 
 export function onPalettePointerDown(ev: PointerEvent): void {
-  const it = (ev.target as Element).closest<HTMLElement>(".pal-item");
+  const it = isElement(ev.target)
+    ? ev.target.closest<HTMLElement>(".pal-item")
+    : null;
   if (
     !it ||
     !it.dataset.icon ||
     (ev.pointerType === "mouse" && ev.button !== 0)
-  )
+  ) {
     return;
+  }
   palDrag = {
     id: it.dataset.icon,
     el: it,
@@ -44,10 +48,14 @@ export function onPalettePointerDown(ev: PointerEvent): void {
 }
 
 function onMove(ev: PointerEvent): void {
-  if (!palDrag || ev.pointerId !== palDrag.pid) return;
+  if (!palDrag || ev.pointerId !== palDrag.pid) {
+    return;
+  }
   const d = Math.hypot(ev.clientX - palDrag.x0, ev.clientY - palDrag.y0);
   palDrag.trail.push({ x: ev.clientX, y: ev.clientY, t: performance.now() });
-  if (palDrag.trail.length > 8) palDrag.trail.shift();
+  if (palDrag.trail.length > 8) {
+    palDrag.trail.shift();
+  }
   if (!palDrag.moved && d > 8) {
     palDrag.moved = true;
     try {
@@ -59,7 +67,7 @@ function onMove(ev: PointerEvent): void {
     const g = document.createElement("div");
     g.id = "ghost";
     g.innerHTML = palDrag.el.querySelector(".pi")?.outerHTML ?? "";
-    document.body.appendChild(g);
+    document.body.append(g);
   }
   if (palDrag.moved) {
     const g = ghost();
@@ -71,11 +79,15 @@ function onMove(ev: PointerEvent): void {
 }
 
 function endDrag(ev: PointerEvent, cancelled: boolean): void {
-  if (!palDrag || ev.pointerId !== palDrag.pid) return;
+  if (!palDrag || ev.pointerId !== palDrag.pid) {
+    return;
+  }
   const p = palDrag;
   palDrag = null;
   ghost()?.remove();
-  if (cancelled) return; // 横スクロールなどでブラウザに取られた
+  if (cancelled) {
+    return;
+  } // 横スクロールなどでブラウザに取られた
   if (!p.moved) {
     addIconNode(p.id); // タップ → 中央に追加
     return;
@@ -86,10 +98,14 @@ function endDrag(ev: PointerEvent, cancelled: boolean): void {
   }
   // フリック：素早く払ったら中央に追加
   const a = p.trail[0],
-    b = p.trail[p.trail.length - 1];
-  if (!a || !b) return;
+    b = p.trail.at(-1);
+  if (!a || !b) {
+    return;
+  }
   const v = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, b.t - a.t);
-  if (v > 0.5) addIconNode(p.id);
+  if (v > 0.5) {
+    addIconNode(p.id);
+  }
 }
 
 export function installPaletteDrag(signal: AbortSignal): void {

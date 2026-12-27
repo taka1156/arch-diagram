@@ -1,4 +1,4 @@
-import * as C from "@arch-diagram/diagram-core";
+import { FRAME_COLORS, GH_AUTO_EXPORT } from "@arch-diagram/diagram-core";
 import type {
   DiagramEdge,
   DiagramNode,
@@ -21,19 +21,21 @@ import {
   snapshot,
 } from "../actions";
 import { renderScene } from "../canvas";
+import { isInput, isTextField } from "../dom";
 import { iconOf } from "../icons";
 import { S, useVersion } from "../state";
 
 function Seg<T extends string>(props: {
   name: string;
   cur: string;
-  opts: readonly (readonly [T, string])[];
+  opts: ReadonlyArray<readonly [T, string]>;
   onPick: (v: T) => void;
 }) {
   return (
     <div class="seg" data-seg={props.name}>
       {props.opts.map(([v, l]) => (
         <button
+          key={v}
           type="button"
           data-v={v}
           class={props.cur === v ? "on" : ""}
@@ -46,17 +48,21 @@ function Seg<T extends string>(props: {
   );
 }
 
-const valueOf = (ev: Event): string =>
-  (ev.currentTarget as HTMLInputElement).value;
+const valueOf = (ev: Event): string => {
+  const t = ev.currentTarget;
+  return isTextField(t) ? t.value : "";
+};
 const checkedOf = (ev: Event): boolean =>
-  (ev.currentTarget as HTMLInputElement).checked;
+  isInput(ev.currentTarget) && ev.currentTarget.checked;
 
 /* ---------- 選んだものを変える（いま選んでいるものを、押した時点で引き直す） ---------- */
 const labelTarget = (): DiagramNode | DiagramEdge | undefined =>
   selectedNode() ?? selectedEdge();
 const onLabelInput = (ev: Event) => {
   const t = labelTarget();
-  if (!t) return;
+  if (!t) {
+    return;
+  }
   t.label = valueOf(ev);
   renderScene();
   save();
@@ -68,16 +74,22 @@ const DelButton = () => (
 );
 function editNode(fn: (n: DiagramNode) => void, inspector = true): void {
   const n = selectedNode();
-  if (!n) return;
+  if (!n) {
+    return;
+  }
   snapshot();
   fn(n);
   renderScene();
-  if (inspector) renderInspector();
+  if (inspector) {
+    renderInspector();
+  }
   save();
 }
 function editEdge(fn: (e: DiagramEdge) => void): void {
   const e = selectedEdge();
-  if (!e) return;
+  if (!e) {
+    return;
+  }
   snapshot();
   fn(e);
   renderScene();
@@ -101,8 +113,9 @@ function FrameForm({ n }: { n: FrameNode }) {
       <div class="field">
         <span class="lbl">色</span>
         <div class="swatches">
-          {C.FRAME_COLORS.map((c) => (
+          {FRAME_COLORS.map((c) => (
             <button
+              key={c}
               type="button"
               class={"swatch" + (n.color === c ? " on" : "")}
               data-color={c}
@@ -111,7 +124,9 @@ function FrameForm({ n }: { n: FrameNode }) {
               aria-label={`色 ${c}`}
               onClick={() =>
                 editNode((m) => {
-                  if (m.type === "frame") m.color = c;
+                  if (m.type === "frame") {
+                    m.color = c;
+                  }
                 })
               }
             ></button>
@@ -126,7 +141,9 @@ function FrameForm({ n }: { n: FrameNode }) {
           onInput={(ev: Event) => {
             const on = checkedOf(ev);
             editNode((m) => {
-              if (m.type === "frame") m.fill = on;
+              if (m.type === "frame") {
+                m.fill = on;
+              }
             }, false);
           }}
         />{" "}
@@ -171,7 +188,9 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
             ]}
             onPick={(v) =>
               editNode((m) => {
-                if (m.type === "text") m.size = v as C.TextSize;
+                if (m.type === "text") {
+                  m.size = v;
+                }
               })
             }
           />
@@ -182,7 +201,9 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
             opts={ICON_SIZE_OPTS}
             onPick={(v) =>
               editNode((m) => {
-                if (m.type === "icon") m.size = v;
+                if (m.type === "icon") {
+                  m.size = v;
+                }
               })
             }
           />
@@ -204,15 +225,15 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
   );
 }
 
+const nm = (x: DiagramNode | undefined) =>
+  x
+    ? (
+        x.label ||
+        (x.type === "icon" ? iconOf(x.icon)?.label : "") ||
+        "?"
+      ).split("\n")[0]
+    : "?";
 function EdgeForm({ e }: { e: DiagramEdge }) {
-  const nm = (x: DiagramNode | undefined) =>
-    x
-      ? (
-          x.label ||
-          (x.type === "icon" ? iconOf(x.icon)?.label : "") ||
-          "?"
-        ).split("\n")[0]
-      : "?";
   return (
     <>
       <p class="hint" style="margin:0 0 8px">
@@ -293,7 +314,7 @@ function Swatches({
   input,
 }: {
   k: ColorKey;
-  colors: string[];
+  colors: Array<string>;
   input: { id: string; value: string };
 }) {
   const cur = S.settings[k];
@@ -301,6 +322,7 @@ function Swatches({
     <>
       {colors.map((c) => (
         <button
+          key={c}
           type="button"
           class={"swatch" + (same(cur, c) ? " on" : "")}
           style={`background:${c}`}
@@ -367,7 +389,7 @@ function SettingsForm() {
             colors={["#57606a", "#2563eb", "#8250df"]}
             input={{
               id: "fGhColor",
-              value: st.ghColor === "auto" ? C.GH_AUTO_EXPORT : st.ghColor,
+              value: st.ghColor === "auto" ? GH_AUTO_EXPORT : st.ghColor,
             }}
           />
         </div>

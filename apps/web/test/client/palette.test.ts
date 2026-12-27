@@ -8,7 +8,8 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { $, boot, flush, type Booted } from "./fixtures/boot";
+import { $, boot, flush } from "./fixtures/boot";
+import type { Booted } from "./fixtures/boot";
 
 let m: Booted;
 const search = async (q: string) => {
@@ -30,13 +31,15 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   m.stop();
-  await new Promise((r) => setTimeout(r, 350));
+  await new Promise((r) => {
+    setTimeout(r, 350);
+  });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe("Palette: 項目の見た目", () => {
-  const cls: [string, string, string][] = [
+  const cls: Array<[string, string, string]> = [
     ["Cloudflare は色付けの class なし", "workers", "pi"],
     ["ロゴ（Simple Icons）は brand", "si-react", "pi brand"],
     ["GitHub のロゴは logo", "gh-github", "pi logo"],

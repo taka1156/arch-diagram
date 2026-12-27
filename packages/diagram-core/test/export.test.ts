@@ -8,9 +8,8 @@ import {
   buildDrawioLibrary,
   getIcon,
   toMermaid,
-  type DiagramDoc,
-  type IconEntry,
 } from "../src/index";
+import type { DiagramDoc, IconEntry } from "../src/index";
 import { edge, frame, icon, text } from "./fixtures/build";
 
 const doc = (
@@ -24,14 +23,16 @@ const dataOf = (id: string) => `data:${id}`;
 /** セル id の style 属性 */
 const styleOf = (xml: string, id: string) =>
   xml.match(new RegExp(`<mxCell id="${id}"[^>]*style="([^"]*)"`))?.[1];
-const pair = (extra: Record<string, unknown> = {}) =>
+const pair = (extra: object = {}) =>
   doc(
     [icon("a", 0, 0, { label: "A" }), icon("b", 160, 0, { label: "B" })],
     [edge("e", "a", "b", extra)],
   );
 
+const labels = (pred: (ic: IconEntry) => boolean) =>
+  ICONS.filter(pred).map((ic) => ic.label);
 describe("draw.io", () => {
-  const ex = EXAMPLES[0]!.diagram.doc;
+  const ex = EXAMPLES[0].diagram.doc;
   it("draw.io はノード・エッジ・出典のセルを持つ", () => {
     const xml = buildDrawio(ex, { dataOf });
     expect(xml.match(/vertex="1"/g)).toHaveLength(6 + 1);
@@ -77,7 +78,7 @@ describe("draw.io", () => {
     );
   });
 
-  const edges: [string, Record<string, unknown>, string[], string[]][] = [
+  const edges: Array<[string, object, Array<string>, Array<string>]> = [
     [
       "省略時は終点の矢印・実線・直線",
       {},
@@ -96,8 +97,12 @@ describe("draw.io", () => {
   ];
   it.each(edges)("エッジ：%s", (_, extra, has, hasNot) => {
     const style = styleOf(buildDrawio(pair(extra), { dataOf }), "ce")!;
-    for (const x of has) expect(style).toContain(x);
-    for (const x of hasNot) expect(style).not.toContain(x);
+    for (const x of has) {
+      expect(style).toContain(x);
+    }
+    for (const x of hasNot) {
+      expect(style).not.toContain(x);
+    }
   });
 
   it("ラベルは HTML にしてから XML の属性にエスケープする（改行は <br>）", () => {
@@ -128,14 +133,10 @@ describe("draw.io", () => {
     const lib = buildDrawioLibrary({ dataOf });
     const body = lib.slice("<mxlibrary>".length, -"</mxlibrary>".length);
     expect(body).not.toContain("<");
-    const items = JSON.parse(
-      body.replace(/&lt;/g, "<").replace(/&amp;/g, "&"),
-    ) as {
-      title: string;
-    }[];
-    const labels = (pred: (ic: IconEntry) => boolean) =>
-      ICONS.filter(pred).map((ic) => ic.label);
-    expect(items.map((x) => x.title)).toEqual([
+    const items: unknown = JSON.parse(
+      body.replaceAll("&lt;", "<").replaceAll("&amp;", "&"),
+    );
+    const titles = [
       ...labels((ic) => ic.family === "cloudflare"),
       ...labels(
         (ic) =>
@@ -144,12 +145,13 @@ describe("draw.io", () => {
       ...labels((ic) => ic.family === "simple-icons"),
       ...labels((ic) => ic.category === OCTICONS_ALL_CATEGORY),
       ...labels((ic) => ic.family === "generic"),
-    ]);
+    ];
+    expect(items).toMatchObject(titles.map((title) => ({ title })));
   });
 });
 
 describe("Mermaid", () => {
-  const ex = EXAMPLES[0]!.diagram.doc;
+  const ex = EXAMPLES[0].diagram.doc;
   it("Mermaid は枠を subgraph にし、線の種類を変える", () => {
     expect(toMermaid(ex)).toBe(
       [
@@ -170,7 +172,7 @@ describe("Mermaid", () => {
     );
   });
 
-  const ops: [string, string, string][] = [
+  const ops: Array<[string, string, string]> = [
     ["end", "solid", "-->"],
     ["end", "dashed", "-.->"],
     ["both", "solid", "<-->"],

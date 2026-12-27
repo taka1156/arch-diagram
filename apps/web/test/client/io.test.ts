@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 // 読み込み（JSON・編集URL）と書き出し。編集URLを開く主な流れ（開く・キャンセル・壊れた URL）は editor.test.ts で見る
-import {
-  editHash,
-  encodeDiagram,
-  type DiagramDoc,
-  type DiagramFile,
+import { editHash, encodeDiagram } from "@arch-diagram/diagram-core";
+import type {
+  DiagramDoc,
+  DiagramFile,
+  IconNode,
 } from "@arch-diagram/diagram-core";
 import {
   afterEach,
@@ -14,10 +14,12 @@ import {
   it,
   vi,
 } from "vite-plus/test";
-import { fresh, type Mods } from "./fixtures/fresh";
+import { FakeClipboard, FakeContext2D } from "./fixtures/fakes";
+import { fresh } from "./fixtures/fresh";
+import type { Mods } from "./fixtures/fresh";
 
 let m: Mods;
-const icon = (id: string, x: number, y: number) => ({
+const icon = (id: string, x: number, y: number): IconNode => ({
   id,
   type: "icon",
   icon: "workers",
@@ -25,26 +27,27 @@ const icon = (id: string, x: number, y: number) => ({
   x,
   y,
 });
-const pair = (): DiagramDoc =>
-  ({
-    nodes: [icon("a", 0, 0), icon("b", 160, 0)],
-    edges: [{ id: "e", from: "a", to: "b" }],
-  }) as DiagramDoc;
+const pair = (): DiagramDoc => ({
+  nodes: [icon("a", 0, 0), icon("b", 160, 0)],
+  edges: [{ id: "e", from: "a", to: "b" }],
+});
 const jsonFile = (data: unknown, name = "a.json", type = "") =>
   new File([typeof data === "string" ? data : JSON.stringify(data)], name, {
     type,
   });
 /** ダウンロードしたファイル名と中身 */
-let saved: { name: string; blob: Blob }[] = [];
+let saved: Array<{ name: string; blob: Blob }> = [];
 /** 捨てた URL */
-let revoked: string[] = [];
+let revoked: Array<string> = [];
 
 beforeEach(async () => {
   m = await fresh();
   saved = [];
   vi.stubGlobal("confirm", () => true);
   vi.spyOn(URL, "createObjectURL").mockImplementation((b) => {
-    saved.push({ name: "", blob: b as Blob });
+    if ("arrayBuffer" in b) {
+      saved.push({ name: "", blob: b });
+    }
     return "blob:x";
   });
   revoked = [];
@@ -54,7 +57,7 @@ beforeEach(async () => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
     this: HTMLAnchorElement,
   ) {
-    saved[saved.length - 1]!.name = this.download;
+    saved.at(-1)!.name = this.download;
   });
   vi.stubGlobal("fetch", () => Promise.resolve(new Response("<svg/>")));
 });
@@ -184,7 +187,7 @@ describe("io: JSON を開く", () => {
     expect(m.S.settings).toEqual(before);
     expect(m.S.issues?.list.map((i) => i.code)).toEqual(["NODE_TYPE_INVALID"]);
   });
-  const dropped: [string, File, string][] = [
+  const dropped: Array<[string, File, string]> = [
     ["拡張子 .JSON（大文字）", jsonFile(pair(), "A.JSON"), "読み込みました"],
     [
       "種類が application/json",
@@ -203,22 +206,21 @@ describe("io: JSON を開く", () => {
   });
 });
 
+const open = (file: DiagramFile, ask: boolean) => {
+  history.replaceState(null, "", "/" + editHash(file));
+  return m.io.openFromHash({ ask });
+};
 describe("io: 編集URLを開く", () => {
-  const open = (file: DiagramFile, ask: boolean) => {
-    history.replaceState(null, "", "/" + editHash(file));
-    return m.io.openFromHash({ ask });
-  };
   it("編集URLのハッシュでなければ何もしない", () => {
     history.replaceState(null, "", "/#about");
     expect(m.io.openFromHash({ ask: true })).toBe(false);
     expect(location.hash).toBe("#about");
   });
   it("展開できても使える要素が無ければ、知らせて一覧に出す", () => {
-    history.replaceState(
-      null,
-      "",
-      `/#d=${encodeDiagram({ v: 2, doc: { nodes: [], edges: [] } } as never)}`,
-    );
+    // 対応していない版の図（型に無い値なので後から入れる）
+    const v2: DiagramFile = { v: 1, doc: { nodes: [], edges: [] } };
+    Reflect.set(v2, "v", 2);
+    history.replaceState(null, "", `/#d=${encodeDiagram(v2)}`);
     expect(m.io.openFromHash({ ask: true })).toBe(false);
     expect(location.hash).toBe("");
     expect(m.S.toast.msg).toContain("編集URLの図を開けませんでした：");
@@ -227,7 +229,7 @@ describe("io: 編集URLを開く", () => {
   it("ask: false なら、いまの図が違っても確認せずに開く", () => {
     const ask = vi.fn(() => false);
     vi.stubGlobal("confirm", ask);
-    m.S.doc = { nodes: [icon("x", 0, 0)], edges: [] } as DiagramDoc;
+    m.S.doc = { nodes: [icon("x", 0, 0)], edges: [] };
     expect(open({ v: 1, doc: pair() }, false)).toBe(true);
     expect(ask).not.toHaveBeenCalled();
     expect(m.S.undoStack).toHaveLength(1);
@@ -249,12 +251,11 @@ describe("io: 編集URLを開く", () => {
   });
 });
 
+const run = (
+  act: Parameters<Mods["io"]["runExportAction"]>[0],
+  openFile = () => {},
+) => m.io.runExportAction(act, openFile);
 describe("io: 書き出しメニュー", () => {
-  const run = (
-    act: Parameters<Mods["io"]["runExportAction"]>[0],
-    openFile = () => {},
-  ) => m.io.runExportAction(act, openFile);
-
   it("開いているメニューを閉じてから実行する", async () => {
     const d = document.createElement("details");
     d.open = true;
@@ -279,7 +280,7 @@ describe("io: 書き出しメニュー", () => {
     await run("svg");
     vi.useRealTimers();
     expect(saved.map((s) => s.name)).toEqual(["cf-diagram-2026-12-17.svg"]);
-    expect(await saved[0]!.blob.text()).toContain(
+    expect(await saved[0].blob.text()).toContain(
       'href="data:image/svg+xml;base64,PHN2Zy8+"',
     );
     expect(m.S.toast.msg).toBe("SVG を保存しました");
@@ -295,30 +296,30 @@ describe("io: 書き出しメニュー", () => {
   it("drawio：draw.io ファイルを保存する", async () => {
     m.S.doc = pair();
     await run("drawio");
-    expect(saved[0]!.name).toMatch(/^cf-diagram-\d{4}-\d{2}-\d{2}\.drawio$/);
-    expect(await saved[0]!.blob.text()).toMatch(/^<mxfile /);
+    expect(saved[0].name).toMatch(/^cf-diagram-\d{4}-\d{2}-\d{2}\.drawio$/);
+    expect(await saved[0].blob.text()).toMatch(/^<mxfile /);
     expect(m.S.toast.msg).toBe("draw.io ファイルを保存しました");
   });
   it("library：全アイコンのライブラリを保存する", async () => {
     await run("library");
-    expect(saved[0]!.name).toBe("cloudflare-icons.drawio-library.xml");
-    expect(await saved[0]!.blob.text()).toMatch(/^<mxlibrary>/);
+    expect(saved[0].name).toBe("cloudflare-icons.drawio-library.xml");
+    expect(await saved[0].blob.text()).toMatch(/^<mxlibrary>/);
   });
   it("mermaid / iconlist：文字列をコピーして知らせる", async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>(() =>
       Promise.resolve(),
     );
-    vi.spyOn(navigator, "clipboard", "get").mockReturnValue({
-      writeText,
-    } as unknown as Clipboard);
+    vi.spyOn(navigator, "clipboard", "get").mockReturnValue(
+      new FakeClipboard(writeText),
+    );
     m.S.doc = pair();
     await run("mermaid");
-    expect(writeText.mock.calls[0]![0]).toMatch(/^flowchart LR\n/);
+    expect(writeText.mock.calls[0][0]).toMatch(/^flowchart LR\n/);
     expect(m.S.toast.msg).toBe(
       "Mermaid をコピーしました（アイコンは含まれません）",
     );
     await run("iconlist");
-    const md = writeText.mock.calls[1]![0];
+    const md = writeText.mock.calls[1][0];
     // 汎用と Octicons 全件は表に入れない
     expect(md).toContain("| Workers | ");
     expect(md).not.toContain("| ユーザー | ");
@@ -332,7 +333,7 @@ describe("io: 書き出しメニュー", () => {
   });
 
   describe("png", () => {
-    const ctx2d = { fillStyle: "", fillRect: vi.fn(), drawImage: vi.fn() };
+    const ctx2d = new FakeContext2D(document.createElement("canvas"));
     beforeEach(() => {
       m.S.doc = pair();
       vi.stubGlobal(
@@ -343,7 +344,7 @@ describe("io: 書き出しメニュー", () => {
         },
       );
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-        ctx2d as never,
+        ctx2d,
       );
       vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) =>
         cb(new Blob(["png"])),
@@ -355,7 +356,7 @@ describe("io: 書き出しメニュー", () => {
         "",
         expect.stringMatching(/\.png$/),
       ]);
-      expect(await saved[1]!.blob.text()).toBe("png");
+      expect(await saved[1].blob.text()).toBe("png");
       expect(ctx2d.fillStyle).toBe("#fff");
       expect(ctx2d.drawImage).toHaveBeenCalledTimes(2);
       expect(revoked).toContain("blob:x");
@@ -366,7 +367,7 @@ describe("io: 書き出しメニュー", () => {
       await run("png");
       expect(m.S.toast.msg).toBe("PNG を作れませんでした");
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-        ctx2d as never,
+        ctx2d,
       );
       vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((cb) =>
         cb(null),

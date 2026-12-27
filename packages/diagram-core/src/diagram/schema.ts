@@ -81,8 +81,8 @@ export interface DiagramEdge {
 }
 
 export interface DiagramDoc {
-  nodes: DiagramNode[];
-  edges: DiagramEdge[];
+  nodes: Array<DiagramNode>;
+  edges: Array<DiagramEdge>;
 }
 
 /** エディターの表示設定（図の中身ではない） */

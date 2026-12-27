@@ -1,5 +1,19 @@
 // 読み込み（JSON・編集URL）と書き出し。検証と組み立ては core、ファイル保存と PNG 化はここ
-import * as C from "@arch-diagram/diagram-core";
+import {
+  APP_ID,
+  CF_ICON_SOURCE,
+  SCHEMA_VERSION,
+  buildDrawio,
+  buildDrawioLibrary,
+  buildExportSvg,
+  decodeDiagram,
+  editPayloadFromHash,
+  migrate,
+  normalizeDoc,
+  toMermaid,
+  usedIconIds,
+  validate,
+} from "@arch-diagram/diagram-core";
 import type {
   DiagramDoc,
   DiagramSettings,
@@ -25,7 +39,7 @@ import { S, notify } from "./state";
 import { copyText, download, replaceUrl, stamp, toast } from "./util";
 
 /* ---------- 読み込み（読み込めない要素は黙って捨てずに表示する） ---------- */
-export function showIssues(title: string, issues: Issue[]): void {
+export function showIssues(title: string, issues: Array<Issue>): void {
   S.issues = issues.length ? { title, list: issues } : null;
   notify("issues");
 }
@@ -35,31 +49,38 @@ export function closeIssues(): void {
 }
 
 export type CheckResult =
-  | { doc: DiagramDoc; settings?: Partial<DiagramSettings>; issues: Issue[] }
-  | { doc: null; error: string; issues: Issue[] };
+  | {
+      doc: DiagramDoc;
+      settings?: Partial<DiagramSettings>;
+      issues: Array<Issue>;
+    }
+  | { doc: null; error: string; issues: Array<Issue> };
 /**
  * 読み込んだ JSON を検査して、エディターで使える図にする。
  * 構造の問題がある要素は除いて読み込み、その内容を issues として返す（レイアウトの注意はここでは出さない）。
  */
 export function checkInput(data: unknown): CheckResult {
-  const r = C.validate(C.migrate(data), { layout: false });
-  if (!r.usable)
+  const r = validate(migrate(data), { layout: false });
+  if (!r.usable) {
     return {
       doc: null,
       error: r.issues.map((i) => i.message).join(" "),
       issues: r.issues,
     };
+  }
   return {
-    doc: C.normalizeDoc(r.usable.doc, { snap: false }),
+    doc: normalizeDoc(r.usable.doc, { snap: false }),
     settings: r.usable.settings,
     issues: r.issues,
   };
 }
-export const dropNote = (issues: Issue[]): string =>
+export const dropNote = (issues: Array<Issue>): string =>
   `読み込めなかった要素があります（${issues.length} 件。その要素を除いて読み込みました）`;
 
 function adoptColors(st: Partial<DiagramSettings> | undefined): void {
-  if (!st) return;
+  if (!st) {
+    return;
+  }
   S.settings.iconColor = st.iconColor || S.settings.iconColor;
   S.settings.genericColor = st.genericColor || S.settings.genericColor;
 }
@@ -73,7 +94,9 @@ export async function openJSON(file: File): Promise<void> {
       throw new Error("JSON として読めません");
     }
     const r = checkInput(data);
-    if (!r.doc) throw new Error(r.error);
+    if (!r.doc) {
+      throw new Error(r.error);
+    }
     snapshot();
     S.doc = r.doc;
     S.sel = null;
@@ -85,8 +108,11 @@ export async function openJSON(file: File): Promise<void> {
     save();
     showIssues(dropNote(r.issues), r.issues);
     toast("読み込みました");
-  } catch (e) {
-    toast("読み込めませんでした：" + (e as Error).message);
+  } catch (error) {
+    toast(
+      "読み込めませんでした：" +
+        (error instanceof Error ? error.message : String(error)),
+    );
   }
 }
 
@@ -100,14 +126,19 @@ const clearEditHash = (): void =>
  * @returns URL の図を開いたら true
  */
 export function openFromHash({ ask }: { ask: boolean }): boolean {
-  const payload = C.editPayloadFromHash(location.hash);
-  if (payload === null) return false;
+  const payload = editPayloadFromHash(location.hash);
+  if (payload === null) {
+    return false;
+  }
   clearEditHash();
   let r: CheckResult;
   try {
-    r = checkInput(C.decodeDiagram(payload));
-  } catch (e) {
-    toast("編集URLの図を開けませんでした：" + (e as Error).message);
+    r = checkInput(decodeDiagram(payload));
+  } catch (error) {
+    toast(
+      "編集URLの図を開けませんでした：" +
+        (error instanceof Error ? error.message : String(error)),
+    );
     return false;
   }
   if (!r.doc) {
@@ -116,7 +147,7 @@ export function openFromHash({ ask }: { ask: boolean }): boolean {
     return false;
   }
   const same =
-    JSON.stringify(C.normalizeDoc(S.doc, { snap: false })) ===
+    JSON.stringify(normalizeDoc(S.doc, { snap: false })) ===
     JSON.stringify(r.doc);
   if (
     ask &&
@@ -129,7 +160,9 @@ export function openFromHash({ ask }: { ask: boolean }): boolean {
     toast("いまの図のままにしました");
     return false;
   }
-  if (!same) snapshot();
+  if (!same) {
+    snapshot();
+  }
   S.doc = r.doc;
   S.sel = null;
   S.pending = null;
@@ -143,11 +176,13 @@ export function openFromHash({ ask }: { ask: boolean }): boolean {
 }
 
 /* ---------- 書き出し ---------- */
-const iconIds = (): string[] => C.usedIconIds(S.doc);
+const iconIds = (): Array<string> => usedIconIds(S.doc);
 async function buildSVG(): Promise<{ svg: string; w: number; h: number }> {
-  if (!S.doc.nodes.length) throw new Error("図が空です");
+  if (!S.doc.nodes.length) {
+    throw new Error("図が空です");
+  }
   await loadAllIcons(iconIds());
-  return C.buildExportSvg(S.doc, { settings: S.settings, dataOf });
+  return buildExportSvg(S.doc, { settings: S.settings, dataOf });
 }
 async function exportSVG(): Promise<void> {
   const { svg } = await buildSVG();
@@ -169,19 +204,26 @@ async function exportPNG(): Promise<void> {
     c.width = w * k;
     c.height = h * k;
     const ctx = c.getContext("2d");
-    if (!ctx) throw new Error("PNG を作れませんでした");
+    if (!ctx) {
+      throw new Error("PNG を作れませんでした");
+    }
     const draw = () => {
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
     };
     draw();
-    await new Promise((r) => setTimeout(r, 120)); // Safari：中の画像の読み込み待ち
+    // Safari：中の画像の読み込み待ち
+    await new Promise((r) => {
+      setTimeout(r, 120);
+    });
     draw();
-    const blob = await new Promise<Blob | null>((r) =>
-      c.toBlob(r, "image/png"),
-    );
-    if (!blob) throw new Error("PNG を作れませんでした");
+    const blob = await new Promise<Blob | null>((r) => {
+      c.toBlob(r, "image/png");
+    });
+    if (!blob) {
+      throw new Error("PNG を作れませんでした");
+    }
     download(blob, `cf-diagram-${stamp()}.png`);
     toast("PNG を保存しました");
   } finally {
@@ -189,9 +231,11 @@ async function exportPNG(): Promise<void> {
   }
 }
 async function exportDrawio(): Promise<void> {
-  if (!S.doc.nodes.length) throw new Error("図が空です");
+  if (!S.doc.nodes.length) {
+    throw new Error("図が空です");
+  }
   await loadAllIcons(iconIds());
-  const xml = C.buildDrawio(S.doc, { settings: S.settings, dataOf });
+  const xml = buildDrawio(S.doc, { settings: S.settings, dataOf });
   download(
     new Blob([xml], { type: "application/xml" }),
     `cf-diagram-${stamp()}.drawio`,
@@ -200,7 +244,7 @@ async function exportDrawio(): Promise<void> {
 }
 async function exportLibrary(): Promise<void> {
   await loadAllIcons(Object.keys(ICONS));
-  const xml = C.buildDrawioLibrary({ settings: S.settings, dataOf });
+  const xml = buildDrawioLibrary({ settings: S.settings, dataOf });
   download(
     new Blob([xml], { type: "application/xml" }),
     "cloudflare-icons.drawio-library.xml",
@@ -217,7 +261,7 @@ function iconListMarkdown(): string {
         `| ${ic.label} | ${ic.cat} | ${new URL(ic.url ?? "", location.href).href} |`,
     );
   return (
-    `<!-- Cloudflare icons: Cloudflare Developer Documentation (CC BY 4.0) ${C.CF_ICON_SOURCE} / GitHub icons: Octicons (MIT) https://github.com/primer/octicons / Framework logos: Simple Icons (CC0) https://simpleicons.org（Vue.js のロゴは CC BY-NC-SA 4.0 https://github.com/vuejs/art）。ロゴ（GitHub・フレームワーク）は色を変えずに使う -->\n` +
+    `<!-- Cloudflare icons: Cloudflare Developer Documentation (CC BY 4.0) ${CF_ICON_SOURCE} / GitHub icons: Octicons (MIT) https://github.com/primer/octicons / Framework logos: Simple Icons (CC0) https://simpleicons.org（Vue.js のロゴは CC BY-NC-SA 4.0 https://github.com/vuejs/art）。ロゴ（GitHub・フレームワーク）は色を変えずに使う -->\n` +
     "| サービス | 分類 | URL（黒一色の SVG。draw.io では `shape=image;image=URL` で使える） |\n| --- | --- | --- |\n" +
     rows.join("\n") +
     "\n" +
@@ -226,8 +270,8 @@ function iconListMarkdown(): string {
 }
 function exportJSON(): void {
   const data = {
-    app: C.APP_ID,
-    v: C.SCHEMA_VERSION,
+    app: APP_ID,
+    v: SCHEMA_VERSION,
     doc: S.doc,
     settings: {
       iconColor: S.settings.iconColor,
@@ -270,9 +314,11 @@ export async function runExportAction(
         await exportDrawio();
         break;
       case "mermaid":
-        if (!S.doc.nodes.length) throw new Error("図が空です");
+        if (!S.doc.nodes.length) {
+          throw new Error("図が空です");
+        }
         await copyText(
-          C.toMermaid(S.doc),
+          toMermaid(S.doc),
           "Mermaid をコピーしました（アイコンは含まれません）",
         );
         break;
@@ -295,14 +341,16 @@ export async function runExportAction(
         clearAll();
         break;
     }
-  } catch (e) {
-    toast((e as Error).message);
+  } catch (error) {
+    toast(error instanceof Error ? error.message : String(error));
   }
 }
 
 /** キャンバスにファイルを落としたとき */
 export function openDroppedFile(f: File): void {
-  if (/\.json$/i.test(f.name) || f.type === "application/json")
+  if (/\.json$/i.test(f.name) || f.type === "application/json") {
     void openJSON(f);
-  else toast("JSON ファイルを落としてください");
+  } else {
+    toast("JSON ファイルを落としてください");
+  }
 }

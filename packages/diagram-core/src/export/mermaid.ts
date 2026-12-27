@@ -3,16 +3,16 @@ import type { DiagramDoc, DiagramNode, FrameNode } from "../diagram/schema";
 import { insideFrame, sortedFrames } from "../render/geometry";
 import { iconOrFallback } from "../render/svg";
 
+const q = (s: string | undefined) =>
+  '"' +
+  String(s || "")
+    .replaceAll('"', "#quot;")
+    .replaceAll("\n", "<br/>") +
+  '"';
 export function toMermaid(doc: DiagramDoc): string {
   const ids: Record<string, string> = {};
   let i = 0;
   const nid = (id: string) => ids[id] || (ids[id] = "n" + ++i);
-  const q = (s: string | undefined) =>
-    '"' +
-    String(s || "")
-      .replace(/"/g, "#quot;")
-      .replace(/\n/g, "<br/>") +
-    '"';
   const frames = sortedFrames(doc);
   // いちばん小さい親の枠
   const parentOf = (n: DiagramNode): FrameNode | null =>
@@ -23,12 +23,16 @@ export function toMermaid(doc: DiagramDoc): string {
   const items = doc.nodes.filter(
     (n) => n.type === "frame" || n.type === "icon" || linked.has(n.id),
   );
-  const kids = new Map<string, DiagramNode[]>();
+  const kids = new Map<string, Array<DiagramNode>>();
   for (const n of items) {
     const p = parentOf(n);
     const k = p ? p.id : "";
-    if (!kids.has(k)) kids.set(k, []);
-    kids.get(k)!.push(n);
+    const list = kids.get(k);
+    if (list) {
+      list.push(n);
+    } else {
+      kids.set(k, [n]);
+    }
   }
   const out = ["flowchart LR"];
   const walk = (pid: string, depth: number) => {

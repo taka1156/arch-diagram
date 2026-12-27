@@ -13,6 +13,7 @@
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "catalog:",
     "@taka1156/remark-preset-lint-adr": "workspace:*",
     "@vitest/coverage-v8": "catalog:",
     "happy-dom": "21.0.4",

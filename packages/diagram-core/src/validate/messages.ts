@@ -54,16 +54,23 @@ export function issue(
   target: { nodeId?: string | undefined; edgeId?: string | undefined } = {},
 ): Issue {
   const it: Issue = { code, kind: ISSUE_CODES[code], path, message };
-  if (target.nodeId !== undefined) it.nodeId = target.nodeId;
-  if (target.edgeId !== undefined) it.edgeId = target.edgeId;
+  if (target.nodeId !== undefined) {
+    it.nodeId = target.nodeId;
+  }
+  if (target.edgeId !== undefined) {
+    it.edgeId = target.edgeId;
+  }
   return it;
 }
 
 /** 値の短い表示（メッセージ用） */
 export const show = (v: unknown): string => {
-  if (typeof v === "string")
+  if (typeof v === "string") {
     return JSON.stringify(v.length > 40 ? v.slice(0, 40) + "…" : v);
-  if (v === undefined) return "undefined";
+  }
+  if (v === undefined) {
+    return "undefined";
+  }
   try {
     const s = JSON.stringify(v);
     return s.length > 40 ? s.slice(0, 40) + "…" : s;
@@ -73,5 +80,5 @@ export const show = (v: unknown): string => {
   }
 };
 
-export const oneOf = (xs: readonly string[]): string =>
+export const oneOf = (xs: ReadonlyArray<string>): string =>
   xs.map((x) => `"${x}"`).join(" / ");

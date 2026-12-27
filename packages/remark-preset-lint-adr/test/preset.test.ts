@@ -5,7 +5,7 @@ import preset, {
   remarkLintAdrSections,
 } from "../src/index.js";
 
-const lint = async (md: string): Promise<string[]> =>
+const lint = async (md: string): Promise<Array<string>> =>
   (await remark().use(preset).process(md)).messages.map((m) => m.reason);
 
 const parts = {
@@ -41,7 +41,7 @@ describe("プリセット", () => {
 });
 
 describe("adr-sections", () => {
-  const table: [string, Partial<typeof parts>, string[]][] = [
+  const table: Array<[string, Partial<typeof parts>, Array<string>]> = [
     [
       "タイトルが無い",
       { title: "" },
@@ -104,9 +104,11 @@ describe("adr-sections", () => {
   });
 });
 
+const md = (chosen: string) =>
+  `## Considered Options\n\n* A\n* B\n\n## Decision Outcome\n\nChosen option: "${chosen}", because x.\n`;
 describe("adr-decision", () => {
   const start = "「決定」は「選んだ案: 「…」。理由: …」で始めてください";
-  const table: [string, Partial<typeof parts>, string[]][] = [
+  const table: Array<[string, Partial<typeof parts>, Array<string>]> = [
     ["選んだ案が無い", { decision: "## 決定\n\nD1 に保存する。" }, [start]],
     ["理由が無い", { decision: "## 決定\n\n選んだ案: 「D1」。" }, [start]],
     ["理由が空", { decision: "## 決定\n\n選んだ案: 「D1」。理由:" }, [start]],
@@ -168,8 +170,6 @@ describe("adr-decision", () => {
       (
         await remark().use(remarkLintAdrDecision, options).process(md)
       ).messages.map((m) => m.reason);
-    const md = (chosen: string) =>
-      `## Considered Options\n\n* A\n* B\n\n## Decision Outcome\n\nChosen option: "${chosen}", because x.\n`;
     expect(await run(md("A"))).toEqual([]);
     expect(await run(md("C"))).toHaveLength(1);
   });

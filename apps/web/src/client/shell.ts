@@ -1,6 +1,14 @@
 // 画面全体：テーマ・ツアー・タブ・キーボード・起動
-import * as C from "@arch-diagram/diagram-core";
-import type { DriveStep } from "driver.js";
+import {
+  DEFAULT_SETTINGS,
+  GRID,
+  editPayloadFromHash,
+  getExample,
+  normalizeDoc,
+  parseJson,
+} from "@arch-diagram/diagram-core";
+import type { JsonObject, JsonValue } from "@arch-diagram/diagram-core";
+import type { DriveStep, driver as createDriver } from "driver.js";
 import {
   STORAGE_KEY,
   deleteSelection,
@@ -23,15 +31,18 @@ import {
   renderDefs,
   renderScene,
 } from "./canvas";
+import { canBlur, isElement } from "./dom";
 import { PROBES, applyPaletteColors } from "./icons";
 import { checkInput, dropNote, openFromHash, showIssues } from "./io";
 import { installPaletteDrag } from "./palette-drag";
-import { S, notify, type Tab, type Theme } from "./state";
+import { S, notify } from "./state";
+import type { Tab, Theme } from "./state";
 import { debounce, isNarrow, lsGet, lsSet, replaceUrl, toast } from "./util";
 
 /* ---------- テーマ（自動 / ライト / ダーク） ---------- */
 const THEME_KEY = "webtools:theme";
-const THEMES: Theme[] = ["auto", "light", "dark"];
+const THEMES: ReadonlySet<string> = new Set<Theme>(["auto", "light", "dark"]);
+const isTheme = (v: string): v is Theme => THEMES.has(v);
 const NEXT_THEME: Record<Theme, Theme> = {
   auto: "light",
   light: "dark",
@@ -44,8 +55,11 @@ export const THEME_LABEL: Record<Theme, string> = {
 };
 export function applyTheme(t: Theme): void {
   S.theme = t;
-  if (t === "auto") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", t);
+  if (t === "auto") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", t);
+  }
   lsSet(THEME_KEY, t);
   notify("theme");
   document.dispatchEvent(new Event("themechange"));
@@ -58,11 +72,13 @@ export function showTab(name: Tab): void {
   S.tab = name;
   notify("tab");
   replaceUrl(location.pathname + location.search + (about ? "#about" : ""));
-  if (!about) requestAnimationFrame(renderDefs);
+  if (!about) {
+    requestAnimationFrame(renderDefs);
+  }
 }
 
 /* ---------- 使い方ツアー（driver.js はツアーを開くときだけ読み込む） ---------- */
-const tourSteps = (): DriveStep[] => [
+const tourSteps = (): Array<DriveStep> => [
   {
     popover: {
       title: "Arch Diagram",
@@ -161,7 +177,7 @@ const tourSteps = (): DriveStep[] => [
   },
 ];
 export async function runTour(): Promise<void> {
-  let driver: typeof import("driver.js").driver;
+  let driver: typeof createDriver;
   try {
     [{ driver }] = await Promise.all([
       import("driver.js"),
@@ -190,26 +206,34 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 function onKeyDown(ev: KeyboardEvent): void {
-  const target = ev.target as Element | null;
-  const typing = target?.closest?.(
-    "input, textarea, select, [contenteditable]",
-  );
+  const target = isElement(ev.target) ? ev.target : null;
+  const typing = target?.closest("input, textarea, select, [contenteditable]");
   if (ev.key === "Escape") {
     if (typing) {
-      (target as HTMLElement).blur();
+      if (target && canBlur(target)) {
+        target.blur();
+      }
       return;
     }
-    if (S.connectMode) setConnectMode(false);
-    else select(null);
+    if (S.connectMode) {
+      setConnectMode(false);
+    } else {
+      select(null);
+    }
     return;
   }
-  if (typing) return;
+  if (typing) {
+    return;
+  }
   const mod = ev.ctrlKey || ev.metaKey;
   const key = ev.key.toLowerCase();
   if (mod && key === "z") {
     ev.preventDefault();
-    if (ev.shiftKey) redo();
-    else undo();
+    if (ev.shiftKey) {
+      redo();
+    } else {
+      undo();
+    }
     return;
   }
   if (mod && key === "y") {
@@ -238,7 +262,7 @@ function onKeyDown(ev: KeyboardEvent): void {
     dir && S.sel && S.sel.kind === "node" ? nodeById(S.sel.id) : undefined;
   if (dir && n) {
     ev.preventDefault();
-    const st = ev.shiftKey ? C.GRID * 4 : C.GRID;
+    const st = ev.shiftKey ? GRID * 4 : GRID;
     snapshot();
     for (const m of moveGroup(n)) {
       m.x += dir[0] * st;
@@ -252,25 +276,37 @@ function onKeyDown(ev: KeyboardEvent): void {
 /* ---------- 起動 ---------- */
 // 初期図は core の作例の1件目（既存エディターの初期図と同じ）
 const sampleDoc = () => {
-  const ex = C.getExample("cloudflare-basic");
+  const ex = getExample("cloudflare-basic");
   return ex
-    ? C.normalizeDoc(ex.diagram.doc, { snap: false })
+    ? normalizeDoc(ex.diagram.doc, { snap: false })
     : { nodes: [], edges: [] };
 };
+
+/** 保存されている図（読めなければ null） */
+function readSaved(): JsonValue {
+  try {
+    return parseJson(lsGet(STORAGE_KEY, "null"));
+  } catch {
+    return null;
+  }
+}
+const isJsonObject = (v: JsonValue | undefined): v is JsonObject =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** App を描いたあとに1回呼ぶ。戻り値で document・window に付けたリスナーを外す（テスト・HMR 用） */
 export function start(): () => void {
   const ac = new AbortController();
   const signal = ac.signal;
-  const t = lsGet(THEME_KEY, "auto") as Theme;
-  applyTheme(THEMES.includes(t) ? t : "auto");
+  const t = lsGet(THEME_KEY, "auto");
+  applyTheme(isTheme(t) ? t : "auto");
 
   document.addEventListener("keydown", onKeyDown, { signal });
   document.addEventListener(
     "pointerdown",
     (ev) => {
-      if (!(ev.target as Element | null)?.closest?.("#exportMenu"))
+      if (!(isElement(ev.target) && ev.target.closest("#exportMenu"))) {
         closeExportMenu();
+      }
     },
     { signal },
   );
@@ -283,7 +319,7 @@ export function start(): () => void {
     "hashchange",
     () => {
       // 開いているページに編集URLを貼ったとき
-      if (C.editPayloadFromHash(location.hash) !== null) {
+      if (editPayloadFromHash(location.hash) !== null) {
         openFromHash({ ask: true });
         showTab("editor");
         return;
@@ -294,48 +330,49 @@ export function start(): () => void {
   );
   installPaletteDrag(signal);
 
-  let saved: {
-    settings?: Partial<typeof S.settings>;
-    view?: Partial<typeof S.view>;
-  } | null = null;
-  try {
-    saved = JSON.parse(lsGet(STORAGE_KEY, "null"));
-  } catch {
-    saved = null;
-  }
+  const saved = readSaved();
+  const savedObj = isJsonObject(saved) ? saved : undefined;
   const r = saved ? checkInput(saved) : null;
   S.doc = r && r.doc ? r.doc : sampleDoc();
   // 図が壊れていても設定は引き継ぐので、空の図に載せて設定だけを検査する
-  if (saved && saved.settings) {
+  const savedSettings = savedObj?.["settings"];
+  if (savedSettings) {
     const checked = checkInput({
       v: 1,
       doc: { nodes: [], edges: [] },
-      settings: saved.settings,
+      settings: savedSettings,
     });
-    if (checked.doc)
-      S.settings = { ...C.DEFAULT_SETTINGS, ...checked.settings };
+    if (checked.doc) {
+      S.settings = { ...DEFAULT_SETTINGS, ...checked.settings };
+    }
   }
   applyPaletteColors();
   renderAll();
-  if (r && r.issues.length)
+  if (r && r.issues.length) {
     showIssues(
       r.doc
         ? dropNote(r.issues)
         : "保存されていた図を読み込めませんでした（初期図を表示しています）",
       r.issues,
     );
+  }
   // 編集URL（#d=...）で開いたとき。保存されている図が無ければ確認しない
   const fromUrl = openFromHash({ ask: !!(r && r.doc) });
-  const v = saved?.view;
-  if (!fromUrl && v && Number.isFinite(Number(v.k))) {
+  const savedView = savedObj?.["view"];
+  const v = isJsonObject(savedView) ? savedView : undefined;
+  if (!fromUrl && v && Number.isFinite(Number(v["k"]))) {
     S.view = {
-      x: Number(v.x) || 0,
-      y: Number(v.y) || 0,
-      k: clampK(Number(v.k)),
+      x: Number(v["x"]) || 0,
+      y: Number(v["y"]) || 0,
+      k: clampK(Number(v["k"])),
     };
     applyView();
-  } else if (!fromUrl) requestAnimationFrame(fitView);
-  if (location.hash === "#about") showTab("about");
+  } else if (!fromUrl) {
+    requestAnimationFrame(fitView);
+  }
+  if (location.hash === "#about") {
+    showTab("about");
+  }
 
   // アイコンの読み込み失敗を画面に出す（無言で壊れない）
   for (const src of PROBES) {
@@ -351,8 +388,11 @@ export function start(): () => void {
     params.delete("onBoarding");
     const qs = params.toString();
     replaceUrl(location.pathname + (qs ? "?" + qs : "") + location.hash);
-    if (document.readyState === "complete") void runTour();
-    else window.addEventListener("load", () => void runTour(), { signal });
+    if (document.readyState === "complete") {
+      void runTour();
+    } else {
+      window.addEventListener("load", () => void runTour(), { signal });
+    }
   }
   return () => ac.abort();
 }

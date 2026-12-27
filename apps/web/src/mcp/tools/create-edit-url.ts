@@ -30,7 +30,7 @@ export function registerCreateEditUrl(server: McpServer, origin: string): void {
     },
     async ({ diagram }) => {
       const r = validate(diagram);
-      if (!r.ok || !r.usable)
+      if (!r.ok || !r.usable) {
         return jsonResult(
           {
             ...reportOf(r),
@@ -39,12 +39,14 @@ export function registerCreateEditUrl(server: McpServer, origin: string): void {
           },
           true,
         );
+      }
       const url = buildEditUrl(origin, editHash(normalizeFile(r.usable)));
-      if (url.length > MAX_EDIT_URL_LENGTH)
+      if (url.length > MAX_EDIT_URL_LENGTH) {
         return errorResult(
           "EDIT_URL_TOO_LONG",
           `編集URLが長すぎます（${url.length} 文字、上限 ${MAX_EDIT_URL_LENGTH} 文字）。ノード・ラベルを減らすか図を分けてください。`,
         );
+      }
       return jsonResult({ ok: true, url, length: url.length });
     },
   );

@@ -5,8 +5,8 @@ import {
   normalizeEdge,
   normalizeFile,
   validate,
-  type DiagramNode,
 } from "../src/index";
+import type { DiagramNode } from "../src/index";
 import { edge, file, frame, icon, text } from "./fixtures/build";
 
 describe("normalize", () => {
@@ -26,7 +26,7 @@ describe("normalize", () => {
   });
   it("エッジの省略値を埋め、項目の順序をそろえる", () => {
     const d = normalizeDoc({ nodes: [], edges: [edge("e", "a", "b")] });
-    expect(Object.entries(d.edges[0]!)).toEqual([
+    expect(Object.entries(d.edges[0])).toEqual([
       ["id", "e"],
       ["from", "a"],
       ["to", "b"],
@@ -140,7 +140,7 @@ describe("migrate: そのまま返すもの", () => {
     expect(migrate(noEdges)).toBe(noEdges);
   });
   it("配列はオブジェクトとして扱わない", () => {
-    const arr: unknown[] = [];
+    const arr: Array<unknown> = [];
     expect(migrate(arr)).toBe(arr);
   });
 });
