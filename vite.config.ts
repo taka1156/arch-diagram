@@ -30,22 +30,17 @@ export default defineConfig({
       "apps/web/public/**",
       "**/*.md",
     ],
-
     categories: { correctness: "error" },
-
     plugins: ["jsx-a11y", "vitest"],
-
     options: { typeAware: true, typeCheck: true, denyWarnings: true },
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
       "vitest/require-mock-type-parameters": "off",
       "vitest/valid-expect": ["error", { maxArgs: 2 }],
-
       "vite-plus/prefer-vite-plus-imports": "error",
       "vite-plus/vitest-matcher-types": "error",
     },
     settings: { "jsx-a11y": { attributes: { for: ["for"] } } },
-
     overrides: [
       {
         files: ["**/*.tsx"],
