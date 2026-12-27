@@ -21,7 +21,7 @@ changing behavior, and do not copy their details here.
 
 | Topic | File |
 | --- | --- |
-| Plan, phases, scope, design policy, open questions | `spec.md` |
+| Plan, phases, scope, design policy, open questions | `docs/spec.md` |
 | Diagram JSON (v1) shape, validation codes, edit URL length | `docs/diagram-json.md` |
 | MCP tools, inputs/outputs, error shape, edit URL | `docs/mcp-tools.md` |
 | Why things are the way they are | `docs/adr/<phase>/NNNN-*.md` (see `adr` skill) |
