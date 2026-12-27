@@ -22,7 +22,6 @@ export default defineConfig({
     ],
   },
   lint: {
-    // 1. Cloudflare プリセット
     extends: [cloudflare],
     env: cloudflare.env,
     ignorePatterns: [
@@ -32,34 +31,27 @@ export default defineConfig({
       "**/*.md",
     ],
 
-    // 2. correctness カテゴリ
     categories: { correctness: "error" },
 
-    // 3. jsx-a11y / 4. vitest
     plugins: ["jsx-a11y", "vitest"],
 
     options: { typeAware: true, typeCheck: true, denyWarnings: true },
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
-      // 4. vitest の調整
       // モックの型は typeCheck で確かめている
       "vitest/require-mock-type-parameters": "off",
-      // expect の第2引数にメッセージを書ける
       "vitest/valid-expect": ["error", { maxArgs: 2 }],
 
-      // 5. Vite+ 固有ルール
       "vite-plus/prefer-vite-plus-imports": "error",
       "vite-plus/vitest-matcher-types": "error",
     },
     // hono/jsx は HTML の属性名を使う
     settings: { "jsx-a11y": { attributes: { for: ["for"] } } },
 
-    // 6. プロジェクト固有の例外
     overrides: [
       {
         files: ["**/*.tsx"],
         rules: {
-          // React 専用で hono/jsx には関係ないルール
           // hono/jsx は HTML の属性名 class・for を使うので、この2つだけ許す
           "react/no-unknown-property": ["error", { ignore: ["class", "for"] }],
           // hono/jsx には制御コンポーネントがなく、onChange なしの checked でよい
