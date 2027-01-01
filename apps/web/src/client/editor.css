@@ -242,27 +242,6 @@ textarea {
   overflow-x: auto;
 }
 
-.about table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 600px;
-  font-size: 13px;
-}
-
-.about th,
-.about td {
-  border: 1px solid var(--border);
-  padding: 6px 8px;
-  text-align: left;
-  vertical-align: top;
-}
-
-.about th {
-  background: var(--subtle);
-  font-size: 12px;
-  color: var(--muted);
-}
-
 /* ---------- layout ---------- */
 .cfd-main {
   flex: 1;

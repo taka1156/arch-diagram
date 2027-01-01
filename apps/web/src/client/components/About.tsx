@@ -1,3 +1,4 @@
+import { MkTable } from "mono-kit/hono";
 import { LICENSE_URLS } from "virtual:icon-assets";
 import { showTab } from "../shell";
 import { S, useVersion } from "../state";
@@ -35,131 +36,135 @@ export function About() {
 
         <h3>使っている素材</h3>
         <div class="tbl">
-          <table>
-            <thead>
-              <tr>
-                <th>素材</th>
-                <th>配布元</th>
-                <th>ライセンス</th>
-                <th>このツールでの扱い</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Cloudflare の製品アイコン（60 個）</td>
-                <td>
-                  <Ext href="https://github.com/cloudflare/cloudflare-docs/tree/63684d34f7e1c5d0b464535441cbd6bc2d7d11a2/src/icons">
-                    cloudflare/cloudflare-docs
-                  </Ext>{" "}
-                  の <code>src/icons</code>（コミット 63684d3、2026-12-03 取得）
-                </td>
-                <td>
-                  <Ext href={CC_BY}>CC BY 4.0</Ext>
-                  <br />
-                  著作者: Cloudflare, Inc. and contributors
-                </td>
-                <td>
-                  表示するときに色を付けています（ファイルは書き換えていません）。書き出した図のアイコンは、色を変えた改変物です。
-                </td>
-              </tr>
-              <tr>
-                <td>GitHub のアイコン（Octicons 408 個）</td>
-                <td>
-                  <Ext href="https://github.com/primer/octicons">
-                    primer/octicons
-                  </Ext>
-                  （@primer/octicons 19.43.0）
-                </td>
-                <td>
-                  MIT
-                  <br />
-                  Copyright (c) GitHub Inc.
-                </td>
-                <td>
-                  GitHub のロゴ（mark-github / logo-github /
-                  logo-gist）は色を変えずに表示します（黒。ダーク表示では白）。それ以外は色を指定できます。
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  フレームワーク・言語・AI・ツールのロゴ（32 個）
-                  <br />
-                  <span class="muted">
-                    Next.js / Nuxt / Astro / React / Svelte / Solid / Lit / Web
-                    Components（webcomponents.org）/ Vite / Vitest / Storybook /
-                    Hono / Claude / Claude Code / Anthropic / Model Context
-                    Protocol / Gemini / TypeScript / JavaScript / Node.js / Deno
-                    / Bun / npm / pnpm / Renovate / Markdown / Mermaid /
-                    draw.io（diagrams.net）/ HTML5 / CSS / PWA / WebAssembly
-                  </span>
-                </td>
-                <td>
-                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>（simple-icons
-                  16.39.0）
-                </td>
-                <td>
-                  CC0 1.0
-                  <br />
-                  （Storybook・JavaScript・Deno のアイコンは MIT）
-                </td>
-                <td>
-                  各ブランドの色のまま表示し、色は変えません（黒のロゴだけダーク表示で白）。
-                </td>
-              </tr>
-              <tr>
-                <td>Yarn のロゴ</td>
-                <td>
-                  <Ext href={YARN_ASSETS}>yarnpkg/assets</Ext> のロゴを{" "}
-                  <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>{" "}
-                  が単色にしたもの（simple-icons 16.39.0）
-                </td>
-                <td>
-                  <Ext href={CC_BY}>
-                    <strong>CC BY 4.0</strong>
-                  </Ext>
-                  <br />
-                  （表示）
-                </td>
-                <td>
-                  ブランドの色のまま表示し、色は変えません。Yarn
-                  のロゴを含む図には出典の表示が必要です。
-                </td>
-              </tr>
-              <tr>
-                <td>Vue.js のロゴ</td>
-                <td>
-                  <Ext href="https://github.com/vuejs/art">vuejs/art</Ext>{" "}
-                  のロゴを <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>{" "}
-                  が単色にしたもの（simple-icons 16.39.0）
-                </td>
-                <td>
-                  <Ext href={CC_BY_NC_SA}>
-                    <strong>CC BY-NC-SA 4.0</strong>
-                  </Ext>
-                  <br />
-                  （表示・非営利・継承）
-                </td>
-                <td>
-                  ブランドの色のまま表示し、色は変えません。
-                  <strong>
-                    Vue.js
-                    のロゴを含む図は、営利目的では使えず、配布するときは同じ CC
-                    BY-NC-SA 4.0 になります。
-                  </strong>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  汎用アイコン（8 個）
-                  <br />
-                  <span class="muted">ユーザー・ブラウザ・サーバーなど</span>
-                </td>
-                <td>このツールで作成</td>
-                <td>—</td>
-                <td>色を指定できます。</td>
-              </tr>
-            </tbody>
-          </table>
+          <MkTable>
+            <table>
+              <thead>
+                <tr>
+                  <th>素材</th>
+                  <th>配布元</th>
+                  <th>ライセンス</th>
+                  <th>このツールでの扱い</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cloudflare の製品アイコン（60 個）</td>
+                  <td>
+                    <Ext href="https://github.com/cloudflare/cloudflare-docs/tree/63684d34f7e1c5d0b464535441cbd6bc2d7d11a2/src/icons">
+                      cloudflare/cloudflare-docs
+                    </Ext>{" "}
+                    の <code>src/icons</code>（コミット 63684d3、2026-12-03
+                    取得）
+                  </td>
+                  <td>
+                    <Ext href={CC_BY}>CC BY 4.0</Ext>
+                    <br />
+                    著作者: Cloudflare, Inc. and contributors
+                  </td>
+                  <td>
+                    表示するときに色を付けています（ファイルは書き換えていません）。書き出した図のアイコンは、色を変えた改変物です。
+                  </td>
+                </tr>
+                <tr>
+                  <td>GitHub のアイコン（Octicons 408 個）</td>
+                  <td>
+                    <Ext href="https://github.com/primer/octicons">
+                      primer/octicons
+                    </Ext>
+                    （@primer/octicons 19.43.0）
+                  </td>
+                  <td>
+                    MIT
+                    <br />
+                    Copyright (c) GitHub Inc.
+                  </td>
+                  <td>
+                    GitHub のロゴ（mark-github / logo-github /
+                    logo-gist）は色を変えずに表示します（黒。ダーク表示では白）。それ以外は色を指定できます。
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    フレームワーク・言語・AI・ツールのロゴ（32 個）
+                    <br />
+                    <span class="muted">
+                      Next.js / Nuxt / Astro / React / Svelte / Solid / Lit /
+                      Web Components（webcomponents.org）/ Vite / Vitest /
+                      Storybook / Hono / Claude / Claude Code / Anthropic /
+                      Model Context Protocol / Gemini / TypeScript / JavaScript
+                      / Node.js / Deno / Bun / npm / pnpm / Renovate / Markdown
+                      / Mermaid / draw.io（diagrams.net）/ HTML5 / CSS / PWA /
+                      WebAssembly
+                    </span>
+                  </td>
+                  <td>
+                    <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>（simple-icons
+                    16.39.0）
+                  </td>
+                  <td>
+                    CC0 1.0
+                    <br />
+                    （Storybook・JavaScript・Deno のアイコンは MIT）
+                  </td>
+                  <td>
+                    各ブランドの色のまま表示し、色は変えません（黒のロゴだけダーク表示で白）。
+                  </td>
+                </tr>
+                <tr>
+                  <td>Yarn のロゴ</td>
+                  <td>
+                    <Ext href={YARN_ASSETS}>yarnpkg/assets</Ext> のロゴを{" "}
+                    <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>{" "}
+                    が単色にしたもの（simple-icons 16.39.0）
+                  </td>
+                  <td>
+                    <Ext href={CC_BY}>
+                      <strong>CC BY 4.0</strong>
+                    </Ext>
+                    <br />
+                    （表示）
+                  </td>
+                  <td>
+                    ブランドの色のまま表示し、色は変えません。Yarn
+                    のロゴを含む図には出典の表示が必要です。
+                  </td>
+                </tr>
+                <tr>
+                  <td>Vue.js のロゴ</td>
+                  <td>
+                    <Ext href="https://github.com/vuejs/art">vuejs/art</Ext>{" "}
+                    のロゴを <Ext href={SIMPLE_ICONS}>Simple Icons</Ext>{" "}
+                    が単色にしたもの（simple-icons 16.39.0）
+                  </td>
+                  <td>
+                    <Ext href={CC_BY_NC_SA}>
+                      <strong>CC BY-NC-SA 4.0</strong>
+                    </Ext>
+                    <br />
+                    （表示・非営利・継承）
+                  </td>
+                  <td>
+                    ブランドの色のまま表示し、色は変えません。
+                    <strong>
+                      Vue.js
+                      のロゴを含む図は、営利目的では使えず、配布するときは同じ
+                      CC BY-NC-SA 4.0 になります。
+                    </strong>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    汎用アイコン（8 個）
+                    <br />
+                    <span class="muted">ユーザー・ブラウザ・サーバーなど</span>
+                  </td>
+                  <td>このツールで作成</td>
+                  <td>—</td>
+                  <td>色を指定できます。</td>
+                </tr>
+              </tbody>
+            </table>
+          </MkTable>
         </div>
 
         <h3>商標について</h3>
