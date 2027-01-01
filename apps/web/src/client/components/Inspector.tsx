@@ -5,6 +5,7 @@ import type {
   DiagramSettings,
   FrameNode,
 } from "@arch-diagram/diagram-core";
+import { MkField, MkInput, MkTextarea } from "mono-kit/hono";
 import {
   ICON_SIZE_OPTS,
   applyIconSizeToAll,
@@ -101,14 +102,18 @@ function FrameForm({ n }: { n: FrameNode }) {
   return (
     <>
       <div class="field">
-        <label for="fLabel">見出し</label>
-        <input
-          type="text"
-          id="fLabel"
-          value={n.label || ""}
-          onFocus={snapshot}
-          onInput={onLabelInput}
-        />
+        <MkField>
+          <label for="fLabel">見出し</label>
+          <MkInput>
+            <input
+              type="text"
+              id="fLabel"
+              value={n.label || ""}
+              onFocus={snapshot}
+              onInput={onLabelInput}
+            />
+          </MkInput>
+        </MkField>
       </div>
       <div class="field">
         <span class="lbl">色</span>
@@ -164,16 +169,20 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
   return (
     <>
       <div class="field">
-        <label for="fLabel">
-          {isText ? "テキスト" : "ラベル"}（改行できます）
-        </label>
-        <textarea
-          id="fLabel"
-          rows={2}
-          value={n.label || ""}
-          onFocus={snapshot}
-          onInput={onLabelInput}
-        ></textarea>
+        <MkField>
+          <label for="fLabel">
+            {isText ? "テキスト" : "ラベル"}（改行できます）
+          </label>
+          <MkTextarea>
+            <textarea
+              id="fLabel"
+              rows={2}
+              value={n.label || ""}
+              onFocus={snapshot}
+              onInput={onLabelInput}
+            ></textarea>
+          </MkTextarea>
+        </MkField>
       </div>
       <div class="field">
         <span class="lbl">{isText ? "文字の大きさ" : "アイコンの大きさ"}</span>
@@ -240,15 +249,19 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         {nm(nodeById(e.from))} → {nm(nodeById(e.to))}
       </p>
       <div class="field">
-        <label for="fLabel">ラベル</label>
-        <input
-          type="text"
-          id="fLabel"
-          value={e.label || ""}
-          placeholder="例: HTTPS / Binding"
-          onFocus={snapshot}
-          onInput={onLabelInput}
-        />
+        <MkField>
+          <label for="fLabel">ラベル</label>
+          <MkInput>
+            <input
+              type="text"
+              id="fLabel"
+              value={e.label || ""}
+              placeholder="例: HTTPS / Binding"
+              onFocus={snapshot}
+              onInput={onLabelInput}
+            />
+          </MkInput>
+        </MkField>
       </div>
       <div class="field">
         <span class="lbl">線</span>

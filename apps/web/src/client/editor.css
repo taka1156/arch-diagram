@@ -137,22 +137,9 @@ button.on {
   outline-offset: 1px;
 }
 
-input[type="text"],
-input[type="search"],
-select,
-textarea {
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--subtle);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 6px 8px;
+mk-input > input,
+mk-textarea > textarea {
   width: 100%;
-}
-
-textarea {
-  resize: vertical;
 }
 
 .hint {

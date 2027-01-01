@@ -1,4 +1,5 @@
 import { memo } from "hono/jsx";
+import { MkInput } from "mono-kit/hono";
 import { addIconNode } from "../actions";
 import { isElement, isInput } from "../dom";
 import {
@@ -87,18 +88,20 @@ export const Palette = memo(() => {
     <aside id="palette" aria-label="アイコン">
       <div class="pal-head">
         <h2>① アイコン</h2>
-        <input
-          type="search"
-          id="palSearch"
-          placeholder="サービス名・アイコン名で絞り込み"
-          aria-label="サービス名・アイコン名で絞り込み"
-          onInput={(ev: Event) => {
-            if (isInput(ev.currentTarget)) {
-              S.palette.query = ev.currentTarget.value;
-              notify("palette");
-            }
-          }}
-        />
+        <MkInput>
+          <input
+            type="search"
+            id="palSearch"
+            placeholder="サービス名・アイコン名で絞り込み"
+            aria-label="サービス名・アイコン名で絞り込み"
+            onInput={(ev: Event) => {
+              if (isInput(ev.currentTarget)) {
+                S.palette.query = ev.currentTarget.value;
+                notify("palette");
+              }
+            }}
+          />
+        </MkInput>
       </div>
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- 操作するのは中の button。ここはイベントをまとめて受けるだけ */}
       <div
