@@ -33,14 +33,16 @@ export const debounce = <A extends Array<unknown>>(
 export const isNarrow = (): boolean => matchMedia("(max-width: 860px)").matches;
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
+export function hideToast(): void {
+  clearTimeout(toastTimer);
+  S.toast = { ...S.toast, show: false };
+  notify("toast");
+}
 export function toast(msg: string): void {
   S.toast = { msg, show: true };
   notify("toast");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    S.toast = { ...S.toast, show: false };
-    notify("toast");
-  }, 2400);
+  toastTimer = setTimeout(hideToast, 2400);
 }
 
 export async function copyText(

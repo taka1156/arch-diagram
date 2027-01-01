@@ -6,6 +6,15 @@ import type {
   FrameNode,
 } from "@arch-diagram/diagram-core";
 import {
+  MkButton,
+  MkCheckbox,
+  MkField,
+  MkInput,
+  MkRadio,
+  MkRadioGroup,
+  MkTextarea,
+} from "mono-kit/hono";
+import {
   ICON_SIZE_OPTS,
   applyIconSizeToAll,
   applySettings,
@@ -32,19 +41,25 @@ function Seg<T extends string>(props: {
   onPick: (v: T) => void;
 }) {
   return (
-    <div class="seg" data-seg={props.name}>
-      {props.opts.map(([v, l]) => (
-        <button
-          key={v}
-          type="button"
-          data-v={v}
-          class={props.cur === v ? "on" : ""}
-          onClick={() => props.onPick(v)}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
+    <MkRadioGroup direction="row" data-seg={props.name}>
+      {props.opts.map(([v, l]) => {
+        const id = `seg-${props.name}-${v}`;
+        return (
+          <MkRadio key={v}>
+            <input
+              type="radio"
+              id={id}
+              name={`seg-${props.name}`}
+              value={v}
+              data-v={v}
+              checked={props.cur === v}
+              onInput={() => props.onPick(v)}
+            />
+            <label for={id}>{l}</label>
+          </MkRadio>
+        );
+      })}
+    </MkRadioGroup>
   );
 }
 
@@ -68,9 +83,9 @@ const onLabelInput = (ev: Event) => {
   save();
 };
 const DelButton = () => (
-  <button type="button" id="bDel" onClick={deleteSelection}>
+  <MkButton variant="secondary" size="sm" id="bDel" onClick={deleteSelection}>
     削除
-  </button>
+  </MkButton>
 );
 function editNode(fn: (n: DiagramNode) => void, inspector = true): void {
   const n = selectedNode();
@@ -101,14 +116,18 @@ function FrameForm({ n }: { n: FrameNode }) {
   return (
     <>
       <div class="field">
-        <label for="fLabel">見出し</label>
-        <input
-          type="text"
-          id="fLabel"
-          value={n.label || ""}
-          onFocus={snapshot}
-          onInput={onLabelInput}
-        />
+        <MkField>
+          <label for="fLabel">見出し</label>
+          <MkInput>
+            <input
+              type="text"
+              id="fLabel"
+              value={n.label || ""}
+              onFocus={snapshot}
+              onInput={onLabelInput}
+            />
+          </MkInput>
+        </MkField>
       </div>
       <div class="field">
         <span class="lbl">色</span>
@@ -133,22 +152,24 @@ function FrameForm({ n }: { n: FrameNode }) {
           ))}
         </div>
       </div>
-      <label class="check">
-        <input
-          type="checkbox"
-          id="fFill"
-          checked={!!n.fill}
-          onInput={(ev: Event) => {
-            const on = checkedOf(ev);
-            editNode((m) => {
-              if (m.type === "frame") {
-                m.fill = on;
-              }
-            }, false);
-          }}
-        />{" "}
-        薄く塗る
-      </label>
+      <div class="check">
+        <MkCheckbox>
+          <input
+            type="checkbox"
+            id="fFill"
+            checked={!!n.fill}
+            onInput={(ev: Event) => {
+              const on = checkedOf(ev);
+              editNode((m) => {
+                if (m.type === "frame") {
+                  m.fill = on;
+                }
+              }, false);
+            }}
+          />
+          <label for="fFill">薄く塗る</label>
+        </MkCheckbox>
+      </div>
       <p class="hint">
         枠を動かすと、中にあるアイコンも一緒に動きます。右下の角をドラッグで大きさを変えられます。
       </p>
@@ -164,16 +185,20 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
   return (
     <>
       <div class="field">
-        <label for="fLabel">
-          {isText ? "テキスト" : "ラベル"}（改行できます）
-        </label>
-        <textarea
-          id="fLabel"
-          rows={2}
-          value={n.label || ""}
-          onFocus={snapshot}
-          onInput={onLabelInput}
-        ></textarea>
+        <MkField>
+          <label for="fLabel">
+            {isText ? "テキスト" : "ラベル"}（改行できます）
+          </label>
+          <MkTextarea>
+            <textarea
+              id="fLabel"
+              rows={2}
+              value={n.label || ""}
+              onFocus={snapshot}
+              onInput={onLabelInput}
+            ></textarea>
+          </MkTextarea>
+        </MkField>
       </div>
       <div class="field">
         <span class="lbl">{isText ? "文字の大きさ" : "アイコンの大きさ"}</span>
@@ -210,12 +235,22 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
         )}
       </div>
       <div class="row">
-        <button type="button" id="bConnFrom" onClick={() => connectFrom(n.id)}>
+        <MkButton
+          variant="secondary"
+          size="sm"
+          id="bConnFrom"
+          onClick={() => connectFrom(n.id)}
+        >
           🔗 ここから繋ぐ
-        </button>
-        <button type="button" id="bDup" onClick={duplicateSelection}>
+        </MkButton>
+        <MkButton
+          variant="secondary"
+          size="sm"
+          id="bDup"
+          onClick={duplicateSelection}
+        >
           複製
-        </button>
+        </MkButton>
         <DelButton />
       </div>
       <p class="hint">
@@ -240,15 +275,19 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         {nm(nodeById(e.from))} → {nm(nodeById(e.to))}
       </p>
       <div class="field">
-        <label for="fLabel">ラベル</label>
-        <input
-          type="text"
-          id="fLabel"
-          value={e.label || ""}
-          placeholder="例: HTTPS / Binding"
-          onFocus={snapshot}
-          onInput={onLabelInput}
-        />
+        <MkField>
+          <label for="fLabel">ラベル</label>
+          <MkInput>
+            <input
+              type="text"
+              id="fLabel"
+              value={e.label || ""}
+              placeholder="例: HTTPS / Binding"
+              onFocus={snapshot}
+              onInput={onLabelInput}
+            />
+          </MkInput>
+        </MkField>
       </div>
       <div class="field">
         <span class="lbl">線</span>
@@ -288,13 +327,14 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         />
       </div>
       <div class="row">
-        <button
-          type="button"
+        <MkButton
+          variant="secondary"
+          size="sm"
           id="bFlip"
           onClick={() => editEdge((x) => ([x.from, x.to] = [x.to, x.from]))}
         >
           向きを反転
-        </button>
+        </MkButton>
         <DelButton />
       </div>
     </>
@@ -412,34 +452,39 @@ function SettingsForm() {
               renderInspector();
             }}
           />
-          <button
-            type="button"
+          <MkButton
+            variant="secondary"
+            size="sm"
             id="bSizeAll"
             title="今あるアイコンをすべてこの大きさにする"
             onClick={applyIconSizeToAll}
           >
             すべてに適用
-          </button>
+          </MkButton>
         </div>
       </div>
-      <label class="check">
-        <input
-          type="checkbox"
-          id="fSnap"
-          checked={st.snap}
-          onInput={(ev: Event) => setFlag("snap", checkedOf(ev))}
-        />{" "}
-        グリッドに吸着
-      </label>
-      <label class="check">
-        <input
-          type="checkbox"
-          id="fCredit"
-          checked={st.credit}
-          onInput={(ev: Event) => setFlag("credit", checkedOf(ev))}
-        />{" "}
-        書き出す図にアイコンの出典を入れる
-      </label>
+      <div class="check">
+        <MkCheckbox>
+          <input
+            type="checkbox"
+            id="fSnap"
+            checked={st.snap}
+            onInput={(ev: Event) => setFlag("snap", checkedOf(ev))}
+          />
+          <label for="fSnap">グリッドに吸着</label>
+        </MkCheckbox>
+      </div>
+      <div class="check">
+        <MkCheckbox>
+          <input
+            type="checkbox"
+            id="fCredit"
+            checked={st.credit}
+            onInput={(ev: Event) => setFlag("credit", checkedOf(ev))}
+          />
+          <label for="fCredit">書き出す図にアイコンの出典を入れる</label>
+        </MkCheckbox>
+      </div>
       <div class="field" style="margin-top:12px">
         <span class="lbl">操作</span>
         <ul class="ops">
@@ -496,14 +541,15 @@ export function Inspector() {
     >
       <div class="insp-head">
         <h2 id="inspTitle">{title}</h2>
-        <button
+        <MkButton
+          variant="secondary"
+          size="sm"
           id="btnInspClose"
-          type="button"
           title="閉じる"
           onClick={() => setInspectorClosed(true)}
         >
           ✕
-        </button>
+        </MkButton>
       </div>
       {/* 選ぶものが変わったら入力欄を作り直す（打ちかけの値を持ち越さない） */}
       <div id="inspBody" key={S.sel ? S.sel.kind + ":" + S.sel.id : "settings"}>

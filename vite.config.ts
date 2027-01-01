@@ -67,6 +67,21 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ["packages/*/test/**/*.test.ts", "apps/*/test/**/*.test.ts"],
+    projects: [
+      {
+        test: {
+          name: "node",
+          include: ["packages/*/test/**/*.test.ts", "apps/*/test/**/*.test.ts"],
+          exclude: ["**/node_modules/**", "apps/web/test/client/**"],
+        },
+      },
+      {
+        test: {
+          name: "client",
+          include: ["apps/web/test/client/**/*.test.ts"],
+        },
+        resolve: { conditions: ["browser"] },
+      },
+    ],
   },
 });

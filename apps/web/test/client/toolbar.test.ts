@@ -38,13 +38,14 @@ afterEach(async () => {
 });
 
 describe("Toolbar", () => {
-  it("接続ボタンは押すたびに切り替え、オンのときだけ on", async () => {
-    expect($("#btnConnect").className).toBe("");
+  it("接続ボタンは押すたびに切り替え、オンのときだけ primary", async () => {
+    expect($("#btnConnect").getAttribute("variant")).toBe("secondary");
     await click("#btnConnect");
     expect(m.S.connectMode).toBe(true);
+    expect($("#btnConnect").getAttribute("variant")).toBe("primary");
     await click("#btnConnect");
     expect(m.S.connectMode).toBe(false);
-    expect($("#btnConnect").classList.contains("on")).toBe(false);
+    expect($("#btnConnect").getAttribute("variant")).toBe("secondary");
   });
   it("枠・テキストを追加する", async () => {
     await click("#btnFrame");
@@ -66,10 +67,12 @@ describe("Toolbar", () => {
     expect(m.S.inspectorClosed).toBe(true);
   });
   it("書き出しメニューは区切り線をはさんで項目を並べる", () => {
-    const body = $("#exportMenu .menu-body");
-    expect(body.querySelectorAll("hr")).toHaveLength(3);
+    const menu = $("#exportMenu");
+    expect(menu.querySelectorAll(":scope > hr")).toHaveLength(3);
     expect(
-      [...body.querySelectorAll("button")].map((b) => b.dataset.act),
+      [...menu.querySelectorAll<HTMLElement>(":scope > mk-menu-item")].map(
+        (b) => b.dataset.act,
+      ),
     ).toEqual([
       "svg",
       "png",
@@ -86,7 +89,7 @@ describe("Toolbar", () => {
   it("「JSON を開く…」はファイル選択を開き、選んだファイルを読み込んで入力を空にする", async () => {
     const input = $<HTMLInputElement>("#fileOpen");
     const pick = vi.spyOn(input, "click").mockImplementation(() => {});
-    await click('#exportMenu button[data-act="open"]');
+    await click('#exportMenu mk-menu-item[data-act="open"]');
     expect(pick).toHaveBeenCalledOnce();
 
     const file = new File(

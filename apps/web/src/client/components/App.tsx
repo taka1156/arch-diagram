@@ -1,5 +1,14 @@
+import {
+  MkAppBar,
+  MkButton,
+  MkTab,
+  MkTabs,
+  MkToast,
+  MkToastRegion,
+} from "mono-kit/hono";
 import { THEME_LABEL, cycleTheme, runTour, showTab } from "../shell";
 import { S, useVersion } from "../state";
+import { hideToast } from "../util";
 import { About } from "./About";
 import { CanvasView } from "./CanvasView";
 import { Inspector } from "./Inspector";
@@ -9,71 +18,50 @@ import { Toolbar } from "./Toolbar";
 function Header() {
   useVersion("theme");
   return (
-    <header class="app-header">
-      <h1>🧩 Arch Diagram</h1>
-      <div class="spacer"></div>
-      <button
+    <MkAppBar sticky>
+      <h1 slot="brand">🧩 Arch Diagram</h1>
+      <MkButton
+        variant="secondary"
+        size="sm"
+        slot="actions"
         id="btnTheme"
-        type="button"
         title="テーマ切替（自動 / ライト / ダーク）"
         onClick={cycleTheme}
       >
         {THEME_LABEL[S.theme]}
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
+        slot="actions"
         id="btnHelp"
-        type="button"
         title="使い方ツアー"
         onClick={() => void runTour()}
       >
         ？
-      </button>
-    </header>
+      </MkButton>
+    </MkAppBar>
   );
 }
 
 function Tabs() {
   useVersion("tab");
   const about = S.tab === "about";
-  const onKeyDown = (ev: KeyboardEvent) => {
-    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") {
-      return;
-    }
-    const next = about ? "editor" : "about";
-    showTab(next);
-    document
-      .getElementById(next === "about" ? "tabAbout" : "tabEditor")
-      ?.focus();
-  };
   return (
-    <nav
-      class="tabs"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- nav に tablist を付けるのは仕様どおり
-      role="tablist"
-      aria-label="表示の切り替え"
-      onKeyDown={onKeyDown}
-    >
-      <button
-        type="button"
-        role="tab"
-        id="tabEditor"
-        aria-controls="editorPanel"
-        aria-selected={String(!about)}
-        onClick={() => showTab("editor")}
+    <div class="tabs">
+      <MkTabs
+        frame="none"
+        label="表示の切り替え"
+        onChange={(ev) => showTab(ev.detail.index === 1 ? "about" : "editor")}
       >
-        🧩 エディター
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tabAbout"
-        aria-controls="about"
-        aria-selected={String(about)}
-        onClick={() => showTab("about")}
-      >
-        ℹ️ アイコンのライセンス
-      </button>
-    </nav>
+        <MkTab id="tabEditor" selected={!about}>
+          🧩 エディター
+        </MkTab>
+        <MkTab id="tabAbout" selected={about}>
+          ℹ️ アイコンのライセンス
+        </MkTab>
+      </MkTabs>
+    </div>
   );
 }
 
@@ -97,18 +85,14 @@ function EditorPanel() {
 
 function Toast() {
   useVersion("toast");
-  if (!S.toast.msg) {
-    return null;
-  }
   return (
-    <div
-      id="toast"
-      class={"toast" + (S.toast.show ? " show" : "")}
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- output は計算結果用。通知なので role="status" を使う
-      role="status"
-    >
-      {S.toast.msg}
-    </div>
+    <MkToastRegion placement="bottom-center">
+      {S.toast.msg && S.toast.show ? (
+        <MkToast id="toast" closeLabel="閉じる" onClose={hideToast}>
+          {S.toast.msg}
+        </MkToast>
+      ) : null}
+    </MkToastRegion>
   );
 }
 
