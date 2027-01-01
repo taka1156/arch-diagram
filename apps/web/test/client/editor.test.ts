@@ -275,7 +275,7 @@ describe("画面", () => {
       }),
     );
     await boot();
-    $('#exportMenu button[data-act="json"]').click();
+    $('#exportMenu mk-menu-item[data-act="json"]').click();
     await flush();
     expect(toastText()).toBe("JSON を保存しました");
     const saved = JSON.parse(await blobs[0].text());

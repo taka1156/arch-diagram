@@ -118,9 +118,10 @@ export function focusLabel(): void {
   }, 30);
 }
 
-/** 書き出しメニュー（<details>）。Toolbar が要素を渡す */
-let exportMenu: HTMLDetailsElement | null = null;
-export const setExportMenu = (el: HTMLDetailsElement | null): void => {
+/** 書き出しメニュー（mk-dropdown）。Toolbar が要素を渡す */
+type ExportMenu = { open: boolean };
+let exportMenu: ExportMenu | null = null;
+export const setExportMenu = (el: ExportMenu | null): void => {
   exportMenu = el;
 };
 export function closeExportMenu(): void {

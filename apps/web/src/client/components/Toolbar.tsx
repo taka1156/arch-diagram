@@ -1,4 +1,4 @@
-import { MkButton } from "mono-kit/hono";
+import { MkButton, MkDropdown, MkMenuItem } from "mono-kit/hono";
 import {
   addFrame,
   addText,
@@ -107,28 +107,24 @@ export function Toolbar() {
         ⚙
       </MkButton>
       <div class="spacer"></div>
-      <details class="menu" id="exportMenu" ref={setExportMenu}>
-        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- details の開閉には summary が必要 */}
-        <summary class="btn" role="button">
+      <MkDropdown id="exportMenu" placement="bottom-end" ref={setExportMenu}>
+        <MkButton slot="trigger" variant="secondary" size="sm">
           ⬇<span class="tl"> 書き出し</span>
-        </summary>
-        <div class="menu-body">
-          {MENU.map((m, i) =>
-            m === "hr" ? (
-              <hr key={`hr-${i}`} />
-            ) : (
-              <button
-                key={m[0]}
-                type="button"
-                data-act={m[0]}
-                onClick={() => void runExportAction(m[0], openFile)}
-              >
-                {m[1]}
-              </button>
-            ),
-          )}
-        </div>
-      </details>
+        </MkButton>
+        {MENU.map((m, i) =>
+          m === "hr" ? (
+            <hr key={`hr-${i}`} />
+          ) : (
+            <MkMenuItem
+              key={m[0]}
+              data-act={m[0]}
+              onClick={() => void runExportAction(m[0], openFile)}
+            >
+              {m[1]}
+            </MkMenuItem>
+          ),
+        )}
+      </MkDropdown>
       <input
         type="file"
         id="fileOpen"

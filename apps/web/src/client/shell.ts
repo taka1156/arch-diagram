@@ -140,7 +140,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#exportMenu",
+    element: innerOf("#exportMenu"),
     popover: {
       title: "書き出し",
       description:

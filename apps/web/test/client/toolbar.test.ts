@@ -67,10 +67,12 @@ describe("Toolbar", () => {
     expect(m.S.inspectorClosed).toBe(true);
   });
   it("書き出しメニューは区切り線をはさんで項目を並べる", () => {
-    const body = $("#exportMenu .menu-body");
-    expect(body.querySelectorAll("hr")).toHaveLength(3);
+    const menu = $("#exportMenu");
+    expect(menu.querySelectorAll(":scope > hr")).toHaveLength(3);
     expect(
-      [...body.querySelectorAll("button")].map((b) => b.dataset.act),
+      [...menu.querySelectorAll<HTMLElement>(":scope > mk-menu-item")].map(
+        (b) => b.dataset.act,
+      ),
     ).toEqual([
       "svg",
       "png",
@@ -87,7 +89,7 @@ describe("Toolbar", () => {
   it("「JSON を開く…」はファイル選択を開き、選んだファイルを読み込んで入力を空にする", async () => {
     const input = $<HTMLInputElement>("#fileOpen");
     const pick = vi.spyOn(input, "click").mockImplementation(() => {});
-    await click('#exportMenu button[data-act="open"]');
+    await click('#exportMenu mk-menu-item[data-act="open"]');
     expect(pick).toHaveBeenCalledOnce();
 
     const file = new File(

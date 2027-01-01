@@ -75,8 +75,7 @@ mk-app-bar h1 {
   flex: 1;
 }
 
-button,
-.btn {
+button {
   font: inherit;
   font-size: 13px;
   color: var(--text);
@@ -92,8 +91,7 @@ button,
   gap: 6px;
 }
 
-button:hover,
-.btn:hover {
+button:hover {
   background: var(--hover);
 }
 
@@ -348,45 +346,6 @@ mk-textarea > textarea {
   width: 1px;
   height: 22px;
   background: var(--border);
-}
-
-details.menu {
-  position: relative;
-}
-
-details.menu > summary {
-  list-style: none;
-}
-
-details.menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-details.menu .menu-body {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  min-width: 240px;
-  display: grid;
-  gap: 2px;
-  padding: 6px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-}
-
-details.menu .menu-body button {
-  justify-content: flex-start;
-  border-color: transparent;
-  width: 100%;
-}
-
-details.menu .menu-body hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 4px 0;
 }
 
 #canvasWrap {

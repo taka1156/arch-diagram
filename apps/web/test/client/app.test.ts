@@ -51,7 +51,7 @@ describe("App: ヘッダーとタブ", () => {
     $("#btnHelp").click();
     await vi.waitFor(() => expect(drive).toHaveBeenCalledOnce());
   });
-  it("ツアーはライセンスのタブ（mono-kit の部品）の中のボタンを指す", async () => {
+  it("ツアーはライセンスのタブ・書き出しメニュー（mono-kit の部品）の中の要素を指す", async () => {
     type Step = { element?: unknown; popover: { title: string } };
     const driver = vi.fn<(o: { steps: Array<Step> }) => { drive: () => void }>(
       () => ({
@@ -67,6 +67,12 @@ describe("App: ヘッダーとタブ", () => {
     const button = $("#tabAbout").shadowRoot?.querySelector("button");
     expect(button).toBeTruthy();
     expect(step?.element).toBe(button);
+    const menu = driver.mock.calls[0][0].steps.find(
+      (s) => s.popover.title === "書き出し",
+    );
+    const anchor = $("#exportMenu").shadowRoot?.querySelector(".anchor");
+    expect(anchor).toBeTruthy();
+    expect(menu?.element).toBe(anchor);
   });
   it("タブの切り替え（mk-change）で表示と選択中のタブを変える", async () => {
     pickTab(1);
