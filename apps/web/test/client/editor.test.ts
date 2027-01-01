@@ -196,9 +196,9 @@ describe("編集", () => {
     pointer(edge, "pointerup");
     await flush();
     expect($("#inspTitle").textContent).toBe("② 線");
-    $('[data-seg="arrow"] button[data-v="both"]').click();
+    $('[data-seg="arrow"] input[data-v="both"]').click();
     await flush();
-    expect($('[data-seg="arrow"] button.on').dataset.v).toBe("both");
+    expect($('[data-seg="arrow"] input:checked').dataset.v).toBe("both");
   });
 
   test("Delete キーで選んだノードを消す", async () => {

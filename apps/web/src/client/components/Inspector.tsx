@@ -10,6 +10,8 @@ import {
   MkCheckbox,
   MkField,
   MkInput,
+  MkRadio,
+  MkRadioGroup,
   MkTextarea,
 } from "mono-kit/hono";
 import {
@@ -39,19 +41,25 @@ function Seg<T extends string>(props: {
   onPick: (v: T) => void;
 }) {
   return (
-    <div class="seg" data-seg={props.name}>
-      {props.opts.map(([v, l]) => (
-        <button
-          key={v}
-          type="button"
-          data-v={v}
-          class={props.cur === v ? "on" : ""}
-          onClick={() => props.onPick(v)}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
+    <MkRadioGroup direction="row" data-seg={props.name}>
+      {props.opts.map(([v, l]) => {
+        const id = `seg-${props.name}-${v}`;
+        return (
+          <MkRadio key={v}>
+            <input
+              type="radio"
+              id={id}
+              name={`seg-${props.name}`}
+              value={v}
+              data-v={v}
+              checked={props.cur === v}
+              onInput={() => props.onPick(v)}
+            />
+            <label for={id}>{l}</label>
+          </MkRadio>
+        );
+      })}
+    </MkRadioGroup>
   );
 }
 

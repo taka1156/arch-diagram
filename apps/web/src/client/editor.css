@@ -532,23 +532,6 @@ details.menu .menu-body hr {
   align-items: center;
 }
 
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.seg button {
-  border: none;
-  border-radius: 0;
-  padding: 5px 10px;
-}
-
-.seg button + button {
-  border-left: 1px solid var(--border);
-}
-
 .swatches {
   display: flex;
   gap: 6px;
