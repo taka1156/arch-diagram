@@ -1,4 +1,4 @@
-import { MkButton, MkTab, MkTabs } from "mono-kit/hono";
+import { MkAppBar, MkButton, MkTab, MkTabs } from "mono-kit/hono";
 import { THEME_LABEL, cycleTheme, runTour, showTab } from "../shell";
 import { S, useVersion } from "../state";
 import { About } from "./About";
@@ -10,12 +10,12 @@ import { Toolbar } from "./Toolbar";
 function Header() {
   useVersion("theme");
   return (
-    <header class="app-header">
-      <h1>🧩 Arch Diagram</h1>
-      <div class="spacer"></div>
+    <MkAppBar sticky>
+      <h1 slot="brand">🧩 Arch Diagram</h1>
       <MkButton
         variant="secondary"
         size="sm"
+        slot="actions"
         id="btnTheme"
         title="テーマ切替（自動 / ライト / ダーク）"
         onClick={cycleTheme}
@@ -25,13 +25,14 @@ function Header() {
       <MkButton
         variant="secondary"
         size="sm"
+        slot="actions"
         id="btnHelp"
         title="使い方ツアー"
         onClick={() => void runTour()}
       >
         ？
       </MkButton>
-    </header>
+    </MkAppBar>
   );
 }
 
