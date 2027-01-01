@@ -78,6 +78,9 @@ export function showTab(name: Tab): void {
 }
 
 /* ---------- 使い方ツアー（driver.js はツアーを開くときだけ読み込む） ---------- */
+/** mono-kit の部品は外側が箱を持たない（display: contents）ので、中の最初の要素を指す */
+const innerOf = (selector: string): Element | string =>
+  document.querySelector(selector)?.shadowRoot?.firstElementChild ?? selector;
 const tourSteps = (): Array<DriveStep> => [
   {
     popover: {
@@ -147,7 +150,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#tabAbout",
+    element: innerOf("#tabAbout"),
     popover: {
       title: "ℹ️ アイコンのライセンス",
       description:

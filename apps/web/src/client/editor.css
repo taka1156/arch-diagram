@@ -157,21 +157,6 @@ mk-textarea > textarea {
   border-bottom: 1px solid var(--border);
 }
 
-.tabs [role="tab"] {
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: none;
-  padding: 8px 12px 6px;
-  color: var(--muted);
-}
-
-.tabs [role="tab"][aria-selected="true"] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-  font-weight: 700;
-}
-
 .about {
   flex: 1;
   min-height: 0;

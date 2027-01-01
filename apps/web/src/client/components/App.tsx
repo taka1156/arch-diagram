@@ -1,3 +1,4 @@
+import { MkTab, MkTabs } from "mono-kit/hono";
 import { THEME_LABEL, cycleTheme, runTour, showTab } from "../shell";
 import { S, useVersion } from "../state";
 import { About } from "./About";
@@ -35,45 +36,20 @@ function Header() {
 function Tabs() {
   useVersion("tab");
   const about = S.tab === "about";
-  const onKeyDown = (ev: KeyboardEvent) => {
-    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") {
-      return;
-    }
-    const next = about ? "editor" : "about";
-    showTab(next);
-    document
-      .getElementById(next === "about" ? "tabAbout" : "tabEditor")
-      ?.focus();
-  };
   return (
-    <nav
-      class="tabs"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- nav に tablist を付けるのは仕様どおり
-      role="tablist"
-      aria-label="表示の切り替え"
-      onKeyDown={onKeyDown}
-    >
-      <button
-        type="button"
-        role="tab"
-        id="tabEditor"
-        aria-controls="editorPanel"
-        aria-selected={String(!about)}
-        onClick={() => showTab("editor")}
+    <div class="tabs">
+      <MkTabs
+        label="表示の切り替え"
+        onChange={(ev) => showTab(ev.detail.index === 1 ? "about" : "editor")}
       >
-        🧩 エディター
-      </button>
-      <button
-        type="button"
-        role="tab"
-        id="tabAbout"
-        aria-controls="about"
-        aria-selected={String(about)}
-        onClick={() => showTab("about")}
-      >
-        ℹ️ アイコンのライセンス
-      </button>
-    </nav>
+        <MkTab id="tabEditor" selected={!about}>
+          🧩 エディター
+        </MkTab>
+        <MkTab id="tabAbout" selected={about}>
+          ℹ️ アイコンのライセンス
+        </MkTab>
+      </MkTabs>
+    </div>
   );
 }
 

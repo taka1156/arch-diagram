@@ -235,7 +235,13 @@ describe("画面", () => {
 
   test("ライセンスのタブに切り替える", async () => {
     await boot();
-    $("#tabAbout").click();
+    $("mk-tabs").dispatchEvent(
+      new CustomEvent("mk-change", {
+        detail: { index: 1, tab: $("#tabAbout") },
+        bubbles: true,
+        composed: true,
+      }),
+    );
     await flush();
     expect($("#about").hidden).toBe(false);
     expect($("#editorPanel").hidden).toBe(true);

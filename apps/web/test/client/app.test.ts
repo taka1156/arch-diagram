@@ -35,9 +35,13 @@ afterEach(async () => {
   vi.doUnmock("driver.js/dist/driver.css");
 });
 
-const key = (k: string) =>
-  $("nav.tabs").dispatchEvent(
-    new KeyboardEvent("keydown", { key: k, bubbles: true }),
+const pickTab = (index: number) =>
+  $("mk-tabs").dispatchEvent(
+    new CustomEvent("mk-change", {
+      detail: { index, tab: $(index === 1 ? "#tabAbout" : "#tabEditor") },
+      bubbles: true,
+      composed: true,
+    }),
   );
 describe("App: ヘッダーとタブ", () => {
   it("？ボタンでツアーを始める", async () => {
@@ -47,27 +51,40 @@ describe("App: ヘッダーとタブ", () => {
     $("#btnHelp").click();
     await vi.waitFor(() => expect(drive).toHaveBeenCalledOnce());
   });
-  it("タブは左右の矢印キーで切り替えてフォーカスを移し、ほかのキーでは切り替えない", async () => {
-    key("Enter");
-    await flush();
-    expect(m.S.tab).toBe("editor");
-    key("ArrowRight");
+  it("ツアーはライセンスのタブ（mono-kit の部品）の中のボタンを指す", async () => {
+    type Step = { element?: unknown; popover: { title: string } };
+    const driver = vi.fn<(o: { steps: Array<Step> }) => { drive: () => void }>(
+      () => ({
+        drive: () => {},
+      }),
+    );
+    vi.doMock("driver.js", () => ({ driver }));
+    vi.doMock("driver.js/dist/driver.css", () => ({}));
+    await m.shell.runTour();
+    const step = driver.mock.calls[0][0].steps.find(
+      (s) => s.popover.title === "ℹ️ アイコンのライセンス",
+    );
+    const button = $("#tabAbout").shadowRoot?.querySelector("button");
+    expect(button).toBeTruthy();
+    expect(step?.element).toBe(button);
+  });
+  it("タブの切り替え（mk-change）で表示と選択中のタブを変える", async () => {
+    pickTab(1);
     await flush();
     expect(m.S.tab).toBe("about");
-    expect(document.activeElement?.id).toBe("tabAbout");
-    expect($("#tabAbout").getAttribute("aria-selected")).toBe("true");
+    expect($("#tabAbout").hasAttribute("selected")).toBe(true);
+    expect($("#tabEditor").hasAttribute("selected")).toBe(false);
     expect($("#editorPanel").hidden).toBe(true);
-    key("ArrowLeft");
-    await flush();
-    expect(m.S.tab).toBe("editor");
-    expect(document.activeElement?.id).toBe("tabEditor");
+    expect($("#about").hidden).toBe(false);
   });
-  it("エディターのタブを押すと戻る", async () => {
+  it("エディターのタブを選ぶと戻る", async () => {
     m.shell.showTab("about");
     await flush();
-    $("#tabEditor").click();
+    pickTab(0);
     await flush();
     expect(m.S.tab).toBe("editor");
+    expect($("#tabEditor").hasAttribute("selected")).toBe(true);
+    expect($("#editorPanel").hidden).toBe(false);
   });
   it("トースト：文言が無ければ出さず、出ている間だけ show", async () => {
     expect(document.querySelector("#toast")).toBeNull();
