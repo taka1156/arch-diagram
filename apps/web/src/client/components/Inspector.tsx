@@ -5,7 +5,7 @@ import type {
   DiagramSettings,
   FrameNode,
 } from "@arch-diagram/diagram-core";
-import { MkField, MkInput, MkTextarea } from "mono-kit/hono";
+import { MkCheckbox, MkField, MkInput, MkTextarea } from "mono-kit/hono";
 import {
   ICON_SIZE_OPTS,
   applyIconSizeToAll,
@@ -138,22 +138,24 @@ function FrameForm({ n }: { n: FrameNode }) {
           ))}
         </div>
       </div>
-      <label class="check">
-        <input
-          type="checkbox"
-          id="fFill"
-          checked={!!n.fill}
-          onInput={(ev: Event) => {
-            const on = checkedOf(ev);
-            editNode((m) => {
-              if (m.type === "frame") {
-                m.fill = on;
-              }
-            }, false);
-          }}
-        />{" "}
-        薄く塗る
-      </label>
+      <div class="check">
+        <MkCheckbox>
+          <input
+            type="checkbox"
+            id="fFill"
+            checked={!!n.fill}
+            onInput={(ev: Event) => {
+              const on = checkedOf(ev);
+              editNode((m) => {
+                if (m.type === "frame") {
+                  m.fill = on;
+                }
+              }, false);
+            }}
+          />
+          <label for="fFill">薄く塗る</label>
+        </MkCheckbox>
+      </div>
       <p class="hint">
         枠を動かすと、中にあるアイコンも一緒に動きます。右下の角をドラッグで大きさを変えられます。
       </p>
@@ -435,24 +437,28 @@ function SettingsForm() {
           </button>
         </div>
       </div>
-      <label class="check">
-        <input
-          type="checkbox"
-          id="fSnap"
-          checked={st.snap}
-          onInput={(ev: Event) => setFlag("snap", checkedOf(ev))}
-        />{" "}
-        グリッドに吸着
-      </label>
-      <label class="check">
-        <input
-          type="checkbox"
-          id="fCredit"
-          checked={st.credit}
-          onInput={(ev: Event) => setFlag("credit", checkedOf(ev))}
-        />{" "}
-        書き出す図にアイコンの出典を入れる
-      </label>
+      <div class="check">
+        <MkCheckbox>
+          <input
+            type="checkbox"
+            id="fSnap"
+            checked={st.snap}
+            onInput={(ev: Event) => setFlag("snap", checkedOf(ev))}
+          />
+          <label for="fSnap">グリッドに吸着</label>
+        </MkCheckbox>
+      </div>
+      <div class="check">
+        <MkCheckbox>
+          <input
+            type="checkbox"
+            id="fCredit"
+            checked={st.credit}
+            onInput={(ev: Event) => setFlag("credit", checkedOf(ev))}
+          />
+          <label for="fCredit">書き出す図にアイコンの出典を入れる</label>
+        </MkCheckbox>
+      </div>
       <div class="field" style="margin-top:12px">
         <span class="lbl">操作</span>
         <ul class="ops">
