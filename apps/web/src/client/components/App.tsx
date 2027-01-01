@@ -50,6 +50,7 @@ function Tabs() {
   return (
     <div class="tabs">
       <MkTabs
+        frame="none"
         label="表示の切り替え"
         onChange={(ev) => showTab(ev.detail.index === 1 ? "about" : "editor")}
       >
