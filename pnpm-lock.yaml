@@ -215,6 +215,9 @@ importers:
       madr-lint:
         specifier: 0.6.2
         version: 0.6.2(supports-color@10.2.2)
+      mono-kit:
+        specifier: https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz
+        version: https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz(hono@5.0.3)
       remark-cli:
         specifier: 12.0.1
         version: 12.0.1(supports-color@10.2.2)
