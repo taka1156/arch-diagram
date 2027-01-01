@@ -38,13 +38,14 @@ afterEach(async () => {
 });
 
 describe("Toolbar", () => {
-  it("接続ボタンは押すたびに切り替え、オンのときだけ on", async () => {
-    expect($("#btnConnect").className).toBe("");
+  it("接続ボタンは押すたびに切り替え、オンのときだけ primary", async () => {
+    expect($("#btnConnect").getAttribute("variant")).toBe("secondary");
     await click("#btnConnect");
     expect(m.S.connectMode).toBe(true);
+    expect($("#btnConnect").getAttribute("variant")).toBe("primary");
     await click("#btnConnect");
     expect(m.S.connectMode).toBe(false);
-    expect($("#btnConnect").classList.contains("on")).toBe(false);
+    expect($("#btnConnect").getAttribute("variant")).toBe("secondary");
   });
   it("枠・テキストを追加する", async () => {
     await click("#btnFrame");

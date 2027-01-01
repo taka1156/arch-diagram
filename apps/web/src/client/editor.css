@@ -364,10 +364,6 @@ mk-textarea > textarea {
   background: var(--border);
 }
 
-#tools button {
-  padding: 5px 9px;
-}
-
 details.menu {
   position: relative;
 }
@@ -440,11 +436,6 @@ details.menu .menu-body hr {
   z-index: 2;
 }
 
-.zoomBox button {
-  padding: 4px 9px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
 #modeBanner {
   position: absolute;
   left: 50%;
@@ -487,10 +478,6 @@ details.menu .menu-body hr {
   color: var(--danger);
 }
 
-#issueBox .ib-head button {
-  padding: 0 6px;
-}
-
 #issueBox ul {
   margin: 6px 0 0;
   padding-left: 18px;
@@ -524,7 +511,6 @@ details.menu .menu-body hr {
 
 #btnInspClose {
   display: none;
-  padding: 2px 8px;
 }
 
 .field {

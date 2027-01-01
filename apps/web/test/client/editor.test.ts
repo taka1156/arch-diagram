@@ -215,7 +215,7 @@ describe("編集", () => {
     await boot();
     $("#btnConnect").click();
     await flush();
-    expect($("#btnConnect").classList.contains("on")).toBe(true);
+    expect($("#btnConnect").getAttribute("variant")).toBe("primary");
     expect($("#modeBanner").hidden).toBe(false);
   });
 });

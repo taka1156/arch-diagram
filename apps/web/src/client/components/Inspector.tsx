@@ -5,7 +5,13 @@ import type {
   DiagramSettings,
   FrameNode,
 } from "@arch-diagram/diagram-core";
-import { MkCheckbox, MkField, MkInput, MkTextarea } from "mono-kit/hono";
+import {
+  MkButton,
+  MkCheckbox,
+  MkField,
+  MkInput,
+  MkTextarea,
+} from "mono-kit/hono";
 import {
   ICON_SIZE_OPTS,
   applyIconSizeToAll,
@@ -69,9 +75,9 @@ const onLabelInput = (ev: Event) => {
   save();
 };
 const DelButton = () => (
-  <button type="button" id="bDel" onClick={deleteSelection}>
+  <MkButton variant="secondary" size="sm" id="bDel" onClick={deleteSelection}>
     削除
-  </button>
+  </MkButton>
 );
 function editNode(fn: (n: DiagramNode) => void, inspector = true): void {
   const n = selectedNode();
@@ -221,12 +227,22 @@ function NodeForm({ n }: { n: Exclude<DiagramNode, FrameNode> }) {
         )}
       </div>
       <div class="row">
-        <button type="button" id="bConnFrom" onClick={() => connectFrom(n.id)}>
+        <MkButton
+          variant="secondary"
+          size="sm"
+          id="bConnFrom"
+          onClick={() => connectFrom(n.id)}
+        >
           🔗 ここから繋ぐ
-        </button>
-        <button type="button" id="bDup" onClick={duplicateSelection}>
+        </MkButton>
+        <MkButton
+          variant="secondary"
+          size="sm"
+          id="bDup"
+          onClick={duplicateSelection}
+        >
           複製
-        </button>
+        </MkButton>
         <DelButton />
       </div>
       <p class="hint">
@@ -303,13 +319,14 @@ function EdgeForm({ e }: { e: DiagramEdge }) {
         />
       </div>
       <div class="row">
-        <button
-          type="button"
+        <MkButton
+          variant="secondary"
+          size="sm"
           id="bFlip"
           onClick={() => editEdge((x) => ([x.from, x.to] = [x.to, x.from]))}
         >
           向きを反転
-        </button>
+        </MkButton>
         <DelButton />
       </div>
     </>
@@ -427,14 +444,15 @@ function SettingsForm() {
               renderInspector();
             }}
           />
-          <button
-            type="button"
+          <MkButton
+            variant="secondary"
+            size="sm"
             id="bSizeAll"
             title="今あるアイコンをすべてこの大きさにする"
             onClick={applyIconSizeToAll}
           >
             すべてに適用
-          </button>
+          </MkButton>
         </div>
       </div>
       <div class="check">
@@ -515,14 +533,15 @@ export function Inspector() {
     >
       <div class="insp-head">
         <h2 id="inspTitle">{title}</h2>
-        <button
+        <MkButton
+          variant="secondary"
+          size="sm"
           id="btnInspClose"
-          type="button"
           title="閉じる"
           onClick={() => setInspectorClosed(true)}
         >
           ✕
-        </button>
+        </MkButton>
       </div>
       {/* 選ぶものが変わったら入力欄を作り直す（打ちかけの値を持ち越さない） */}
       <div id="inspBody" key={S.sel ? S.sel.kind + ":" + S.sel.id : "settings"}>

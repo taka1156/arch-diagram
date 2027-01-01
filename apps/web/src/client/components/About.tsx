@@ -1,4 +1,4 @@
-import { MkTable } from "mono-kit/hono";
+import { MkButton, MkTable } from "mono-kit/hono";
 import { LICENSE_URLS } from "virtual:icon-assets";
 import { showTab } from "../shell";
 import { S, useVersion } from "../state";
@@ -270,13 +270,14 @@ export function About() {
           </li>
         </ul>
         <p>
-          <button
-            type="button"
+          <MkButton
+            variant="secondary"
+            size="sm"
             id="btnBackEditor"
             onClick={() => showTab("editor")}
           >
             ← エディターに戻る
-          </button>
+          </MkButton>
         </p>
       </article>
     </section>

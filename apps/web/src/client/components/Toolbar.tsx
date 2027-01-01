@@ -1,3 +1,4 @@
+import { MkButton } from "mono-kit/hono";
 import {
   addFrame,
   addText,
@@ -36,69 +37,75 @@ export function Toolbar() {
   useVersion("history", "mode");
   return (
     <div id="tools" role="toolbar" aria-label="操作">
-      <button
+      <MkButton
+        size="sm"
         id="btnConnect"
-        type="button"
         title="ノードを順にタップして線で繋ぐ（C）"
-        class={S.connectMode ? "on" : undefined}
+        variant={S.connectMode ? "primary" : "secondary"}
         onClick={() => setConnectMode(!S.connectMode)}
       >
         🔗<span class="tl"> 接続</span>
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnFrame"
-        type="button"
         title="グループの枠を追加"
         onClick={addFrame}
       >
         ▭<span class="tl"> 枠</span>
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnText"
-        type="button"
         title="テキストを追加"
         onClick={addText}
       >
         T<span class="tl"> テキスト</span>
-      </button>
+      </MkButton>
       <span class="sep"></span>
-      <button
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnUndo"
-        type="button"
         title="元に戻す（Ctrl+Z）"
         disabled={!S.undoStack.length}
         onClick={undo}
       >
         ↶
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnRedo"
-        type="button"
         title="やり直す（Ctrl+Shift+Z）"
         disabled={!S.redoStack.length}
         onClick={redo}
       >
         ↷
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnDelete"
-        type="button"
         title="選択中のものを削除（Delete）"
         onClick={() =>
           S.sel ? deleteSelection() : toast("消したいものを選んでください")
         }
       >
         🗑
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnSettings"
         class="only-narrow"
-        type="button"
         title="プロパティ・設定（選んでいなければ全体設定）"
         onClick={() => setInspectorClosed(!S.inspectorClosed)}
       >
         ⚙
-      </button>
+      </MkButton>
       <div class="spacer"></div>
       <details class="menu" id="exportMenu" ref={setExportMenu}>
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- details の開閉には summary が必要 */}

@@ -110,7 +110,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnConnect",
+    element: innerOf("#btnConnect"),
     popover: {
       title: "🔗 接続モード",
       description:
@@ -120,7 +120,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnFrame",
+    element: innerOf("#btnFrame"),
     popover: {
       title: "▭ 枠",
       description:
@@ -130,7 +130,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: isNarrow() ? "#btnSettings" : "#inspector",
+    element: isNarrow() ? innerOf("#btnSettings") : "#inspector",
     popover: {
       title: "② 設定",
       description:
@@ -160,7 +160,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnTheme",
+    element: innerOf("#btnTheme"),
     popover: {
       title: "ライト / ダーク",
       description: "「自動」「ライト」「ダーク」を順に切り替えます。",
@@ -169,7 +169,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnHelp",
+    element: innerOf("#btnHelp"),
     popover: {
       title: "ツアーをもう一度",
       description:
