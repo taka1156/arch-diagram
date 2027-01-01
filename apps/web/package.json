@@ -21,6 +21,7 @@
     "@cloudflare/workers-types": "5.20261210.1",
     "@primer/octicons": "19.43.0",
     "driver.js": "1.3.5",
+    "mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.2.0/mono-kit-0.2.0.tgz",
     "simple-icons": "16.39.0",
     "wrangler": "4.172.1"
   }
