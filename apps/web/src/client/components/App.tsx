@@ -1,6 +1,14 @@
-import { MkAppBar, MkButton, MkTab, MkTabs } from "mono-kit/hono";
+import {
+  MkAppBar,
+  MkButton,
+  MkTab,
+  MkTabs,
+  MkToast,
+  MkToastRegion,
+} from "mono-kit/hono";
 import { THEME_LABEL, cycleTheme, runTour, showTab } from "../shell";
 import { S, useVersion } from "../state";
+import { hideToast } from "../util";
 import { About } from "./About";
 import { CanvasView } from "./CanvasView";
 import { Inspector } from "./Inspector";
@@ -76,18 +84,14 @@ function EditorPanel() {
 
 function Toast() {
   useVersion("toast");
-  if (!S.toast.msg) {
-    return null;
-  }
   return (
-    <div
-      id="toast"
-      class={"toast" + (S.toast.show ? " show" : "")}
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- output は計算結果用。通知なので role="status" を使う
-      role="status"
-    >
-      {S.toast.msg}
-    </div>
+    <MkToastRegion placement="bottom-center">
+      {S.toast.msg && S.toast.show ? (
+        <MkToast id="toast" closeLabel="閉じる" onClose={hideToast}>
+          {S.toast.msg}
+        </MkToast>
+      ) : null}
+    </MkToastRegion>
   );
 }
 

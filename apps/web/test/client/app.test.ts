@@ -92,15 +92,29 @@ describe("App: ヘッダーとタブ", () => {
     expect($("#tabEditor").hasAttribute("selected")).toBe(true);
     expect($("#editorPanel").hidden).toBe(false);
   });
-  it("トースト：文言が無ければ出さず、出ている間だけ show", async () => {
+  it("トースト：文言が無ければ出さず、出ている間だけ置く", async () => {
     expect(document.querySelector("#toast")).toBeNull();
     m.util.toast("こんにちは");
     await flush();
-    expect($("#toast").className).toBe("toast show");
+    expect($("#toast").textContent).toBe("こんにちは");
     m.S.toast = { msg: "こんにちは", show: false };
     m.state.notify("toast");
     await flush();
-    expect($("#toast").className).toBe("toast");
+    expect(document.querySelector("#toast")).toBeNull();
+  });
+  it("トーストの閉じるボタン（mk-close）で消す", async () => {
+    m.util.toast("こんにちは");
+    await flush();
+    $("#toast").dispatchEvent(
+      new CustomEvent("mk-close", {
+        detail: {},
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await flush();
+    expect(m.S.toast.show).toBe(false);
+    expect(document.querySelector("#toast")).toBeNull();
   });
 });
 
