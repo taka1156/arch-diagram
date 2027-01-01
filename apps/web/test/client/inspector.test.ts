@@ -62,7 +62,7 @@ const click = async (s: string) => {
   await flush();
 };
 const on = (seg: string) =>
-  $(`#inspBody [data-seg="${seg}"] button.on`).dataset.v;
+  $(`#inspBody [data-seg="${seg}"] input:checked`).dataset.v;
 const title = () => $("#inspTitle").textContent;
 
 beforeEach(async () => {
@@ -151,7 +151,7 @@ describe("Inspector: アイコン・テキスト", () => {
     await sel("node", "a");
     expect($('label[for="fLabel"]').textContent).toBe("ラベル（改行できます）");
     expect(on("size")).toBe("m");
-    await click('#inspBody [data-seg="size"] button[data-v="xl"]');
+    await click('#inspBody [data-seg="size"] input[data-v="xl"]');
     expect(m.S.doc.nodes[1]).toMatchObject({ size: "xl" });
     expect(on("size")).toBe("xl");
   });
@@ -159,7 +159,7 @@ describe("Inspector: アイコン・テキスト", () => {
     await sel("node", "b");
     expect(on("size")).toBe("l");
     expect([
-      ...document.querySelectorAll('#inspBody [data-seg="size"] button'),
+      ...document.querySelectorAll('#inspBody [data-seg="size"] input'),
     ]).toHaveLength(4);
   });
   it("テキスト：「テキスト」と文字の大きさ（小・中・大、省略は中）", async () => {
@@ -168,12 +168,12 @@ describe("Inspector: アイコン・テキスト", () => {
       "テキスト（改行できます）",
     );
     expect(
-      [...document.querySelectorAll('#inspBody [data-seg="size"] button')].map(
+      [...document.querySelectorAll('#inspBody [data-seg="size"] label')].map(
         (b) => b.textContent,
       ),
     ).toEqual(["小", "中", "大"]);
     expect(on("size")).toBe("m");
-    await click('#inspBody [data-seg="size"] button[data-v="l"]');
+    await click('#inspBody [data-seg="size"] input[data-v="l"]');
     expect(m.S.doc.nodes[3]).toMatchObject({ size: "l" });
   });
   it("「ここから繋ぐ」で接続モードの始点にし、「複製」で複製する", async () => {
@@ -208,8 +208,8 @@ describe("Inspector: 線", () => {
   });
   it("線の種類・経路を変え、向きを反転し、ラベルを打つ", async () => {
     await sel("edge", "ab");
-    await click('#inspBody [data-seg="style"] button[data-v="dashed"]');
-    await click('#inspBody [data-seg="route"] button[data-v="elbow"]');
+    await click('#inspBody [data-seg="style"] input[data-v="dashed"]');
+    await click('#inspBody [data-seg="route"] input[data-v="elbow"]');
     await click("#bFlip");
     const input = $<HTMLInputElement>("#fLabel");
     input.value = "HTTPS";
@@ -247,7 +247,7 @@ describe("Inspector: 描き直す前に選択が変わっていたとき", () =>
     type("#fLabel", "X");
     await click('#inspBody .swatch[data-color="#d1242f"]');
     await stale("edge", "ab", null);
-    await click('#inspBody [data-seg="style"] button[data-v="dashed"]');
+    await click('#inspBody [data-seg="style"] input[data-v="dashed"]');
     expect(m.S.doc).toEqual(before);
     expect(m.S.undoStack).toEqual([]);
   });
@@ -261,12 +261,12 @@ describe("Inspector: 描き直す前に選択が変わっていたとき", () =>
     fill.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
     await stale("node", "t", { kind: "node", id: "a" });
-    await click('#inspBody [data-seg="size"] button[data-v="l"]');
+    await click('#inspBody [data-seg="size"] input[data-v="l"]');
     expect(icon()).not.toHaveProperty("color");
     expect(icon()).not.toHaveProperty("fill");
     expect(icon()).not.toHaveProperty("size");
     await stale("node", "a", { kind: "node", id: "t" });
-    await click('#inspBody [data-seg="size"] button[data-v="xl"]');
+    await click('#inspBody [data-seg="size"] input[data-v="xl"]');
     expect(m.S.doc.nodes[3]).toMatchObject({ size: "m" });
   });
 });
@@ -319,7 +319,7 @@ describe("Inspector: 全体設定", () => {
     m.actions.renderInspector();
     await flush();
     expect(on("gsize")).toBe("m");
-    await click('#inspBody [data-seg="gsize"] button[data-v="s"]');
+    await click('#inspBody [data-seg="gsize"] input[data-v="s"]');
     expect(m.S.settings.iconSize).toBe("s");
     expect(on("gsize")).toBe("s");
     await click("#bSizeAll");

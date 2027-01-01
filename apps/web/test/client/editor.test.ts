@@ -196,9 +196,9 @@ describe("編集", () => {
     pointer(edge, "pointerup");
     await flush();
     expect($("#inspTitle").textContent).toBe("② 線");
-    $('[data-seg="arrow"] button[data-v="both"]').click();
+    $('[data-seg="arrow"] input[data-v="both"]').click();
     await flush();
-    expect($('[data-seg="arrow"] button.on').dataset.v).toBe("both");
+    expect($('[data-seg="arrow"] input:checked').dataset.v).toBe("both");
   });
 
   test("Delete キーで選んだノードを消す", async () => {
@@ -215,7 +215,7 @@ describe("編集", () => {
     await boot();
     $("#btnConnect").click();
     await flush();
-    expect($("#btnConnect").classList.contains("on")).toBe(true);
+    expect($("#btnConnect").getAttribute("variant")).toBe("primary");
     expect($("#modeBanner").hidden).toBe(false);
   });
 });
@@ -235,7 +235,13 @@ describe("画面", () => {
 
   test("ライセンスのタブに切り替える", async () => {
     await boot();
-    $("#tabAbout").click();
+    $("mk-tabs").dispatchEvent(
+      new CustomEvent("mk-change", {
+        detail: { index: 1, tab: $("#tabAbout") },
+        bubbles: true,
+        composed: true,
+      }),
+    );
     await flush();
     expect($("#about").hidden).toBe(false);
     expect($("#editorPanel").hidden).toBe(true);
@@ -269,7 +275,7 @@ describe("画面", () => {
       }),
     );
     await boot();
-    $('#exportMenu button[data-act="json"]').click();
+    $('#exportMenu mk-menu-item[data-act="json"]').click();
     await flush();
     expect(toastText()).toBe("JSON を保存しました");
     const saved = JSON.parse(await blobs[0].text());

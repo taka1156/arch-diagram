@@ -78,6 +78,9 @@ export function showTab(name: Tab): void {
 }
 
 /* ---------- 使い方ツアー（driver.js はツアーを開くときだけ読み込む） ---------- */
+/** mono-kit の部品は外側が箱を持たない（display: contents）ので、中の最初の要素を指す */
+const innerOf = (selector: string): Element | string =>
+  document.querySelector(selector)?.shadowRoot?.firstElementChild ?? selector;
 const tourSteps = (): Array<DriveStep> => [
   {
     popover: {
@@ -107,7 +110,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnConnect",
+    element: innerOf("#btnConnect"),
     popover: {
       title: "🔗 接続モード",
       description:
@@ -117,7 +120,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnFrame",
+    element: innerOf("#btnFrame"),
     popover: {
       title: "▭ 枠",
       description:
@@ -127,7 +130,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: isNarrow() ? "#btnSettings" : "#inspector",
+    element: isNarrow() ? innerOf("#btnSettings") : "#inspector",
     popover: {
       title: "② 設定",
       description:
@@ -137,7 +140,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#exportMenu",
+    element: innerOf("#exportMenu"),
     popover: {
       title: "書き出し",
       description:
@@ -147,7 +150,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#tabAbout",
+    element: innerOf("#tabAbout"),
     popover: {
       title: "ℹ️ アイコンのライセンス",
       description:
@@ -157,7 +160,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnTheme",
+    element: innerOf("#btnTheme"),
     popover: {
       title: "ライト / ダーク",
       description: "「自動」「ライト」「ダーク」を順に切り替えます。",
@@ -166,7 +169,7 @@ const tourSteps = (): Array<DriveStep> => [
     },
   },
   {
-    element: "#btnHelp",
+    element: innerOf("#btnHelp"),
     popover: {
       title: "ツアーをもう一度",
       description:

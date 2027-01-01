@@ -1,4 +1,5 @@
 import { memo } from "hono/jsx";
+import { MkButton } from "mono-kit/hono";
 import { attachCanvas, fitView, zoomAt } from "../canvas";
 import type { CanvasEls } from "../canvas";
 import { closeIssues, openDroppedFile } from "../io";
@@ -21,14 +22,15 @@ function IssueBox() {
     <div id="issueBox" role="alert" hidden={!box}>
       <div class="ib-head">
         <strong id="issueTitle">{box?.title ?? ""}</strong>
-        <button
-          type="button"
+        <MkButton
+          variant="secondary"
+          size="sm"
           id="btnIssueClose"
           title="閉じる"
           onClick={closeIssues}
         >
           ✕
-        </button>
+        </MkButton>
       </div>
       <ul id="issueList">
         {(box?.list ?? []).slice(0, max).map((i, idx) => (
@@ -123,25 +125,33 @@ export const CanvasView = memo(() => (
     <ModeBanner />
     <IssueBox />
     <div class="zoomBox" id="zoomBox">
-      <button
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnZoomOut"
-        type="button"
         title="縮小"
         onClick={() => zoomAt(0.8)}
       >
         −
-      </button>
-      <button id="btnFit" type="button" title="全体を表示" onClick={fitView}>
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
+        id="btnFit"
+        title="全体を表示"
+        onClick={fitView}
+      >
         全体
-      </button>
-      <button
+      </MkButton>
+      <MkButton
+        variant="secondary"
+        size="sm"
         id="btnZoomIn"
-        type="button"
         title="拡大"
         onClick={() => zoomAt(1.25)}
       >
         ＋
-      </button>
+      </MkButton>
     </div>
   </div>
 ));
