@@ -50,7 +50,7 @@ date: YYYY-MM-DD
 ```
 
 The format is MADR's structure with Japanese headings (ADR-0031). It is enforced by
-`vp run lint:adr` (rules: `packages/remark-preset-lint-adr/README.md`).
+`vp run lint:adr` (rules: the README of `remark-preset-lint-madr`, https://github.com/taka1156/remark-preset-lint-madr).
 
 ## Writing Rules
 

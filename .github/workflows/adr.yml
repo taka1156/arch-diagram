@@ -4,7 +4,6 @@ on:
   pull_request:
     paths: &paths
       - docs/adr/**
-      - packages/remark-preset-lint-adr/**
       - madr-lint.config.mjs
       - package.json
       - pnpm-lock.yaml
@@ -36,8 +35,5 @@ jobs:
           cache: true
           run-install: |
             - args: ['--frozen-lockfile']
-      - name: 書式（節・決定の書き方）
-        run: vp exec remark docs/adr --frail
-      - name: ステータス・日付・番号・参照
-        if: ${{ !cancelled() }}
-        run: vp exec madr-lint --format github
+      - name: ADR の検査
+        run: vp run lint:adr
