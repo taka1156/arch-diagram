@@ -203,24 +203,18 @@ importers:
       '@cloudflare/oxlint-config':
         specifier: 'catalog:'
         version: 0.3.0(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)))(tsrs@7.1.0)(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
-      '@taka1156/remark-preset-lint-adr':
-        specifier: workspace:*
-        version: link:packages/remark-preset-lint-adr
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
-      madr-lint:
-        specifier: 0.6.2
-        version: 0.6.2(supports-color@10.2.2)
       mono-kit:
         specifier: https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz
         version: https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz(hono@5.0.3)
-      remark-cli:
-        specifier: 12.0.1
-        version: 12.0.1(supports-color@10.2.2)
+      remark-preset-lint-madr:
+        specifier: https://github.com/taka1156/remark-preset-lint-madr/releases/download/v0.2.0/remark-preset-lint-madr-0.2.0.tgz
+        version: https://github.com/taka1156/remark-preset-lint-madr/releases/download/v0.2.0/remark-preset-lint-madr-0.2.0.tgz(supports-color@10.2.2)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -270,37 +264,6 @@ importers:
       lz-string:
         specifier: ^1.5.0
         version: 1.5.0
-
-  packages/remark-preset-lint-adr:
-    dependencies:
-      mdast-util-to-string:
-        specifier: 4.0.0
-        version: 4.0.0
-      remark-frontmatter:
-        specifier: 5.0.0
-        version: 5.0.0(supports-color@10.2.2)
-      remark-lint:
-        specifier: 10.0.1
-        version: 10.0.1(supports-color@10.2.2)
-      remark-lint-no-multiple-toplevel-headings:
-        specifier: 4.0.1
-        version: 4.0.1(supports-color@10.2.2)
-      remark-lint-unordered-list-marker-style:
-        specifier: 4.0.1
-        version: 4.0.1
-      unified-lint-rule:
-        specifier: 3.0.1
-        version: 3.0.1
-    devDependencies:
-      '@types/mdast':
-        specifier: 4.0.4
-        version: 4.0.4
-      remark:
-        specifier: 15.0.1
-        version: 15.0.1(supports-color@10.2.2)
-      vfile:
-        specifier: 6.0.3
-        version: 6.0.3
 
 packages:
 
@@ -2619,6 +2582,11 @@ packages:
 
   remark-parse@11.0.0:
     resolution: {integrity: sha512-FCxlKLNGknS5ba/1lmpYijMUzX2esxW5xQqjWxw2eHFfS2MSdaHVINFmhjo+qN1WhZhNimq0dZATN9pH0IDrpA==}
+
+  remark-preset-lint-madr@https://github.com/taka1156/remark-preset-lint-madr/releases/download/v0.2.0/remark-preset-lint-madr-0.2.0.tgz:
+    resolution: {integrity: sha512-x9UAeT90N5Ub5eK0rVfqT+gV8TaGv1LPcd4y0qR0brRMuPgZffb+bSwfvVTN+RehdgI9BE4nmpA510dwPDb9ug==, tarball: https://github.com/taka1156/remark-preset-lint-madr/releases/download/v0.2.0/remark-preset-lint-madr-0.2.0.tgz}
+    version: 0.2.0
+    hasBin: true
 
   remark-stringify@11.0.0:
     resolution: {integrity: sha512-1OSmLd3awB/t8qdoEOMazZkNsfVTeY4fTsgzcQFdXNq8ToTN4ZGwrMnlda4K6smTFKD+GRV6O48i6Z4iKgPPpw==}
@@ -5149,6 +5117,20 @@ snapshots:
       micromark-util-types: 2.0.3
       unified: 11.0.5
     transitivePeerDependencies:
+      - supports-color
+
+  remark-preset-lint-madr@https://github.com/taka1156/remark-preset-lint-madr/releases/download/v0.2.0/remark-preset-lint-madr-0.2.0.tgz(supports-color@10.2.2):
+    dependencies:
+      madr-lint: 0.6.2(supports-color@10.2.2)
+      mdast-util-to-string: 4.0.0
+      remark-cli: 12.0.1(supports-color@10.2.2)
+      remark-frontmatter: 5.0.0(supports-color@10.2.2)
+      remark-lint: 10.0.1(supports-color@10.2.2)
+      remark-lint-no-multiple-toplevel-headings: 4.0.1(supports-color@10.2.2)
+      remark-lint-unordered-list-marker-style: 4.0.1
+      unified-lint-rule: 3.0.1
+    transitivePeerDependencies:
+      - bluebird
       - supports-color
 
   remark-stringify@11.0.0:

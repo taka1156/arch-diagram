@@ -1,6 +1,7 @@
 ---
-status: 採用
+status: 置き換え済み
 date: 2026-12-26
+superseded-by: ADR-0032
 ---
 
 # 0031. ADRはMADRの構成を日本語にした書式で書き、CIで検査する

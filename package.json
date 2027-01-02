@@ -9,17 +9,15 @@
     "dev": "vp run --filter ./apps/web dev",
     "build": "vp run -r build",
     "preview": "vp run --filter ./apps/web preview",
-    "lint:adr": "remark docs/adr --frail --quiet && madr-lint",
+    "lint:adr": "remark-preset-lint-madr lint",
     "prepare": "vp config --no-agent"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "catalog:",
-    "@taka1156/remark-preset-lint-adr": "workspace:*",
     "@vitest/coverage-v8": "catalog:",
     "happy-dom": "21.0.4",
-    "madr-lint": "0.6.2",
     "mono-kit": "https://github.com/taka1156/mono-kit/releases/download/v0.5.0/mono-kit-0.5.0.tgz",
-    "remark-cli": "12.0.1",
+    "remark-preset-lint-madr": "https://github.com/taka1156/remark-preset-lint-madr/releases/download/v0.2.0/remark-preset-lint-madr-0.2.0.tgz",
     "typescript": "^7.0.2",
     "vite-plus": "catalog:"
   },
