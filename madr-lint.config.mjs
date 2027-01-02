@@ -1,1 +1,1 @@
-export { default } from "@taka1156/remark-preset-lint-adr/madr-lint";
+export { default } from "remark-preset-lint-madr/madr-lint";
